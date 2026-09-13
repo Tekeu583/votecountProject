@@ -43,13 +43,13 @@ function SystemSettingsSection() {
         }
     };
 
-    if (loading) return <div className="bg-white p-6 rounded-[var(--radius-md)] shadow-sm">Chargement des paramètres système...</div>;
+    if (loading) return <div className="bg-white p-6 rounded-md shadow-sm">Chargement des paramètres système...</div>;
     if (!settings) return null;
 
     return (
-        <form onSubmit={handleSave} className="bg-white p-6 rounded-[var(--radius-md)] shadow-sm space-y-4">
-            <h2 className="text-lg font-semibold text-[var(--color-dark)]">Paramètres système</h2>
-            <p className="text-sm text-[var(--color-gray)]">Version de l'application : {settings.app_version ?? '—'}</p>
+        <form onSubmit={handleSave} className="bg-white p-6 rounded-md shadow-sm space-y-4">
+            <h2 className="text-lg font-semibold text-dark">Paramètres système</h2>
+            <p className="text-sm text-gray">Version de l'application : {settings.app_version ?? '—'}</p>
 
             <div className="grid md:grid-cols-2 gap-4">
                 <TextInput
@@ -137,7 +137,7 @@ export default function SettingsPage() {
     );
 
     return (
-        <div className="bg-[var(--color-background-white)] p-2 space-y-6">
+        <div className="bg-background-white p-2 space-y-6">
             {isSuperAdmin && <SystemSettingsSection />}
 
             <ProfileHeader completion={completion} />

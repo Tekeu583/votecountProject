@@ -74,14 +74,14 @@ export default function WithdrawalsPage() {
     return (
         <div className="p-2 space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <h1 className="text-xl lg:text-2xl font-bold text-[var(--text-primary)]">
+                <h1 className="text-xl lg:text-2xl font-bold text-primary">
                     Demandes de retrait
                 </h1>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <StatCard
-                    title="En attente (page)"
+                    title="En attente"
                     value={pendingCount}
                     icon={Clock}
                     className="text-yellow-600"
@@ -90,16 +90,16 @@ export default function WithdrawalsPage() {
                     delay={100}
                 />
                 <StatCard
-                    title="Approuvées à payer (page)"
+                    title="Approuvées à payer"
                     value={approvedCount}
                     icon={CheckCircle}
                     className="text-blue-600"
-                    borderColor="[var(--color-primary)]"
+                    borderColor="primary"
                     color="bg-blue-50"
                     delay={200}
                 />
                 <StatCard
-                    title="Total payé (page)"
+                    title="Total payé"
                     value={`${paidTotal.toLocaleString('fr-FR')} CFA`}
                     icon={BadgeDollarSign}
                     className="text-green-600"
@@ -123,7 +123,7 @@ export default function WithdrawalsPage() {
                 <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="w-full lg:w-auto border border-[var(--color-gray-light)] bg-[var(--color-white)] rounded-[var(--radius-md)] px-5 py-3.5 text-sm focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] transition-all"
+                    className="w-full lg:w-auto border border-gray-light bg-white rounded-md px-5 py-3.5 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                 >
                     <option value="">Tous les statuts</option>
                     <option value="pending">En attente</option>
@@ -134,7 +134,7 @@ export default function WithdrawalsPage() {
                 </select>
             </div>
 
-            <div className="bg-[var(--color-background-white)] rounded-[var(--radius-sm)] shadow-[var(--shadow-md)] overflow-x-auto">
+            <div className="bg-background-white rounded-sm shadow-md overflow-x-auto">
                 {(() => {
                     if (loading) {
                         return (
@@ -156,7 +156,7 @@ export default function WithdrawalsPage() {
                     }
                     return (
                         <table className="w-full text-sm">
-                            <thead className="bg-[var(--color-gray-light)] text-[var(--color-dark)] text-md capitalize">
+                            <thead className="bg-gray-light text-dark text-md capitalize">
                                 <tr>
                                     <th className="p-2 text-left">Organisation</th>
                                     <th className="p-2 text-left">Montant</th>
@@ -168,7 +168,7 @@ export default function WithdrawalsPage() {
                             </thead>
                             <tbody>
                                 {rows.map((w) => (
-                                    <tr key={w.uuid} className="hover:bg-[var(--color-gray-light)] border-t border-t-[var(--color-gray-light)]">
+                                    <tr key={w.uuid} className="hover:bg-gray-light border-t border-t-gray-light">
                                         <td className="p-2 font-medium">{w.organization?.name ?? '—'}</td>
                                         <td className="p-2">{Number(w.amount).toLocaleString('fr-FR')} {w.currency}</td>
                                         <td className="p-2">{w.phone_number}</td>
@@ -181,7 +181,7 @@ export default function WithdrawalsPage() {
                                         <td className="p-2">
                                             <button
                                                 onClick={() => openReview(w)}
-                                                className="text-[var(--color-gray)] hover:text-[var(--color-primary)]"
+                                                className="text-gray hover:text-primary"
                                                 title="Examiner la demande"
                                             >
                                                 <Eye size={16} />
@@ -196,7 +196,7 @@ export default function WithdrawalsPage() {
 
                 {!loading && meta.total > 0 && (
                     <div className="flex flex-col lg:flex-row justify-between items-center p-4 text-sm gap-3">
-                        <span className="text-[var(--color-gray)]">
+                        <span className="text-gray">
                             {meta.from}–{meta.to} sur {meta.total} demandes
                         </span>
                         <div className="flex gap-2 items-center">
@@ -207,7 +207,7 @@ export default function WithdrawalsPage() {
                             >
                                 <ChevronLeft size={16} />
                             </button>
-                            <span className="px-3 py-1 bg-[var(--color-primary)] text-white rounded">
+                            <span className="px-3 py-1 bg-primary text-white rounded">
                                 {meta.current_page} / {meta.last_page}
                             </span>
                             <button

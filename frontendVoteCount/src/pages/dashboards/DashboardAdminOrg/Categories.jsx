@@ -62,10 +62,10 @@ export default function Categories() {
         <div className="p-2 space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
-                    <h1 className="text-xl lg:text-2xl font-bold text-[var(--color-dark)]">
+                    <h1 className="text-xl lg:text-2xl font-bold text-dark">
                         Catégories
                     </h1>
-                    <p className="text-sm text-[var(--color-gray)]">
+                    <p className="text-sm text-gray">
                         Toutes les catégories de vos scrutins — la gestion (ajout, renommage, suppression) se fait depuis la page de chaque scrutin.
                     </p>
                 </div>
@@ -84,7 +84,7 @@ export default function Categories() {
                 <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="w-full lg:w-auto border border-[var(--color-gray-light)] bg-[var(--color-white)] rounded-[var(--radius-md)] px-5 py-3.5 text-sm focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] transition-all"
+                    className="w-full lg:w-auto border border-gray-light bg-white rounded-md px-5 py-3.5 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                 >
                     <option value="all">Tous les statuts</option>
                     <option value="active">Active</option>
@@ -92,7 +92,7 @@ export default function Categories() {
                 </select>
             </div>
 
-            <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-md)] border border-gray-100 overflow-x-auto">
+            <div className="bg-white rounded-md shadow-md border border-gray-100 overflow-x-auto">
                 {(() => {
                     if (loading) {
                         return (
@@ -105,7 +105,7 @@ export default function Categories() {
                         return (
                             <div className="text-center py-20">
                                 <Notebook size={40} className="text-gray-300 mx-auto mb-3" />
-                                <p className="text-[var(--color-gray)] font-medium">Aucune catégorie trouvée</p>
+                                <p className="text-gray font-medium">Aucune catégorie trouvée</p>
                                 <p className="text-sm text-gray-700 mt-1">
                                     Activez les catégories lors de la création d'un scrutin pour en ajouter.
                                 </p>
@@ -115,21 +115,21 @@ export default function Categories() {
                     return (
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="bg-[var(--color-gray-light)] border-b border-[var(--color-gray-light)]">
-                                    <th className="text-left px-5 py-3.5 font-medium text-[var(--color-dark)]">Nom</th>
-                                    <th className="text-left px-5 py-3.5 font-medium text-[var(--color-dark)]">Élection</th>
-                                    <th className="text-left px-5 py-3.5 font-medium text-[var(--color-dark)]">Statut</th>
-                                    <th className="text-center px-5 py-3.5 font-medium text-[var(--color-dark)]">Candidats</th>
+                                <tr className="bg-gray-light border-b border-gray-light">
+                                    <th className="text-left px-5 py-3.5 font-medium text-dark">Nom</th>
+                                    <th className="text-left px-5 py-3.5 font-medium text-dark">Élection</th>
+                                    <th className="text-left px-5 py-3.5 font-medium text-dark">Statut</th>
+                                    <th className="text-center px-5 py-3.5 font-medium text-dark">Candidats</th>
                                     <th className="w-12 px-5 py-3.5" />
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-[var(--color-gray-light)]">
+                            <tbody className="divide-y divide-gray-light">
                                 {items.map((c) => (
                                     <tr key={c.uuid} className="hover:bg-gray-50 transition-colors">
                                         <td className="px-5 py-3">
                                             <div className="flex items-center gap-2">
                                                 <span className="w-3 h-3 rounded-full inline-block shrink-0" style={{ backgroundColor: c.color || '#3B82F6' }} />
-                                                <span className="font-medium text-[var(--color-dark)]">{c.name}</span>
+                                                <span className="font-medium text-dark">{c.name}</span>
                                             </div>
                                         </td>
                                         <td className="px-5 py-3 text-gray-700">
@@ -145,7 +145,7 @@ export default function Categories() {
                                             {c.election?.uuid && (
                                                 <NavLink
                                                     to={`/org/${org?.uuid}/scrutins/${c.election.uuid}/edit`}
-                                                    className="text-[var(--color-gray)] hover:text-[var(--color-primary)]"
+                                                    className="text-gray hover:text-primary"
                                                     title="Gérer depuis le scrutin"
                                                 >
                                                     <Pencil size={16} />
@@ -162,7 +162,7 @@ export default function Categories() {
 
             {!loading && meta.total > 0 && (
                 <div className="flex flex-col lg:flex-row justify-between items-center p-4 text-sm gap-3">
-                    <span className="text-[var(--color-gray)]">
+                    <span className="text-gray">
                         {meta.from}–{meta.to} sur {meta.total} catégorie{meta.total > 1 ? 's' : ''}
                     </span>
                     <div className="flex gap-2">
@@ -173,7 +173,7 @@ export default function Categories() {
                         >
                             <ChevronLeft size={16} />
                         </button>
-                        <button className="px-3 py-1 bg-[var(--color-primary)] text-white rounded">
+                        <button className="px-3 py-1 bg-primary text-white rounded">
                             {meta.current_page} / {meta.last_page}
                         </button>
                         <button

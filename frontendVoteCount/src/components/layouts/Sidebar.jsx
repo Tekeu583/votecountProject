@@ -14,7 +14,7 @@ import { ROLES, ROLE_LABELS } from '@utils/roles';
 import { getAvailableRoles, getDashboardRoute } from '@utils/roleRoutes';
 
 // Rôles ayant un vrai dashboard routé dans App.jsx
-const SWITCHABLE_ROLES = [ROLES.SUPER_ADMIN, ROLES.ADMIN_ORG, ROLES.JURY, ROLES.MANAGER, ROLES.CANDIDAT];
+const SWITCHABLE_ROLES = [ROLES.SUPER_ADMIN, ROLES.ADMIN_ORG, ROLES.MEMBER, ROLES.JURY, ROLES.MANAGER, ROLES.CANDIDAT, ROLES.VOTER];
 
 // --- Helpers -----------------------------------------
 

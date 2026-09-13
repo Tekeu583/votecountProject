@@ -6,9 +6,11 @@ use App\Http\Controllers\Api\V1\BaseApiController;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Models\User;
 use App\Services\RoleService;
+use App\Services\TrashService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends BaseApiController
@@ -16,7 +18,7 @@ class UserController extends BaseApiController
     /**
      * Récupère tous les utilisateurs avec pagination
      * GET /api/v1/users
-     * 
+     *
      * @param Request $request
      * @return \Illuminate\Http\Response
      */
@@ -173,7 +175,9 @@ class UserController extends BaseApiController
                 'phone' => 'nullable|string|max:20',
                 'password' => 'required|string|min:8',
                 'status' => 'nullable|in:Actif,Inactif,active,inactive',
-                'role' => 'nullable|string'
+                'role' => 'nullable|string',
+                'roles' => 'sometimes|array',
+                'roles.*' => 'string|distinct|exists:roles,name',
             ]);
 
             // Créer l'utilisateur
@@ -186,9 +190,12 @@ class UserController extends BaseApiController
                 'status' => $validated['status'] ?? 'Actif',
             ]);
 
-            // Assigner le rôle - par défaut "user" si non fourni
-            $roleToAssign = $validated['role'] ?? 'user';
-            RoleService::assignRoleToUser($user, $roleToAssign);
+            // `roles` représente la sélection complète, avec `role` conservé
+            // pour les anciens clients.
+            $rolesToAssign = array_key_exists('roles', $validated)
+                ? $validated['roles']
+                : [$validated['role'] ?? 'user'];
+            RoleService::syncUserRoles($user, $rolesToAssign);
 
             return response()->json([
                 'success' => true,
@@ -227,11 +234,13 @@ class UserController extends BaseApiController
             $validated = $request->validate([
                 'first_name' => 'nullable|string|max:255',
                 'last_name' => 'nullable|string|max:255',
-                'email' => 'nullable|email|unique:users,email,' . $id,
+                'email' => ['nullable', 'email', Rule::unique('users', 'email')->ignore($user->id)],
                 'phone' => 'nullable|string|max:20',
                 'password' => 'nullable|string|min:8',
                 'status' => 'nullable|in:Actif,Inactif,active,inactive',
-                'role' => 'nullable|string'
+                'role' => 'nullable|string',
+                'roles' => 'sometimes|array',
+                'roles.*' => 'string|distinct|exists:roles,name',
             ]);
 
             // Mettre à jour les champs
@@ -244,9 +253,13 @@ class UserController extends BaseApiController
 
             $user->save();
 
-            // Mettre à jour le rôle si fourni
-            if (!empty($validated['role'])) {
-                RoleService::syncUserRoles($user, $validated['role']);
+            // `roles` représente l'état complet souhaité : ajout, retrait ou
+            // remplacement sont ainsi gérés par une seule opération.
+            if (array_key_exists('roles', $validated)) {
+                RoleService::syncUserRoles($user, $validated['roles']);
+            } elseif (!empty($validated['role'])) {
+                // Compatibilité avec les anciens clients qui envoient un rôle.
+                RoleService::syncUserRoles($user, [$validated['role']]);
             }
 
             return response()->json([
@@ -287,7 +300,9 @@ class UserController extends BaseApiController
         try {
             $user = User::where('uuid', $id)->firstOrFail();
 
-            // Soft delete
+            // Le soft delete masque l'utilisateur, mais la corbeille utilise
+            // un snapshot séparé pour pouvoir le lister et le restaurer.
+            TrashService::snapshot($user, null, $user->id);
             $user->delete();
 
             return response()->json([

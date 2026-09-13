@@ -138,7 +138,15 @@ class ElectionPolicy
             return true;
         }
 
-        return $user ? $this->view($user, $election) : false;
+        if (! $user) {
+            return false;
+        }
+
+        // Les électeurs ne sont pas rattachés à election_user : leur accès
+        // est porté par la table electors. Ils ne doivent pouvoir consulter
+        // que les résultats des scrutins auxquels ils sont effectivement inscrits.
+        return $this->view($user, $election)
+            || $election->electors()->where('user_id', $user->id)->exists();
     }
 
     public function vote(User $user, ?Election $election): bool

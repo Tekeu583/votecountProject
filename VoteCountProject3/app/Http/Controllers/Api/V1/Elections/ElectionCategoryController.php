@@ -45,7 +45,7 @@ class ElectionCategoryController extends BaseApiController
      * POST /elections/{election}/categories
      * Crée une catégorie liée à cette élection.
      *
-     * Body: { name: string, description?: string, color?: string, icon?: string }
+     * Body: { name: string, description?: string, color?: string, icon?: string,banner?: file, status?: 'active'|'inactive' }
      */
     public function store(CreateCategoryRequest $request, Election $election): JsonResponse
     {

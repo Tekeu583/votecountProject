@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 
-export default function ScrutinsTable({ elections = [] }) {
+export default function ScrutinsTable({ elections = [], onSelect, actionLabel = 'Voir' }) {
     return (
         <div className="bg-[var(--color-background-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-md)]">
 
@@ -22,6 +22,7 @@ export default function ScrutinsTable({ elections = [] }) {
                             <th className="text-left px-4 py-3">Statut</th>
                             <th className="text-left px-4 py-3">Participation</th>
                             <th className="text-left px-4 py-3">Date de fin</th>
+                            {onSelect && <th className="text-right px-4 py-3">Action</th>}
                         </tr>
                     </thead>
 
@@ -66,13 +67,20 @@ export default function ScrutinsTable({ elections = [] }) {
                                     <td className="px-4 py-3 text-[var(--color-gray)]">
                                         {election.end_at ? new Date(election.end_at).toLocaleDateString('fr-FR') : '—'}
                                     </td>
+                                    {onSelect && (
+                                        <td className="px-4 py-3 text-right">
+                                            <button type="button" onClick={() => onSelect(election)} className="font-semibold text-[var(--color-primary)] hover:underline">
+                                                {actionLabel}
+                                            </button>
+                                        </td>
+                                    )}
                                 </tr>
                             );
                         })}
 
                         {elections.length === 0 && (
                             <tr>
-                                <td colSpan={4} className="px-4 py-6 text-center text-[var(--color-gray)]">
+                                <td colSpan={onSelect ? 5 : 4} className="px-4 py-6 text-center text-[var(--color-gray)]">
                                     Aucun scrutin pour le moment
                                 </td>
                             </tr>
@@ -87,4 +95,6 @@ export default function ScrutinsTable({ elections = [] }) {
 
 ScrutinsTable.propTypes = {
     elections: PropTypes.array,
+    onSelect: PropTypes.func,
+    actionLabel: PropTypes.string,
 };

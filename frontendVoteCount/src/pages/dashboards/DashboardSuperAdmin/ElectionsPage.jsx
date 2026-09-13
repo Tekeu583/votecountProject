@@ -135,7 +135,7 @@ export default function ElectionsPage() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="text-xl lg:text-2xl font-bold">Gestion des Élections</h1>
-          <p className="text-sm text-[var(--color-gray)]">Supervision des scrutins</p>
+          <p className="text-sm text-gray">Supervision des scrutins</p>
         </div>
         <button
           onClick={() => { setSelected(null); setOpenModal(true); }}
@@ -176,7 +176,7 @@ export default function ElectionsPage() {
       </div>
 
       {/* FILTRES */}
-      <div className="p-4 bg-[var(--color-background-white)] rounded-[--radius-md] shadow flex flex-col gap-3 md:flex-row lg:items-center">
+      <div className="p-4 bg-background-white rounded-md shadow flex flex-col gap-3 md:flex-row lg:items-center">
         <div className="relative w-full lg:w-2/3">
           <TextInput
             iconLeft={Search}
@@ -218,7 +218,7 @@ export default function ElectionsPage() {
       </div>
 
       {/* TABLE */}
-      <div className="bg-[var(--color-background-white)] rounded shadow overflow-x-auto">
+      <div className="bg-background-white rounded shadow overflow-x-auto">
         {(() => {
 
           if (loading) {
@@ -245,7 +245,7 @@ export default function ElectionsPage() {
 
           return (
             <table className="w-full text-sm">
-              <thead className="bg-[var(--color-gray-light)] text-md">
+              <thead className="bg-gray-light text-md">
                 <tr className="capitalize">
                   <th className="px-4 py-2 text-left">Élection</th>
                   <th className="px-4 py-2 text-left">Créateur</th>
@@ -260,8 +260,8 @@ export default function ElectionsPage() {
                 {electionList.map((e) => {
                   const statusCfg = STATUS_CONFIG[e.status] ?? { label: e.status, color: 'text-gray-500' };
                   return (
-                    <tr key={e.uuid} className="border-t border-t-[var(--color-gray-light)] hover:bg-[var(--color-gray-light)]/40">
-                      <td className="px-4 py-2 font-medium max-w-[200px] truncate" title={e.title}>
+                    <tr key={e.uuid} className="border-t border-t-gray-light hover:bg-gray-light/40">
+                      <td className="px-4 py-2 font-medium max-w-50 truncate" title={e.title}>
                         {e.title}
                       </td>
                       <td className="px-4 py-2">
@@ -285,13 +285,13 @@ export default function ElectionsPage() {
                         {e.statistics?.total_votes ?? 0}
                       </td>
                       <td className="px-4 py-2 flex gap-3 items-center">
-                        <button title="Voir" className="text-[var(--color-gray)] hover:text-[var(--color-primary)]">
+                        <button title="Voir" className="text-gray hover:text-primary">
                           <Eye size={16} />
                         </button>
                         <button
                           title="Modifier"
                           onClick={() => { setSelected(e); setOpenModal(true); }}
-                          className="text-[var(--color-gray)] hover:text-[var(--color-primary)]"
+                          className="text-gray hover:text-primary"
                         >
                           <Pencil size={16} />
                         </button>
@@ -299,7 +299,7 @@ export default function ElectionsPage() {
                         <button
                           title="Supprimer"
                           onClick={() => handleDelete(e.uuid)}
-                          className="text-[var(--color-gray)] hover:text-[var(--color-danger)]"
+                          className="text-gray hover:text-danger"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -316,7 +316,7 @@ export default function ElectionsPage() {
         {!loading && meta.total > 0 && (
           <div className="flex flex-col lg:flex-row justify-between items-center p-4 text-sm gap-3">
             {/* FIX 8 : meta.from/to/total directs — pas de calcul manuel */}
-            <span className="text-[var(--color-gray)]">
+            <span className="text-gray">
               {meta.from}–{meta.to} sur {meta.total} élections
             </span>
 
@@ -328,7 +328,7 @@ export default function ElectionsPage() {
               >
                 <ChevronLeft size={16} />
               </button>
-              <span className="px-3 py-1 bg-[var(--color-primary)] text-white rounded">
+              <span className="px-3 py-1 bg-primary text-white rounded">
                 {meta.current_page} / {meta.last_page}
               </span>
               <button

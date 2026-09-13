@@ -65,6 +65,8 @@ import Users from './pages/dashboards/DashboardSuperAdmin/Users';
 import ElectionsPage from './pages/dashboards/DashboardSuperAdmin/ElectionsPage';
 import CorbeillePage from './pages/dashboards/DashboardSuperAdmin/CorbeillePage';
 import TelescopePage from './pages/dashboards/DashboardSuperAdmin/TelescopePage';
+import MonitoringPage from './pages/dashboards/DashboardSuperAdmin/MonitoringPage';
+import DebugingPage from './pages/dashboards/DashboardSuperAdmin/DebugingPage';
 
 // -- Admin Organisation --------------------------------------------
 import DashboardHome from './pages/dashboards/DashboardAdminOrg/DashboardHome';
@@ -102,16 +104,26 @@ import ScrutinsManager from './pages/dashboards/DashboardManager/ScrutinsManager
 import CandidatsManager from './pages/dashboards/DashboardManager/CandidatsManager';
 import ResultatsManager from './pages/dashboards/DashboardManager/ResultatsManager';
 import ParametresManager from './pages/dashboards/DashboardManager/ParametresManager';
+import ElecteursManager from './pages/dashboards/DashboardManager/ElecteursManager';
+import ResultatsElector from './pages/dashboards/DashboardElector/ResultatElector';
+import DashboardElector from './pages/dashboards/DashboardElector/DashboardElector';
+import ScrutinsElector from './pages/dashboards/DashboardElector/ScrutinsElector';
+import ParametresElector from './pages/dashboards/DashboardElector/ParametresElector';
+import DashboardMemberOrg from './pages/dashboards/DashboardMemberOrg/DashboardMemberOrg';
+import ScrutinsMember from './pages/dashboards/DashboardMemberOrg/ScrutinsMember';
+import ResultatsMember from './pages/dashboards/DashboardMemberOrg/ResultatsMember';
+import ParametresMember from './pages/dashboards/DashboardMemberOrg/ParametresMember';
+import OrganisationsMember from './pages/dashboards/DashboardMemberOrg/OrganisationsMember';
 
 import './App.css';
 import { ROLES } from '@utils/roles';
-// ----------------------------------------------------------------─
+// -----------------------------------------------------------------
 // CONSTANTES DE RÔLES
 // Centralisées ici pour éviter les fautes de frappe dans les routes.
-// ----------------------------------------------------------------─
+// -----------------------------------------------------------------
 
 // Préfixes de routes où la Navbar publique est cachée
-const NO_NAVBAR_PREFIXES = ['/super-admin', '/admin', '/jury', '/manager', '/org', '/candidat', '/vote'];
+const NO_NAVBAR_PREFIXES = ['/super-admin', '/admin', '/jury', '/manager', '/org', '/candidat', '/voter', '/member', '/vote'];
 
 // ----------------------------------------------------------------─
 // APP
@@ -201,6 +213,8 @@ function AppRoutes() {
                     <Route path="corbeille" element={<CorbeillePage />} />
                     <Route path="settings" element={<SettingsPage />} />
                     <Route path="telescope" element={<TelescopePage />} />
+                    <Route path="horizon" element={<MonitoringPage />} />
+                    <Route path="pulse" element={<DebugingPage />} />
                 </Route>
 
                 {/* -- ADMIN ORGANISATION ------------------------─ */}
@@ -266,6 +280,7 @@ function AppRoutes() {
                     <Route index element={<DashboardManager />} />
                     <Route path="scrutins" element={<ScrutinsManager />} />
                     <Route path="candidats/:electionId?" element={<CandidatsManager />} />
+                    <Route path="electeurs" element={<ElecteursManager />} />
                     <Route path="results/:electionId?" element={<ResultatsManager />} />
                     <Route path="settings" element={<ParametresManager />} />
                 </Route>
@@ -284,6 +299,37 @@ function AppRoutes() {
                     <Route path="results/:id?" element={<ResultatsCandidat />} />
                     <Route path="candidatures" element={<Candidatures />} />
                     <Route path="settings" element={<ParametresCandidat />} />
+                </Route>
+
+                {/* -- ELECTEUR ---------------------------------- */}
+                <Route
+                    path="/voter"
+                    element={
+                        <ProtectedRoute requiredRoles={[ROLES.VOTER, ROLES.SUPER_ADMIN]}>
+                            <DashboardLayout />
+                        </ProtectedRoute>
+                    }
+                >
+                    <Route index element={<DashboardElector />} />
+                    <Route path="scrutins" element={<ScrutinsElector />} />
+                    <Route path="results" element={<ResultatsElector />} />
+                    <Route path="settings" element={<ParametresMember />} />
+                </Route>
+
+                {/* -- MEMBRE D'ORGANISATION --------------------- */}
+                <Route
+                    path="/member"
+                    element={
+                        <ProtectedRoute requiredRoles={[ROLES.MEMBER, ROLES.SUPER_ADMIN]}>
+                            <DashboardLayout />
+                        </ProtectedRoute>
+                    }
+                >
+                    <Route index element={<DashboardMemberOrg />} />
+                    <Route path="organisations" element={<OrganisationsMember />} />
+                    <Route path="scrutins" element={<ScrutinsMember />} />
+                    <Route path="results" element={<ResultatsMember />} />
+                    <Route path="settings" element={<ParametresElector />} />
                 </Route>
 
                 {/* -- FALLBACK ----------------------------------─ */}

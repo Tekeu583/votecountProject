@@ -333,13 +333,13 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-10">
                 <div className="flex-1">
-                    <p className="text-sm text-[var(--color-gray)]">ÉTAPE 3 SUR 4</p>
-                    <h1 className="text-3xl font-semibold text-[var(--color-dark)] mt-1">Paramètres des Votants</h1>
+                    <p className="text-sm text-gray">ÉTAPE 3 SUR 4</p>
+                    <h1 className="text-3xl font-semibold text-dark mt-1">Paramètres des Votants</h1>
                 </div>
                 <div className="shrink-0 text-left md:text-right">
-                    <p className="text-[var(--color-primary)] font-medium">75% complété</p>
-                    <div className="h-1.5 w-40 bg-[var(--color-gray-light)] rounded-full mt-2">
-                        <div className="h-1.5 w-3/4 bg-[var(--color-primary)] rounded-full" />
+                    <p className="text-primary font-medium">75% complété</p>
+                    <div className="h-1.5 w-40 bg-gray-light rounded-full mt-2">
+                        <div className="h-1.5 w-3/4 bg-primary rounded-full" />
                     </div>
                 </div>
             </div>
@@ -348,7 +348,7 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
 
                 {/* ── Bandeau informatif selon le type ── */}
                 {isPublic && (
-                    <div className="flex items-start gap-3 p-5 bg-blue-50 border border-blue-200 rounded-[var(--radius-md)]">
+                    <div className="flex items-start gap-3 p-5 bg-blue-50 border border-blue-200 rounded-md">
                         <Info size={20} className="text-blue-600 shrink-0 mt-0.5" />
                         <div>
                             <p className="font-medium text-blue-800">Élection publique — liste d'électeurs non requise</p>
@@ -359,7 +359,7 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                     </div>
                 )}
                 {isPrivate && (
-                    <div className="flex items-start gap-3 p-5 bg-amber-50 border border-amber-200 rounded-[var(--radius-md)]">
+                    <div className="flex items-start gap-3 p-5 bg-amber-50 border border-amber-200 rounded-md">
                         <Lock size={20} className="text-amber-600 shrink-0 mt-0.5" />
                         <div>
                             <p className="font-medium text-amber-800">Élection privée — liste d'électeurs obligatoire</p>
@@ -371,7 +371,7 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                 )}
 
                 {isRestricted && (
-                    <div className="flex items-start gap-3 p-5 bg-gray-50 border border-gray-200 rounded-[var(--radius-md)]">
+                    <div className="flex items-start gap-3 p-5 bg-gray-50 border border-gray-200 rounded-md">
                         <Users size={20} className="text-gray-600 shrink-0 mt-0.5" />
                         <div>
                             <p className="font-medium text-gray-800">Élection restreinte</p>
@@ -383,7 +383,7 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                 )}
 
                 {!isPublic && existingElectorsCount > 0 && (
-                    <div className="flex items-start gap-3 p-5 bg-green-50 border border-green-200 rounded-[var(--radius-md)]">
+                    <div className="flex items-start gap-3 p-5 bg-green-50 border border-green-200 rounded-md">
                         <Users size={20} className="text-green-600 shrink-0 mt-0.5" />
                         <p className="text-sm text-green-800">
                             <span className="font-medium">{existingElectorsCount} électeur(s)</span> déjà enregistré(s) pour cette élection. Vous pouvez continuer sans réimporter, ou ajouter des électeurs supplémentaires ci-dessous.
@@ -393,7 +393,7 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
 
                 {/* ── Section liste électorale — masquée si public ── */}
                 {!isPublic && (
-                    <div className="bg-white rounded-[var(--radius-md)] shadow-sm p-8">
+                    <div className="bg-white rounded-md shadow-sm p-8">
                         <div className="flex items-center gap-3 mb-6">
                             <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                                 <Users size={20} />
@@ -408,26 +408,26 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                             {/* Importation groupée */}
                             <div
                                 onClick={() => setImportMethod('grouped')}
-                                className={`p-6 border-2 rounded-[var(--radius-md)] cursor-pointer transition-all
+                                className={`p-6 border-2 rounded-md cursor-pointer transition-all
                                     ${importMethod === 'grouped'
-                                        ? 'border-[var(--color-primary)] bg-blue-50'
-                                        : 'border-[var(--color-gray-light)] hover:border-gray-300'}`}
+                                        ? 'border-primary bg-blue-50'
+                                        : 'border-gray-light hover:border-gray-300'}`}
                             >
                                 <div className="flex items-start gap-4">
                                     <input type="radio" checked={importMethod === 'grouped'} readOnly className="mt-1.5" />
                                     <div className="flex-1">
                                         <p className="font-semibold text-lg">Importation groupée (CSV)</p>
-                                        <p className="text-[var(--color-gray)] mt-1 text-sm">
+                                        <p className="text-gray mt-1 text-sm">
                                             Importez rapidement des centaines d'électeurs depuis un fichier.
                                         </p>
                                         <div className="mt-4 flex flex-wrap gap-3">
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); downloadTemplate(); }}
-                                                className="flex items-center gap-2 text-[var(--color-primary)] text-sm font-medium"
+                                                className="flex items-center gap-2 text-primary text-sm font-medium"
                                             >
                                                 <Download size={16} /> Télécharger le modèle
                                             </button>
-                                            <label className="flex items-center gap-2 text-[var(--color-primary)] text-sm font-medium cursor-pointer">
+                                            <label className="flex items-center gap-2 text-primary text-sm font-medium cursor-pointer">
                                                 <Upload size={16} /> Importer un fichier
                                                 <input
                                                     type="file"
@@ -444,7 +444,7 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                                         )}
 
                                         {importing && (
-                                            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-[var(--radius-md)]">
+                                            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-md">
                                                 <div className="flex items-center justify-between mb-2">
                                                     <span className="text-sm font-medium text-blue-700">
                                                         Import en cours...
@@ -466,7 +466,7 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                                         )}
 
                                         {importErrors.length > 0 && (
-                                            <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-[var(--radius-md)]">
+                                            <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-md">
                                                 <p className="text-sm font-medium text-red-700 mb-2">
                                                     {importErrors.length} erreur(s) :
                                                 </p>
@@ -484,21 +484,21 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                             {/* Saisie manuelle */}
                             <div
                                 onClick={() => setImportMethod('manual')}
-                                className={`p-6 border-2 rounded-[var(--radius-md)] cursor-pointer transition-all
+                                className={`p-6 border-2 rounded-md cursor-pointer transition-all
                                     ${importMethod === 'manual'
-                                        ? 'border-[var(--color-primary)] bg-blue-50'
-                                        : 'border-[var(--color-gray-light)] hover:border-gray-300'}`}
+                                        ? 'border-primary bg-blue-50'
+                                        : 'border-gray-light hover:border-gray-300'}`}
                             >
                                 <div className="flex items-start gap-4">
                                     <input type="radio" checked={importMethod === 'manual'} readOnly className="mt-1.5" />
                                     <div className="flex-1">
                                         <p className="font-semibold text-lg">Saisie manuelle</p>
-                                        <p className="text-[var(--color-gray)] text-sm mt-1">Ajoutez les votants un par un.</p>
+                                        <p className="text-gray text-sm mt-1">Ajoutez les votants un par un.</p>
 
                                         {importMethod === 'manual' && (
                                             <>
                                                 {/* Formulaire */}
-                                                <div className="mt-5 p-5 border border-[var(--color-gray-light)] rounded-[var(--radius-md)]">
+                                                <div className="mt-5 p-5 border border-gray-light rounded-md">
                                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                                         <TextInput
                                                             label="Nom complet"
@@ -540,12 +540,12 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                                                                 Votants ajoutés ({manualVotants.length})
                                                             </p>
                                                             {totalManualPages > 1 && (
-                                                                <p className="text-xs text-[var(--color-gray)]">
+                                                                <p className="text-xs text-gray">
                                                                     Page {currentPageManual} / {totalManualPages}
                                                                 </p>
                                                             )}
                                                         </div>
-                                                        <div className="border border-[var(--color-gray-light)] rounded-[var(--radius-md)] overflow-hidden">
+                                                        <div className="border border-gray-light rounded-md overflow-hidden">
                                                             <table className="w-full text-sm">
                                                                 <thead className="bg-gray-50">
                                                                     <tr>
@@ -557,10 +557,10 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                                                                 </thead>
                                                                 <tbody>
                                                                     {paginatedManual.map(v => (
-                                                                        <tr key={v.id} className="border-t border-[var(--color-gray-light)]">
+                                                                        <tr key={v.id} className="border-t border-gray-light">
                                                                             <td className="p-3 font-medium">{v.nom}</td>
-                                                                            <td className="p-3 text-[var(--color-gray)]">{v.email}</td>
-                                                                            <td className="p-3 text-[var(--color-gray)]">{v.telephone || '—'}</td>
+                                                                            <td className="p-3 text-gray">{v.email}</td>
+                                                                            <td className="p-3 text-gray">{v.telephone || '—'}</td>
                                                                             <td className="p-3">
                                                                                 <button
                                                                                     onClick={() => handleRemoveVotant(v.id)}
@@ -604,16 +604,16 @@ const Step3Votants = ({ onNext, onPrevious, initialData = {}, electionMode = 'pu
                 )}
 
                 {/* ── Méthodes d'authentification ── */}
-                <div className="bg-white rounded-[var(--radius-md)] shadow-sm p-8">
+                <div className="bg-white rounded-md shadow-sm p-8">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
                             <Lock size={20} />
                         </div>
                         <h2 className="text-xl font-semibold">Vérification des électeurs</h2>
                     </div>
-                    <p className="text-sm text-[var(--color-gray)]">
+                    <p className="text-sm text-gray">
                         Mode choisi à l'étape 1 :{' '}
-                        <span className="font-medium text-[var(--color-dark)]">
+                        <span className="font-medium text-dark">
                             {{
                                 none: 'Aucune vérification',
                                 email: 'OTP par Email',

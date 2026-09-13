@@ -22,7 +22,7 @@ export default function OrgModal({ data, onClose, onSuccess, onError }) {
         fd.append('phone', form.phone);
         if (form.address) fd.append('address', form.address);
         if (form.logo) fd.append('logo', form.logo);
-
+ 
         setSubmitting(true);
         try {
             if (data) {

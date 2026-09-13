@@ -274,7 +274,7 @@ export default function Users() {
       {/* ERREUR */}
       {error && (
         <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
-          <AlertCircle size={20} className="text-red-600 flex-shrink-0 mt-0.5" />
+          <AlertCircle size={20} className="text-red-600 shrink-0 mt-0.5" />
           <div>
             <h3 className="font-semibold text-red-900">Erreur</h3>
             <p className="text-sm text-red-700">{error}</p>
@@ -283,7 +283,7 @@ export default function Users() {
       )}
 
       {/* FILTER */}
-      <div className="p-4 bg-[var(--color-background-white)] rounded-[--radius-md] shadow flex flex-col gap-3 md:flex-row lg:items-center">
+      <div className="p-4 bg-background-white rounded-md shadow flex flex-col gap-3 md:flex-row lg:items-center">
         <div className="relative w-full lg:w-2/3">
           <TextInput
             iconLeft={Search}
@@ -294,7 +294,7 @@ export default function Users() {
           />
         </div>
 
-        <div className="flex gap-2 w-full min-w-[200px] lg:w-auto">
+        <div className="flex gap-2 w-full min-w-50 lg:w-auto">
           <select
             value={roleFilter}
             onChange={(e) => handleRoleFilter(e.target.value)}
@@ -312,7 +312,7 @@ export default function Users() {
           </select>
         </div>
 
-        <div className="flex gap-2 w-full min-w-[200px] lg:w-auto">
+        <div className="flex gap-2 w-full min-w-50 lg:w-auto">
           <select
             value={statusFilter}
             onChange={(e) => handleStatusFilter(e.target.value)}
@@ -353,7 +353,7 @@ export default function Users() {
       </div>
 
       {/* TABLE DESKTOP */}
-      <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-md)] overflow-x-auto">
+      <div className="bg-white rounded-md shadow-md overflow-x-auto">
         {/* Render logic: Extract nested ternary for clarity */}
         {(() => {
           const isLoadingEmpty = loading && users.length === 0;
@@ -378,8 +378,8 @@ export default function Users() {
           }
 
           return (
-            <table className="w-full text-sm min-w-[700px]">
-              <thead className="bg-[var(--color-gray-light)] text-xs uppercase">
+            <table className="w-full text-sm min-w-175">
+              <thead className="bg-gray-light text-xs uppercase">
                 <tr>
                   <th className="p-3 text-left">Utilisateur</th>
                   <th className="text-left">Email</th>
@@ -396,10 +396,10 @@ export default function Users() {
                   return (
                     <tr
                       key={u.uuid}
-                      className="border-t border-t-[var(--color-gray-light)] hover:bg-[var(--color-gray-light)] items-center"
+                      className="border-t border-t-gray-light hover:bg-gray-light items-center"
                     >
                       <td className="p-3 flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
                           {u.photo ? (
                             <img src={u.photo} alt={u.full_name} className='w-full h-full object-cover' />
                           ) : (
@@ -489,7 +489,7 @@ export default function Users() {
       {/* PAGINATION */}
       {totalPages > 1 && (
         <div className="flex flex-col lg:flex-row justify-between items-center p-4 text-sm gap-3">
-          <span className="text-[var(--color-gray)]">
+          <span className="text-gray">
             Page {currentPage} sur {totalPages} • Total: {totalUsers} utilisateurs
           </span>
 
@@ -504,7 +504,7 @@ export default function Users() {
 
 
             <button
-              className="px-3 py-1 rounded bg-[var(--color-primary)] text-white border hover:bg-gray-100"
+              className="px-3 py-1 rounded bg-primary text-white border hover:bg-gray-100"
             >
               {currentPage}
             </button>

@@ -19,4 +19,14 @@ class ReviewKycRequest extends FormRequest
             'rejection_reason' => ['required_if:decision,rejected', 'nullable', 'string', 'max:1000'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+        'decision.required'=>"La décision est requise.",
+        'decision.in'=>"La décision doit être soit 'verified' soit 'rejected'.",
+        'rejection_reason.required_if'=>"La raison du rejet est requise lorsque la décision est 'rejected'.",
+        'rejection_reason.max'=>"La raison du rejet ne doit pas dépasser 1000 caractères.",
+        ];
+    }
 }

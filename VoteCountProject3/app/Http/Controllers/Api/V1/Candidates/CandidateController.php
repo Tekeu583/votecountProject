@@ -73,8 +73,11 @@ class CandidateController extends BaseApiController
         return $this->success(CandidateResource::collection($candidates));
     }
 
+
     public function store(CreateCandidateRequest $request, Election $election): JsonResponse
     {
+        $this->authorize('manageCandidates', $election);
+
         $data = $request->validated();
 
         $data['category_id'] = $request->resolveCategoryId();
@@ -137,7 +140,7 @@ class CandidateController extends BaseApiController
                 'candidates/photos'
             );
         }
-
+ 
         if ($request->hasFile('cover_photo')) {
             $data['cover_photo'] = $this->candidateService->storePhoto(
                 $request->file('cover_photo'),

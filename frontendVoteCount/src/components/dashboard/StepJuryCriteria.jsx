@@ -22,15 +22,15 @@ const StepJuryCriteria = ({ electionUuid, onNext, onPrevious }) => {
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">
             <div>
-                <h2 className="text-xl font-semibold text-[var(--color-dark)]">Critères de notation du jury</h2>
-                <p className="text-[var(--color-gray)] text-sm mt-1">
+                <h2 className="text-xl font-semibold text-dark">Critères de notation du jury</h2>
+                <p className="text-gray text-sm mt-1">
                     Définissez les critères sur lesquels les membres du jury noteront les candidats. Vous pourrez affecter les jurés eux-mêmes après la création du scrutin.
                 </p>
             </div>
 
             <JuryCriteriaManager electionUuid={electionUuid} onChange={(list) => setCriteriaCount(list.length)} />
 
-            <div className="flex justify-between pt-4 border-t border-[var(--color-gray-light)]">
+            <div className="flex justify-between pt-4 border-t border-gray-light">
                 <button onClick={onPrevious} className="flex items-center gap-2 px-6 py-3 btn-secondary font-medium">
                     <ArrowLeft size={20} /> Précédent
                 </button>

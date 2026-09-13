@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import MarqueeCarousel from '@components/MarqueeCarousel.jsx';
 import CampaignCard from '@components/CampaignCard.jsx';
-import { Search, Filter, Users, Clock, RefreshCw, X, Gem, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Users, Clock, RefreshCw, Gem, ChevronLeft, ChevronRight } from 'lucide-react';
 import { FadeLoader } from 'react-spinners';
 import TextInput from '@components/ui/TextInput.jsx';
 import { electionsApi } from '@services/api';
@@ -76,7 +76,7 @@ export default function HomeElection() {
         <div className="bg-gray-50 min-h-screen">
 
             {/* Hero Section */}
-            <div className="bg-gradient-to-br from-[#0A1428] via-blue-950 to-[#0A1428] pt-16 pb-10 text-white">
+            <div className="bg-linear-to-br from-[#0A1428] via-blue-950 to-[#0A1428] pt-16 pb-10 text-white">
                 <div className="max-w-5xl mx-auto text-center px-6">
                     <h1 className="text-xl md:text-2xl font-bold tracking-tighter leading-none mb-6">
                         Découvrez les campagnes, elections<br />en cours
@@ -87,7 +87,7 @@ export default function HomeElection() {
 
                 {/* Barre de recherche améliorée */}
                 <div className="max-w-3xl mx-auto px-6 relative z-10 mt-8">
-                    <div className="bg-white rounded-2xl text-[var(--color-dark)] shadow-2xl p-2 flex items-center">
+                    <div className="bg-white rounded-2xl text-dark shadow-2xl p-2 flex items-center">
                         <div className="flex-1">
                             <TextInput
                                 type="text"
@@ -105,7 +105,7 @@ export default function HomeElection() {
                                     onClick={handleReset}
                                     className="flex items-center btn-primary gap-1 rounded-xl transition shrink-0"
                                 >
-                                    <RefreshCw size={18} className='text-[var(--color-primary)]' /> Réinitialiser
+                                    <RefreshCw size={18} className='text-primary' /> Réinitialiser
                                 </button>
                             </div>
                         )}
@@ -124,7 +124,7 @@ export default function HomeElection() {
                                 setQuery(prev => ({ ...prev, page: 1, status: filter.value }));
                             }}
                             className={`px-8 py-3 rounded-xl font-medium transition-all ${activeFilter === filter.value
-                                ? 'border-b-4 border-b-[var(--color-primary)] text-[var(--color-primary)]'
+                                ? 'border-b-4 border-b-primary text-primary'
                                 : 'bg-white hover:bg-gray-100 text-gray-600 border border-gray-200'
                                 }`}
                         >
@@ -162,7 +162,7 @@ export default function HomeElection() {
                                 </p>
                                 <button
                                     onClick={handleReset}
-                                    className="mt-4 text-sm text-[var(--color-primary)] hover:underline whitespace-nowrap"
+                                    className="mt-4 text-sm text-primary hover:underline whitespace-nowrap"
                                 >
                                     Voir toutes les élections
                                 </button>
@@ -201,8 +201,8 @@ export default function HomeElection() {
 
                                         <Link
                                             to={`/elections/${election.uuid}`}
-                                            className="block w-full py-3 text-center bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]
-                                            text-white font-semibold rounded-[var(--radius-md)] transition-all active:scale-[0.985] whitespace-nowrap"
+                                            className="block w-full py-3 text-center bg-primary hover:bg-primary-hover
+                                            text-white font-semibold rounded-md transition-all active:scale-[0.985] whitespace-nowrap"
                                         >
                                             Voir l'election
                                         </Link>
@@ -215,21 +215,21 @@ export default function HomeElection() {
                 {/* pagination */}
                 {!loading && meta.last_page > 1 && (
                     <div className="flex items-center justify-between mt-10">
-                        <p className="text-sm text-[var(--color-gray)]">
+                        <p className="text-sm text-gray">
                             Page {meta.current_page} sur {meta.last_page} — {meta.total} résultat(s)
                         </p>
                         <div className="flex gap-2">
                             <button
                                 onClick={() => setQuery(prev => ({ ...prev, page: meta.current_page - 1 }))}
                                 disabled={meta.current_page === 1}
-                                className="flex items-center gap-1 px-3 py-2 border border-gray-200 rounded-[var(--radius-md)] text-sm disabled:opacity-50 hover:bg-gray-50 transition-colors"
+                                className="flex items-center gap-1 px-3 py-2 border border-gray-200 rounded-md text-sm disabled:opacity-50 hover:bg-gray-50 transition-colors"
                             >
                                 <ChevronLeft size={16} /> Précédent
                             </button>
                             <button
                                 onClick={() => setQuery(prev => ({ ...prev, page: meta.current_page + 1 }))}
                                 disabled={meta.current_page === meta.last_page}
-                                className="flex items-center gap-1 px-3 py-2 border border-gray-200 rounded-[var(--radius-md)] text-sm disabled:opacity-50 hover:bg-gray-50 transition-colors"
+                                className="flex items-center gap-1 px-3 py-2 border border-gray-200 rounded-md text-sm disabled:opacity-50 hover:bg-gray-50 transition-colors"
                             >
                                 Suivant <ChevronRight size={16} />
                             </button>

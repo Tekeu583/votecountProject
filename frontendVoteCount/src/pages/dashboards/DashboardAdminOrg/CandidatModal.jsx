@@ -78,14 +78,14 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
 
     return (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-            <div className="bg-white w-full max-w-md rounded-[var(--radius-md)] shadow-lg overflow-y-auto max-h-[90vh]">
+            <div className="bg-white w-full max-w-md rounded-md shadow-lg overflow-y-auto max-h-[90vh]">
 
                 {/* HEADER */}
-                <div className="flex justify-between items-center px-5 py-4 border-b border-[var(--color-gray-light)]">
-                    <h2 className="font-semibold text-[var(--color-dark)]">
+                <div className="flex justify-between items-center px-5 py-4 border-b border-gray-light">
+                    <h2 className="font-semibold text-dark">
                         {data ? 'Modifier le candidat' : 'Ajouter un candidat'}
                     </h2>
-                    <button onClick={onClose} className="text-[var(--color-gray)] hover:text-[var(--color-dark)]">
+                    <button onClick={onClose} className="text-gray hover:text-dark">
                         <X size={18} />
                     </button>
                 </div>
@@ -95,12 +95,12 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
 
                     {/* Photo */}
                     <div className="flex items-center gap-4 mb-2">
-                        <div className="w-16 h-16 rounded-full border-2 border-dashed border-[var(--color-gray-light)] flex items-center justify-center overflow-hidden bg-gray-50">
+                        <div className="w-16 h-16 rounded-full border-2 border-dashed border-gray-light flex items-center justify-center overflow-hidden bg-gray-50">
                             {photoPreview
                                 ? <img src={photoPreview} alt="preview" className="w-full h-full object-cover" />
-                                : <Camera size={22} className="text-[var(--color-gray)]" />}
+                                : <Camera size={22} className="text-gray" />}
                         </div>
-                        <label className="cursor-pointer text-sm text-[var(--color-primary)] hover:underline font-medium">
+                        <label className="cursor-pointer text-sm text-primary hover:underline font-medium">
                             {photoPreview ? 'Changer la photo' : 'Ajouter une photo'}
                             <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
                         </label>
@@ -108,7 +108,7 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
 
                     {/* Élection — désactivé en mode édition (on ne change pas l'élection d'un candidat existant) */}
                     <div>
-                        <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
+                        <label className="block text-sm font-medium text-dark mb-1">
                             Élection <span className="text-red-500">*</span>
                         </label>
                         <select
@@ -116,7 +116,7 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
                             onChange={(e) => setElectionUuid(e.target.value)}
                             disabled={!!data?.uuid}
                             required
-                            className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] bg-white text-sm disabled:bg-gray-50 disabled:text-[var(--color-gray)]"
+                            className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary bg-white text-sm disabled:bg-gray-50 disabled:text-gray"
                         >
                             <option value="">— Sélectionnez une élection —</option>
                             {elections.map(el => (
@@ -127,7 +127,7 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
 
                     {/* Nom complet */}
                     <TextInput
-                        label="Nom complet *"
+                        label="Nom complet"
                         name="full_name"
                         placeholder="Prénom Nom"
                         value={form.full_name}
@@ -160,27 +160,27 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
 
                     {/* Slogan */}
                     <div>
-                        <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">Slogan</label>
+                        <label className="block text-sm font-medium text-dark mb-1">Slogan</label>
                         <input
                             name="slogan"
                             value={form.slogan}
                             onChange={handleChange}
                             placeholder="Ex: Pour un avenir meilleur"
                             maxLength={200}
-                            className="w-full px-4 py-2.5 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] text-sm"
+                            className="w-full px-4 py-2.5 border border-gray-light rounded-md focus:outline-none focus:border-primary text-sm"
                         />
                     </div>
 
                     {/* Bio */}
                     <div>
-                        <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">Biographie</label>
+                        <label className="block text-sm font-medium text-dark mb-1">Biographie</label>
                         <textarea
                             name="bio"
                             value={form.bio}
                             onChange={handleChange}
                             rows={3}
                             placeholder="Présentation courte..."
-                            className="w-full px-4 py-2.5 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] resize-y text-sm"
+                            className="w-full px-4 py-2.5 border border-gray-light rounded-md focus:outline-none focus:border-primary resize-y text-sm"
                         />
                     </div>
 

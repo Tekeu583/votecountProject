@@ -38,7 +38,7 @@ export default function SecurityModal({ data, onClose, onResolved }) {
     return (
         <div className="fixed inset-0  flex items-center justify-center bg-slate-950/60 px-4 py-6 backdrop-blur-sm">
             <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-                <div className="border-b border-slate-200 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-800 px-6 py-5 text-white">
+                <div className="border-b border-slate-200 bg-linear-to-r from-slate-950 via-slate-900 to-slate-800 px-6 py-5 text-white">
                     <div className="flex items-start justify-between gap-4">
                         <div className="flex items-start gap-3">
                             <div className="rounded-xl bg-red-500/15 p-3 ring-1 ring-inset ring-red-400/30">

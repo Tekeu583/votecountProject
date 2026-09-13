@@ -65,7 +65,7 @@ const CandidateDashboard = () => {
             const rows = (finalRes.data?.data?.results ?? [])
                 .map((r) => ({
                     uuid: r.candidate_uuid,
-                    name: candidatesByUuid[r.candidate_uuid]?.full_name ?? '—',
+                    name: candidatesByUuid[r.candidate_uuid]?.full_name ?? '-',
                     votes: r.total_votes ?? 0,
                     percentage: r.percentage ?? 0,
                     self: r.candidate_uuid === featured.uuid,
@@ -124,17 +124,17 @@ const CandidateDashboard = () => {
                     {/* STATS GRID */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
                         <StatCard icon={User} title="Votes reçus" value={featured.statistics?.vote_count ?? 0} color="bg-blue-50" delay={0} />
-                        <StatCard icon={Trophy} title="Classement actuel" value={featured.rank_label ?? '—'} color="bg-indigo-50" delay={100} />
-                        <StatCard icon={Percent} title="Pourcentage" value={ownResult ? `${ownResult.percentage}%` : '—'} color="bg-blue-50" delay={200} />
+                        <StatCard icon={Trophy} title="Classement actuel" value={featured.rank_label ?? '---'} color="bg-indigo-50" delay={100} />
+                        <StatCard icon={Percent} title="Pourcentage" value={ownResult ? `${ownResult.percentage}%` : '---'} color="bg-blue-50" delay={200} />
                         {showJuryScore && (
-                            <StatCard icon={Star} title="Score Jury" value={featured.statistics?.final_score ?? '—'} color="bg-purple-50" delay={300} />
+                            <StatCard icon={Star} title="Score Jury" value={featured.statistics?.final_score ?? '---'} color="bg-purple-50" delay={300} />
                         )}
                     </div>
 
                     {/* RANKING TABLE */}
                     <section className="bg-[--color-white] rounded-xl shadow-sm border border-gray-100 mb-8 overflow-hidden">
                         <div className="p-4 md:p-6 border-b border-gray-50">
-                            <h3 className="font-bold text-sm sm:text-base md:text-lg text-[var(--color-dark)]">Classement — {featured.election.title}</h3>
+                            <h3 className="font-bold text-sm sm:text-base md:text-lg text-[var(--color-dark)]">Classement - {featured.election.title}</h3>
                         </div>
 
                         {notReady ? (

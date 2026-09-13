@@ -214,7 +214,17 @@ const PortailVote = () => {
     const viewCandidateDetails = (electionUuid, candidate) => {
         navigate(`/details/candidat/election/${electionUuid}/candidate/${candidate.uuid}`, {
             state: {
-                election: { uuid: electionData.uuid, title: electionData.title, candidateUuid: candidate.uuid }
+                election: {
+                    uuid: electionData.uuid,
+                    title: electionData.title,
+                    election_mode: electionData.election_mode,
+                    payment_type: electionData.payment_type,
+                    vote_price: electionData.vote_price,
+                    currency: electionData.currency,
+                    vote_type: electionData.vote_type,
+                    status: electionData.status,
+                    candidateUuid: candidate.uuid,
+                },
             }
         });
     };

@@ -10,16 +10,21 @@
  *   ROLES.ADMIN_ORG    → 'organization_owner'
  *   ROLES.JURY         → 'jury'
  *   ROLES.CANDIDAT     → 'candidat'
+ *   ROLES.MANAGER      → 'manager'
+ *   ROLES.MEMBER       → 'member'
+ *   ROLES.VOTER        → 'voter'
  *   ROLES.USER         → 'user'
  */
 
 export const ROLES = {
     SUPER_ADMIN: 'super_admin',
-    ADMIN_ORG:   'organization_owner',
-    JURY:        'jury',
-    MANAGER:     'manager',
-    CANDIDAT:    'candidat',
-    USER:        'user',
+    ADMIN_ORG: 'organization_owner',
+    MEMBER: 'member',
+    JURY: 'jury',
+    MANAGER: 'manager',
+    CANDIDAT: 'candidat',
+    VOTER: 'voter',
+    USER: 'user',
 };
 
 /**
@@ -30,9 +35,11 @@ export const ROLES = {
 export const ROLE_PRIORITY = [
     ROLES.SUPER_ADMIN,
     ROLES.ADMIN_ORG,
+    ROLES.MEMBER,
     ROLES.JURY,
     ROLES.MANAGER,
     ROLES.CANDIDAT,
+    ROLES.VOTER,
     ROLES.USER,
 ];
 
@@ -42,8 +49,10 @@ export const ROLE_PRIORITY = [
 export const ROLE_LABELS = {
     [ROLES.SUPER_ADMIN]: 'Super Admin',
     [ROLES.ADMIN_ORG]: 'Organisation',
+    [ROLES.MEMBER]: 'Membre',
     [ROLES.JURY]: 'Jury',
     [ROLES.MANAGER]: 'Gestionnaire',
     [ROLES.CANDIDAT]: 'Candidat',
+    [ROLES.VOTER]: 'Électeur',
     [ROLES.USER]: 'Votant',
 };

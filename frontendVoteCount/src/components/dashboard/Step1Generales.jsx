@@ -5,8 +5,7 @@
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import {
-    Vote, FileText, ArrowRight, Globe, Lock, Users,
-    CreditCard, ShieldCheck, Calendar, Eye, EyeOff,
+    Vote, ArrowRight, Globe, Lock, Users, Eye, EyeOff,
     Settings2, ChevronDown, ChevronUp, AlertCircle, Camera,
     CheckCircle,
     CheckSquare,
@@ -22,8 +21,8 @@ import { NavLink } from 'react-router-dom';
 const Toggle = ({ name, checked, onChange, label, desc }) => (
     <div className="flex items-center justify-between py-3">
         <div>
-            <p className="text-sm font-medium text-[var(--color-dark)]">{label}</p>
-            {desc && <p className="text-xs text-[var(--color-gray)] mt-0.5">{desc}</p>}
+            <p className="text-sm font-medium text-dark">{label}</p>
+            {desc && <p className="text-xs text-gray mt-0.5">{desc}</p>}
         </div>
         <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
             <input
@@ -33,11 +32,11 @@ const Toggle = ({ name, checked, onChange, label, desc }) => (
                 onChange={onChange}
                 className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-[var(--color-gray-light)] rounded-full peer
+            <div className="w-11 h-6 bg-gray-light rounded-full peer
                 peer-checked:after:translate-x-full peer-checked:after:border-white
-                after:content-[''] after:absolute after:top-0.5 after:left-[2px]
+                after:content-[''] after:absolute after:top-0.5 after:left-0.5
                 after:bg-white after:border-gray-300 after:border after:rounded-full
-                after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--color-primary)]" />
+                after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
         </label>
     </div>
 );
@@ -208,7 +207,7 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
         }
 
         if (form.payment_type === 'paid') {
-            if (!form.vote_price || parseFloat(form.vote_price) <= 0) {
+            if (!form.vote_price || Number.parseFloat(form.vote_price) <= 0) {
                 e.vote_price = 'Montant positif requis';
             }
         }
@@ -279,25 +278,25 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
     const progress = Math.round((1 / totalSteps) * 100);
 
     return (
-        <div className="max-w-4xl mx-auto bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-sm)] p-8 md:p-10">
+        <div className="max-w-4xl mx-auto bg-white rounded-md shadow-sm p-8 md:p-10">
             {/* En-tête */}
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-10">
                 <div className="flex-1">
-                    <p className="text-sm font-medium text-[var(--color-gray)] uppercase tracking-widest">
+                    <p className="text-sm font-medium text-gray uppercase tracking-widest">
                         ÉTAPE 1 SUR {totalSteps}
                     </p>
-                    <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--color-dark)] mt-1">
+                    <h1 className="text-2xl sm:text-3xl font-semibold text-dark mt-1">
                         Informations Générales
                     </h1>
-                    <p className="text-[var(--color-gray)] mt-2">
+                    <p className="text-gray mt-2">
                         Configurez les paramètres fondamentaux de votre scrutin.
                     </p>
                 </div>
                 <div className="shrink-0 text-right">
-                    <p className="text-[var(--color-primary)] font-semibold text-lg">{progress}%</p>
-                    <div className="mt-2 w-40 h-1.5 bg-[var(--color-gray-light)] rounded-full overflow-hidden">
+                    <p className="text-primary font-semibold text-lg">{progress}%</p>
+                    <div className="mt-2 w-40 h-1.5 bg-gray-light rounded-full overflow-hidden">
                         <div
-                            className="h-full bg-[var(--color-primary)] rounded-full transition-all duration-300"
+                            className="h-full bg-primary rounded-full transition-all duration-300"
                             style={{ width: `${progress}%` }}
                         />
                     </div>
@@ -336,13 +335,13 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                                     <Camera className="w-12 h-12 text-gray-400 mb-4" />
                                 )}
                             </div>
-                            <p className="cursor-pointer bg-blue-50 hover:bg-blue-100 text-[var(--color-primary)] px-5 py-2.5 rounded-xl text-sm font-medium transition-colors">Cliquez pour télécharger</p>
+                            <p className="cursor-pointer bg-blue-50 hover:bg-blue-100 text-primary px-5 py-2.5 rounded-xl text-sm font-medium transition-colors">Cliquez pour télécharger</p>
                             <p className="text-sm text-gray-500 mt-1">PNG, JPG ou jpeg (max. 5 Mo)</p>
                         </label>
                     </div>
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
+                    <label className="block text-sm font-medium text-dark mb-1">
                         Description courte
                     </label>
                     <input
@@ -352,15 +351,15 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                         onChange={handleChange}
                         maxLength={500}
                         placeholder="Résumé visible dans les listes..."
-                        className="w-full px-5 py-3.5 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)]"
+                        className="w-full px-5 py-3.5 border border-gray-light rounded-md focus:outline-none focus:border-primary"
                     />
-                    <p className="text-xs text-right text-[var(--color-gray)] mt-1">
+                    <p className="text-xs text-right text-gray mt-1">
                         {form.short_description.length}/500
                     </p>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-[var(--color-dark)] mb-2">
+                    <label className="block text-sm font-medium text-dark mb-2">
                         Description complète
                     </label>
                     <textarea
@@ -369,22 +368,22 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                         onChange={handleChange}
                         rows={4}
                         placeholder="Contexte, enjeux, règles..."
-                        className="w-full px-5 py-3.5 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] resize-y"
+                        className="w-full px-5 py-3.5 border border-gray-light rounded-md focus:outline-none focus:border-primary resize-y"
                     />
                 </div>
                 {/* Type de vote */}
                 <div>
-                    <label className="block text-sm font-medium text-[var(--color-dark)] mb-3 whitespace-nowrap ">Type d'election <small className="text-red-600">*</small> </label>
+                    <label className="block text-sm font-medium text-dark mb-3 whitespace-nowrap ">Type d'election <small className="text-red-600">*</small> </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {VOTE_TYPES.map(vt => {
                             const Icon = vt.icon
                             return (
                                 <label
                                     key={vt.id}
-                                    className={`p-4 border rounded-[var(--radius-md)] flex items-start gap-3 transition-all
+                                    className={`p-4 border rounded-md flex items-start gap-3 transition-all
                                     ${vt.disabled
-                                        ? 'cursor-not-allowed opacity-50 border-[var(--color-gray-light)] bg-gray-50'
-                                        : 'cursor-pointer ' + (form.vote_type === vt.value ? 'border-[var(--color-primary)] bg-blue-50' : 'border-[var(--color-gray-light)] hover:border-[var(--color-primary)]/50')}`}
+                                        ? 'cursor-not-allowed opacity-50 border-gray-light bg-gray-50'
+                                        : 'cursor-pointer ' + (form.vote_type === vt.value ? 'border-primary bg-blue-50' : 'border-gray-light hover:border-primary/50')}`}
                                 >
                                     <input
                                         type="radio"
@@ -397,18 +396,18 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                                     />
                                     <div>
                                         <p className="font-medium text-sm flex items-center gap-1.5 flex-wrap"><Icon size={16} color="var(--color-primary)" /> {vt.label} {vt.disabled && <SoonBadge />}</p>
-                                        <p className="text-xs text-[var(--color-gray)] mt-0.5">{vt.desc}</p>
+                                        <p className="text-xs text-gray mt-0.5">{vt.desc}</p>
                                     </div>
                                 </label>)
                         })}
                     </div>
                     {form.vote_type === 'multiple' && (
-                        <div className="mt-4 bg-blue-50 border border-blue-200 rounded-[var(--radius-md)] p-5 space-y-3">
+                        <div className="mt-4 bg-blue-50 border border-blue-200 rounded-md p-5 space-y-3">
                             <p className="text-xs text-amber-600 flex items-center gap-1">
                                 <AlertCircle size={12} /> Le vote multiple nécessite une élection payante — le paiement a été activé automatiquement.
                             </p>
                             <div className="max-w-xs">
-                                <label htmlFor="max_choices" className="block text-sm font-medium text-[var(--color-dark)] mb-1">
+                                <label htmlFor="max_choices" className="block text-sm font-medium text-dark mb-1">
                                     Nombre maximum de choix par votant <small className="text-red-600">*</small>
                                 </label>
                                 <input
@@ -419,45 +418,45 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                                     max="50"
                                     value={form.max_choices}
                                     onChange={handleChange}
-                                    className={`w-full px-4 py-3 border rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] ${errors.max_choices ? 'border-red-500' : 'border-[var(--color-gray-light)]'}`}
+                                    className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:border-primary ${errors.max_choices ? 'border-red-500' : 'border-gray-light'}`}
                                 />
                                 {errors.max_choices
                                     ? <p className="text-xs text-red-600 mt-1">{errors.max_choices}</p>
-                                    : <p className="text-xs text-[var(--color-gray)] mt-1">Combien de candidats un votant peut sélectionner (entre 2 et 50).</p>}
+                                    : <p className="text-xs text-gray mt-1">Combien de candidats un votant peut sélectionner (entre 2 et 50).</p>}
                             </div>
                         </div>
                     )}
 
                     {form.vote_type === 'weighted' && (
-                        <div className="mt-4 bg-blue-50 border border-blue-200 rounded-[var(--radius-md)] p-5">
-                            <p className="text-sm font-medium text-[var(--color-dark)] mb-3">
+                        <div className="mt-4 bg-blue-50 border border-blue-200 rounded-md p-5">
+                            <p className="text-sm font-medium text-dark mb-3">
                                 Répartition du score final entre vote public et jury
                             </p>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs text-[var(--color-gray)] mb-1">Poids du vote public (%)</label>
+                                    <label className="block text-xs text-gray mb-1">Poids du vote public (%)</label>
                                     <input
                                         type="number"
                                         min="0"
                                         max="100"
                                         value={form.public_weight_pct}
                                         onChange={(e) => setPublicWeightPct(e.target.value)}
-                                        className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)]"
+                                        className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs text-[var(--color-gray)] mb-1">Poids du jury (%)</label>
+                                    <label className="block text-xs text-gray mb-1">Poids du jury (%)</label>
                                     <input
                                         type="number"
                                         min="0"
                                         max="100"
                                         value={form.jury_weight_pct}
                                         onChange={(e) => setJuryWeightPct(e.target.value)}
-                                        className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)]"
+                                        className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary"
                                     />
                                 </div>
                             </div>
-                            <p className="text-xs text-[var(--color-gray)] mt-2">
+                            <p className="text-xs text-gray mt-2">
                                 La somme est toujours ramenée à 100 %. Vous pourrez ensuite définir les critères de notation et affecter des membres du jury depuis la gestion de l'élection.
                             </p>
                         </div>
@@ -467,17 +466,17 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                 {/* Mode d'élection + Visibilité */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div>
-                        <label className="block text-sm font-medium text-[var(--color-dark)] mb-3 whitespace-nowrap">Mode d'élection <small className="text-red-600">*</small></label>
+                        <label className="block text-sm font-medium text-dark mb-3 whitespace-nowrap">Mode d'élection <small className="text-red-600">*</small></label>
                         <div className="space-y-3">
                             {ELECTION_MODES.map(em => (
-                                <label key={em.value} className={`p-4 border rounded-[var(--radius-md)] flex items-start gap-3 transition-all
+                                <label key={em.value} className={`p-4 border rounded-md flex items-start gap-3 transition-all
                                     ${em.disabled
-                                        ? 'cursor-not-allowed opacity-50 border-[var(--color-gray-light)] bg-gray-50'
-                                        : 'cursor-pointer ' + (form.election_mode === em.value ? 'border-[var(--color-primary)] bg-blue-50' : 'border-[var(--color-gray-light)] hover:border-[var(--color-primary)]/50')}`}>
+                                        ? 'cursor-not-allowed opacity-50 border-gray-light bg-gray-50'
+                                        : 'cursor-pointer ' + (form.election_mode === em.value ? 'border-primary bg-blue-50' : 'border-gray-light hover:border-primary/50')}`}>
                                     <input type="radio" name="election_mode" value={em.value} checked={form.election_mode === em.value} onChange={handleChange} disabled={em.disabled} className="mt-1" />
                                     <div className="flex-1">
                                         <p className="font-medium flex items-center gap-2 flex-wrap">{em.icon} {em.label} {em.disabled && <SoonBadge />}</p>
-                                        <p className="text-xs text-[var(--color-gray)]">{em.desc}</p>
+                                        <p className="text-xs text-gray">{em.desc}</p>
                                     </div>
                                 </label>
                             ))}
@@ -485,14 +484,14 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-[var(--color-dark)] mb-3 whitespace-nowrap">Visibilité <small className="text-red-600">*</small></label>
+                        <label className="block text-sm font-medium text-dark mb-3 whitespace-nowrap">Visibilité <small className="text-red-600">*</small></label>
                         <div className="space-y-3">
                             {VISIBILITY_TYPES.map(vt => (
-                                <label key={vt.value} className={`p-4 border rounded-[var(--radius-md)] cursor-pointer flex items-start gap-3 transition-all ${form.visibility_type === vt.value ? 'border-[var(--color-primary)] bg-blue-50' : 'border-[var(--color-gray-light)] hover:border-[var(--color-primary)]/50'}`}>
+                                <label key={vt.value} className={`p-4 border rounded-md cursor-pointer flex items-start gap-3 transition-all ${form.visibility_type === vt.value ? 'border-primary bg-blue-50' : 'border-gray-light hover:border-primary/50'}`}>
                                     <input type="radio" name="visibility_type" value={vt.value} checked={form.visibility_type === vt.value} onChange={handleChange} className="mt-1" />
                                     <div className="flex-1">
                                         <p className="font-medium flex items-center gap-2">{vt.icon} {vt.label}</p>
-                                        <p className="text-xs text-[var(--color-gray)]">{vt.desc}</p>
+                                        <p className="text-xs text-gray">{vt.desc}</p>
                                     </div>
                                 </label>
                             ))}
@@ -502,7 +501,7 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
 
                 {/* Paiement */}
                 <div>
-                    <label className="block text-sm font-medium text-[var(--color-dark)] mb-3 whitespace-nowrap">Type de paiement <small className="text-red-600">*</small></label>
+                    <label className="block text-sm font-medium text-dark mb-3 whitespace-nowrap">Type de paiement <small className="text-red-600">*</small></label>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {PAYMENT_TYPES.map(pt => {
                             // Le vote multiple impose une élection payante : l'option
@@ -510,17 +509,17 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                             // sinon le backend rejette la création.
                             const locked = form.vote_type === 'multiple' && pt.value === 'free';
                             return (
-                                <label key={pt.value} className={`p-4 border rounded-[var(--radius-md)] flex items-start gap-3 transition-all
+                                <label key={pt.value} className={`p-4 border rounded-md flex items-start gap-3 transition-all
                                     ${locked
-                                        ? 'cursor-not-allowed opacity-50 border-[var(--color-gray-light)] bg-gray-50'
-                                        : 'cursor-pointer ' + (form.payment_type === pt.value ? 'border-[var(--color-primary)] bg-blue-50' : 'border-[var(--color-gray-light)] hover:border-[var(--color-primary)]/50')}`}>
+                                        ? 'cursor-not-allowed opacity-50 border-gray-light bg-gray-50'
+                                        : 'cursor-pointer ' + (form.payment_type === pt.value ? 'border-primary bg-blue-50' : 'border-gray-light hover:border-primary/50')}`}>
                                     <input type="radio" name="payment_type" value={pt.value} checked={form.payment_type === pt.value} onChange={handleChange} disabled={locked} />
                                     <div>
                                         <p className="font-medium flex items-center gap-1.5 flex-wrap">
                                             {pt.label}
                                             {locked && <span className="text-[10px] font-medium bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full whitespace-nowrap">Requis pour vote multiple</span>}
                                         </p>
-                                        <p className="text-xs text-[var(--color-gray)]">{pt.desc}</p>
+                                        <p className="text-xs text-gray">{pt.desc}</p>
                                     </div>
                                 </label>
                             );
@@ -540,12 +539,12 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                                 required
                             />
                             <div>
-                                <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">Devise</label>
+                                <label className="block text-sm font-medium text-dark mb-1">Devise</label>
                                 <select
                                     name="currency"
                                     value={form.currency}
                                     onChange={handleChange}
-                                    className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)]"
+                                    className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary"
                                 >
                                     {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
                                 </select>
@@ -556,17 +555,17 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
 
                 {/* Vérification */}
                 <div>
-                    <label className="block text-sm font-medium text-[var(--color-dark)] mb-3">Vérification des votants</label>
+                    <label className="block text-sm font-medium text-dark mb-3">Vérification des votants</label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {VERIFICATION_MODES.map(vm => (
-                            <label key={vm.value} className={`p-3 border rounded-[var(--radius-md)] flex items-start gap-2 transition-all
+                            <label key={vm.value} className={`p-3 border rounded-md flex items-start gap-2 transition-all
                                 ${vm.disabled
-                                    ? 'cursor-not-allowed opacity-50 border-[var(--color-gray-light)] bg-gray-50'
-                                    : 'cursor-pointer ' + (form.verification_mode === vm.value ? 'border-[var(--color-primary)] bg-blue-50' : 'border-[var(--color-gray-light)] hover:border-[var(--color-primary)]/50')}`}>
+                                    ? 'cursor-not-allowed opacity-50 border-gray-light bg-gray-50'
+                                    : 'cursor-pointer ' + (form.verification_mode === vm.value ? 'border-primary bg-blue-50' : 'border-gray-light hover:border-primary/50')}`}>
                                 <input type="radio" name="verification_mode" value={vm.value} checked={form.verification_mode === vm.value} onChange={handleChange} disabled={vm.disabled} className="mt-1" />
                                 <div>
                                     <p className="font-medium text-sm flex items-center gap-1.5 flex-wrap">{vm.label} {vm.disabled && <SoonBadge />}</p>
-                                    <p className="text-xs text-[var(--color-gray)]">{vm.desc}</p>
+                                    <p className="text-xs text-gray">{vm.desc}</p>
                                 </div>
                             </label>
                         ))}
@@ -575,30 +574,30 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
 
                 {/* Dates de vote */}
                 <div>
-                    <label className="block text-sm font-medium text-[var(--color-dark)] mb-3 whitespace-nowrap">Période de vote <small className="text-red-600">*</small></label>
+                    <label className="block text-sm font-medium text-dark mb-3 whitespace-nowrap">Période de vote <small className="text-red-600">*</small></label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label className="block text-xs text-[var(--color-gray)] mb-1">Ouverture</label>
+                            <label className="block text-xs text-gray mb-1">Ouverture</label>
                             <input
                                 type="datetime-local"
                                 name="start_at"
                                 value={form.start_at}
                                 min={MIN_START_AT}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 border rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] ${errors.start_at ? 'border-red-500' : 'border-[var(--color-gray-light)]'}`}
+                                className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:border-primary ${errors.start_at ? 'border-red-500' : 'border-gray-light'}`}
                                 required
                             />
                             {errors.start_at && <p className="text-xs text-red-600 mt-1 flex items-center gap-1"><AlertCircle size={12} />{errors.start_at}</p>}
                         </div>
                         <div>
-                            <label className="block text-xs text-[var(--color-gray)] mb-1">Clôture</label>
+                            <label className="block text-xs text-gray mb-1">Clôture</label>
                             <input
                                 type="datetime-local"
                                 name="end_at"
                                 value={form.end_at}
                                 min={form.start_at ? new Date(new Date(form.start_at).getTime() + 3600000).toISOString().slice(0, 16) : undefined}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 border rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] ${errors.end_at ? 'border-red-500' : 'border-[var(--color-gray-light)]'}`}
+                                className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:border-primary ${errors.end_at ? 'border-red-500' : 'border-gray-light'}`}
                                 required
                             />
                             {errors.end_at && <p className="text-xs text-red-600 mt-1 flex items-center gap-1"><AlertCircle size={12} />{errors.end_at}</p>}
@@ -608,11 +607,11 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
 
                 {/* Candidatures publiques */}
                 {isPublic && (
-                    <div className="border border-[var(--color-gray-light)] rounded-[var(--radius-md)] p-6 space-y-5">
+                    <div className="border border-gray-light rounded-md p-6 space-y-5">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="font-medium">Candidatures publiques ouvertes</p>
-                                <p className="text-sm text-[var(--color-gray)]">Permettre aux utilisateurs de candidater</p>
+                                <p className="text-sm text-gray">Permettre aux utilisateurs de candidater</p>
                             </div>
                             <label className="relative inline-flex items-center cursor-pointer">
                                 <input
@@ -622,7 +621,7 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                                     onChange={handleChange}
                                     className="sr-only peer"
                                 />
-                                <div className="w-11 h-6 bg-[var(--color-gray-light)] rounded-full peer peer-checked:bg-[var(--color-primary)] peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all" />
+                                <div className="w-11 h-6 bg-gray-light rounded-full peer peer-checked:bg-primary peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all" />
                             </label>
                         </div>
 
@@ -631,11 +630,11 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <label className="block text-sm font-medium mb-2">Début des candidatures</label>
-                                        <input type="datetime-local" name="candidacy_start_at" value={form.candidacy_start_at} onChange={handleChange} className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)]" />
+                                        <input type="datetime-local" name="candidacy_start_at" value={form.candidacy_start_at} onChange={handleChange} className="w-full px-4 py-3 border border-gray-light rounded-md" />
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium mb-2">Fin des candidatures</label>
-                                        <input type="datetime-local" name="candidacy_end_at" value={form.candidacy_end_at} onChange={handleChange} className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)]" />
+                                        <input type="datetime-local" name="candidacy_end_at" value={form.candidacy_end_at} onChange={handleChange} className="w-full px-4 py-3 border border-gray-light rounded-md" />
                                         {errors.candidacy_end_at && <p className="text-xs text-red-600 mt-1">{errors.candidacy_end_at}</p>}
                                     </div>
                                 </div>
@@ -652,11 +651,11 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                         )}
                     </div>
                 )}
-                <div className="border border-[var(--color-gray-light)] rounded-[var(--radius-md)] p-6 space-y-5">
+                <div className="border border-gray-light rounded-md p-6 space-y-5">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="font-medium">L'election possede des categories ?</p>
-                            <p className="text-sm text-[var(--color-gray)]">Sa permettra ajouter les candidates par categorie a l'etape suivante</p>
+                            <p className="text-sm text-gray">Sa permettra ajouter les candidates par categorie a l'etape suivante</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input
@@ -666,38 +665,38 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                                 onChange={handleChange}
                                 className="sr-only peer"
                             />
-                            <div className="w-11 h-6 bg-[var(--color-gray-light)] rounded-full peer peer-checked:bg-[var(--color-primary)] peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all" />
+                            <div className="w-11 h-6 bg-gray-light rounded-full peer peer-checked:bg-primary peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all" />
                         </label>
                     </div>
                 </div>
 
                 {/* Options avancées */}
-                <div className="border border-[var(--color-gray-light)] rounded-[var(--radius-md)] overflow-hidden">
+                <div className="border border-gray-light rounded-md overflow-hidden">
                     <button
                         type="button"
                         onClick={() => setShowAdvanced(!showAdvanced)}
                         className="w-full px-6 py-4 bg-gray-50 hover:bg-gray-100 flex items-center justify-between text-left transition"
                     >
                         <div className="flex items-center gap-3">
-                            <Settings2 size={20} className="text-[var(--color-gray)]" />
+                            <Settings2 size={20} className="text-gray" />
                             <div>
                                 <p className="font-medium">Options avancées</p>
-                                <p className="text-xs text-[var(--color-gray)]">Sécurité, résultats, limites...</p>
+                                <p className="text-xs text-gray">Sécurité, résultats, limites...</p>
                             </div>
                         </div>
                         {showAdvanced ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                     </button>
 
                     {showAdvanced && (
-                        <div className="p-6 space-y-1 border-t divide-y divide-[var(--color-gray-light)]">
+                        <div className="p-6 space-y-1 border-t divide-y divide-gray-light">
                             {/* Type de scrutin */}
                             <div>
-                                <label className="block text-sm font-medium text-[var(--color-dark)] mb-2">Type de scrutin</label>
+                                <label className="block text-sm font-medium text-dark mb-2">Type de scrutin</label>
                                 <select
                                     name="scrutin_type"
                                     value={form.scrutin_type}
                                     onChange={handleChange}
-                                    className="w-full px-5 py-3.5 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)]"
+                                    className="w-full px-5 py-3.5 border border-gray-light rounded-md focus:outline-none focus:border-primary"
                                 >
                                     <option value="majoritaire">Majoritaire (1 choix)</option>
                                     <option value="proportionnel">Proportionnel</option>
@@ -735,7 +734,7 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                             />
 
                             <div className="pt-4">
-                                <label className="block text-sm font-medium text-[var(--color-dark)] mb-2">
+                                <label className="block text-sm font-medium text-dark mb-2">
                                     Votes maximum par électeur
                                 </label>
                                 <input
@@ -745,7 +744,7 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                                     onChange={handleChange}
                                     min="1"
                                     max="50"
-                                    className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)]"
+                                    className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary"
                                 />
                             </div>
                         </div>

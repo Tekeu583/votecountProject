@@ -23,15 +23,15 @@ const OtpBox = ({ value, onChange, onKeyDown, onPaste, inputRef, index, hasError
         onPaste={(e) => onPaste(e, index)}
         className={`
             w-11 h-13 text-center text-xl font-bold
-            border-2 rounded-[var(--radius-md)]
-            bg-[var(--color-white)] text-[var(--color-dark)]
+            border-2 rounded-md
+            bg-white text-dark
             transition-all duration-150
-            focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent
+            focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent
             ${hasError
-                ? 'border-[var(--color-danger)] bg-red-50'
+                ? 'border-danger bg-red-50'
                 : value
-                    ? 'border-[var(--color-primary)] bg-[var(--color-primary-light)]'
-                    : 'border-[var(--color-gray-light)]'
+                    ? 'border-primary bg-primary-light'
+                    : 'border-gray-light'
             }
         `}
     />
@@ -54,13 +54,13 @@ const ResendTimer = ({ onResend, loading }) => {
         <button
             onClick={handle}
             disabled={loading}
-            className="flex items-center gap-2 text-sm text-[var(--color-primary)] hover:underline disabled:opacity-60"
+            className="flex items-center gap-2 text-sm text-primary hover:underline disabled:opacity-60"
         >
             {loading ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
             Renvoyer le code
         </button>
     ) : (
-        <div className="flex items-center gap-2 text-sm text-[var(--color-gray)]">
+        <div className="flex items-center gap-2 text-sm text-gray">
             <Clock size={14} />
             Renvoyer dans {seconds}s
         </div>
@@ -72,7 +72,7 @@ const getPasswordStrength = (pwd) => {
     let score = 0;
     if (pwd.length >= 8) score++;
     if (/[A-Z]/.test(pwd)) score++;
-    if (/[0-9]/.test(pwd)) score++;
+    if (/\d/.test(pwd)) score++;
     if (/[^A-Za-z0-9]/.test(pwd)) score++;
 
     if (score <= 1) return { label: 'Faible', color: 'var(--color-danger)', width: '25%' };
@@ -160,26 +160,26 @@ function OtpStep({ email, onVerified, onResend, resendLoading }) {
         <form onSubmit={handleSubmit} className="space-y-6">
 
             <div className="text-center">
-                <div className="mx-auto w-14 h-14 rounded-full bg-[var(--color-primary-light)] flex items-center justify-center mb-4">
-                    <KeyRound size={28} className="text-[var(--color-primary)]" />
+                <div className="mx-auto w-14 h-14 rounded-full bg-primary-light flex items-center justify-center mb-4">
+                    <KeyRound size={28} className="text-primary" />
                 </div>
-                <h1 className="text-2xl font-bold text-[var(--color-dark)]">
+                <h1 className="text-2xl font-bold text-dark">
                     Vérification du code
                 </h1>
-                <p className="text-sm text-[var(--color-gray)] mt-2">
-                    Code envoyé à <span className="font-semibold text-[var(--color-primary)]">{email}</span>
+                <p className="text-sm text-gray mt-2">
+                    Code envoyé à <span className="font-semibold text-primary">{email}</span>
                 </p>
             </div>
 
             {error && (
-                <div className="flex items-center gap-2 text-sm text-[var(--color-danger)] bg-red-50 border border-red-200 rounded-[var(--radius-md)] px-3 py-2">
+                <div className="flex items-center gap-2 text-sm text-danger bg-red-50 border border-red-200 rounded-md px-3 py-2">
                     <AlertCircle size={16} />
                     {error}
                 </div>
             )}
-
+{/* gray */}
             <div>
-                <label className="text-sm text-[var(--color-gray-dark)] block mb-3 text-center">
+                <label className="text-sm text-dark block mb-3 text-center">
                     Code de réinitialisation
                 </label>
                 <div className="flex justify-center gap-2">
@@ -203,9 +203,9 @@ function OtpStep({ email, onVerified, onResend, resendLoading }) {
                 disabled={loading || !digits.every(d => d !== '')}
                 className="
                     w-full flex items-center justify-center gap-2
-                    bg-[var(--color-primary)] text-white
-                    py-2.5 rounded-[var(--radius-md)]
-                    hover:bg-[var(--color-primary-hover)] transition
+                    bg-primary text-white
+                    py-2.5 rounded-md
+                    hover:bg-primary-hover transition
                     disabled:opacity-60 disabled:cursor-not-allowed
                 "
             >
@@ -220,7 +220,7 @@ function OtpStep({ email, onVerified, onResend, resendLoading }) {
                 <ResendTimer onResend={onResend} loading={resendLoading} />
             </div>
 
-            <p className="text-center text-xs text-[var(--color-gray)]">
+            <p className="text-center text-xs text-gray">
                 Le code expire dans <strong>15 minutes</strong>.
             </p>
         </form>
@@ -287,19 +287,19 @@ function NewPasswordStep({ email, resetToken, onSuccess }) {
         <form onSubmit={handleSubmit} className="space-y-5">
 
             <div className="text-center">
-                <div className="mx-auto w-14 h-14 rounded-full bg-[var(--color-primary-light)] flex items-center justify-center mb-4">
-                    <Lock size={28} className="text-[var(--color-primary)]" />
+                <div className="mx-auto w-14 h-14 rounded-full bg-primary-light flex items-center justify-center mb-4">
+                    <Lock size={28} className="text-primary" />
                 </div>
-                <h1 className="text-2xl font-bold text-[var(--color-dark)]">
+                <h1 className="text-2xl font-bold text-dark">
                     Nouveau mot de passe
                 </h1>
-                <p className="text-sm text-[var(--color-gray)] mt-1">
+                <p className="text-sm text-gray mt-1">
                     Choisissez un mot de passe sécurisé
                 </p>
             </div>
 
             {globalError && (
-                <div className="flex items-center gap-2 text-sm text-[var(--color-danger)] bg-red-50 border border-red-200 rounded-[var(--radius-md)] px-3 py-2">
+                <div className="flex items-center gap-2 text-sm text-danger bg-red-50 border border-red-200 rounded-md px-3 py-2">
                     <AlertCircle size={16} />
                     {globalError}
                 </div>
@@ -322,7 +322,7 @@ function NewPasswordStep({ email, resetToken, onSuccess }) {
             {/* Barre de force */}
             {form.password && (
                 <div className="space-y-1">
-                    <div className="w-full h-1.5 bg-[var(--color-gray-light)] rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-gray-light rounded-full overflow-hidden">
                         <div
                             className="h-full rounded-full transition-all duration-300"
                             style={{ width: strength.width, backgroundColor: strength.color }}
@@ -353,9 +353,9 @@ function NewPasswordStep({ email, resetToken, onSuccess }) {
                 disabled={loading}
                 className="
                     w-full flex items-center justify-center gap-2
-                    bg-[var(--color-primary)] text-white
-                    py-2.5 rounded-[var(--radius-md)]
-                    hover:bg-[var(--color-primary-hover)] transition
+                    bg-primary text-white
+                    py-2.5 rounded-md
+                    hover:bg-primary-hover transition
                     disabled:opacity-60 disabled:cursor-not-allowed
                 "
             >
@@ -381,16 +381,16 @@ function SuccessScreen() {
     return (
         <div className="text-center space-y-5">
             <div className="mx-auto w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
-                <CheckCircle size={36} className="text-[var(--color-success)]" />
+                <CheckCircle size={36} className="text-success" />
             </div>
-            <h2 className="text-xl font-bold text-[var(--color-dark)]">
+            <h2 className="text-xl font-bold text-dark">
                 Mot de passe réinitialisé !
             </h2>
-            <p className="text-sm text-[var(--color-gray)]">
+            <p className="text-sm text-gray">
                 Votre mot de passe a été mis à jour avec succès.
                 <br />Redirection vers la connexion...
             </p>
-            <Loader2 size={20} className="animate-spin text-[var(--color-primary)] mx-auto" />
+            <Loader2 size={20} className="animate-spin text-primary mx-auto" />
         </div>
     );
 }
@@ -431,9 +431,9 @@ export default function ResetPasswordPage() {
     if (!email) return null;
 
     return (
-        <div className="min-h-screen relative flex flex-col items-center justify-center bg-[var(--color-background-white)] pt-18 pb-16">
+        <div className="min-h-screen relative flex flex-col items-center justify-center bg-background-white pt-18 pb-16">
 
-            <div className="w-full max-w-md bg-[var(--color-white)] p-8 rounded-[var(--radius-lg)] shadow-[var(--shadow-md)]">
+            <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-md">
 
                 {/* Logo */}
                 <div className="flex justify-center mb-6">
@@ -447,26 +447,26 @@ export default function ResetPasswordPage() {
                         <div className="flex items-center gap-1.5">
                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
                                 ${step === 'otp'
-                                    ? 'bg-[var(--color-primary)] text-white'
-                                    : 'bg-[var(--color-success)] text-white'
+                                    ? 'bg-primary text-white'
+                                    : 'bg-success text-white'
                                 }`}>
                                 {step === 'password' ? '✓' : '1'}
                             </div>
-                            <span className="text-xs text-[var(--color-gray)]">Code</span>
+                            <span className="text-xs text-gray">Code</span>
                         </div>
 
-                        <div className="w-8 h-0.5 bg-[var(--color-gray-light)]" />
+                        <div className="w-8 h-0.5 bg-gray-light" />
 
                         {/* Étape 2 */}
                         <div className="flex items-center gap-1.5">
                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
                                 ${step === 'password'
-                                    ? 'bg-[var(--color-primary)] text-white'
-                                    : 'bg-[var(--color-gray-light)] text-[var(--color-gray)]'
+                                    ? 'bg-primary text-white'
+                                    : 'bg-gray-light text-gray'
                                 }`}>
                                 2
                             </div>
-                            <span className="text-xs text-[var(--color-gray)]">Mot de passe</span>
+                            <span className="text-xs text-gray">Mot de passe</span>
                         </div>
                     </div>
                 )}
@@ -496,7 +496,7 @@ export default function ResetPasswordPage() {
                     <div className="flex justify-center mt-6">
                         <Link
                             to="/auth/forgot-password"
-                            className="flex items-center gap-2 text-sm text-[var(--color-gray)] hover:text-[var(--color-primary)] transition"
+                            className="flex items-center gap-2 text-sm text-gray hover:text-primary transition"
                         >
                             <ArrowLeft size={14} />
                             Retour

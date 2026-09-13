@@ -176,6 +176,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     // Organizations (CRUD)
     Route::get('organizations/my-organizations', [OrganizationController::class, 'myOrganizations']);
+    Route::get('organizations/member/elections', [OrganizationController::class, 'memberElections']);
     Route::get('organizations/stats', [OrganizationController::class, 'stats']);
     Route::get('organizations/{organization}/users', [OrganizationController::class, 'listUsers']);
     Route::post('organizations/{organization}/users', [OrganizationController::class, 'addUser']);
@@ -258,6 +259,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/document-types', [CandidateDocumentController::class, 'getDocumentTypes']);
 
     // Electors Management
+    Route::get('electors/mine', [ElectorController::class, 'mine']);
     Route::post('elections/{election}/electors/import', [ElectorController::class, 'import']);
     Route::post('elections/{election}/electors/send-codes', [ElectorController::class, 'sendVoterCodes']);
 

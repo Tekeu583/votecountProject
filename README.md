@@ -235,12 +235,12 @@ docker compose exec backend php artisan storage:link
 
 Les services écoutent en local uniquement (`127.0.0.1`) :
 
-| Service  | Port(s)       |
-| -------- | ------------- |
+| Service  | Port(s)                           |
+| -------- | --------------------------------- |
 | Backend  | `8000` (API), `8080` (Reverb) |
-| Frontend | `3000`        |
-| Postgres | `5432`        |
-| Redis    | `6379`        |
+| Frontend | `3000`                          |
+| Postgres | `5432`                          |
+| Redis    | `6379`                          |
 
 > Ce mode Docker est celui utilisé en production sur le VPS (voir
 > `.github/workflows/ci-cd.yml`). En local, l'installation manuelle

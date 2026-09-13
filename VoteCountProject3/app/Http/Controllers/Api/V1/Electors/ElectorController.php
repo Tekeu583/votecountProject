@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Electors;
 
 use App\Http\Controllers\Api\V1\BaseApiController;
+use App\Services\TrashService;
 use App\Http\Requests\Api\V1\Electors\ImportElectorsRequest;
 use App\Http\Resources\Api\V1\ElectorResource;
 use App\Jobs\ProcessElectorImport;
@@ -10,6 +11,7 @@ use App\Models\Election;
 use App\Models\Elector;
 use App\Models\ImportJob;
 use App\Services\ElectorService;
+use App\Http\Resources\Api\V1\ElectionResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -56,8 +58,44 @@ class ElectorController extends BaseApiController
         return $this->paginated($electors, ElectorResource::class);
     }
 
+    /**
+     * Liste les scrutins auxquels l'utilisateur connecté est inscrit.
+     */
+    public function mine(Request $request): JsonResponse
+    {
+        $elections = Election::query()
+            ->whereHas('electors', fn ($query) => $query->where('user_id', Auth::id()))
+            ->with(['organization','creator', 'categories', 'candidates'])
+            ->withCount('candidates')
+            ->orderByDesc('start_at')
+            ->get();
+
+        $electorStatuses = Elector::query()
+            ->where('user_id', Auth::id())
+            ->whereIn('election_id', $elections->modelKeys())
+            ->get(['election_id', 'has_voted', 'verification_status'])
+            ->keyBy('election_id');
+
+        $data = $elections->map(function (Election $election) use ($electorStatuses) {
+            $elector = $electorStatuses->get($election->id);
+
+            return [
+                'election' => (new ElectionResource($election))->toArray(request()),
+                'elector' => [
+                    'has_voted' => (bool) $elector?->has_voted,
+                    'verification_status' => $elector?->verification_status,
+                    'voter_code' => $election?->voter_code,
+                ],
+            ];
+        });
+
+        return $this->success($data);
+    }
+
     public function store(Request $request, Election $election): JsonResponse
     {
+        $this->authorize('manage electors', $election);
+
         $request->validate([
             'full_name' => 'required|string|max:200',
             'email' => 'required|email|unique:electors,email,NULL,id,election_id,' . $election->id,
@@ -89,6 +127,8 @@ class ElectorController extends BaseApiController
 
     public function update(Request $request, Election $election, Elector $elector): JsonResponse
     {
+        $this->authorize('manage electors', $election);
+
         $request->validate([
             'full_name' => 'sometimes|string|max:200',
             'email' => 'sometimes|email|unique:electors,email,' . $elector->id . ',id,election_id,' . $election->id,
@@ -102,10 +142,13 @@ class ElectorController extends BaseApiController
 
     public function destroy(Election $election, Elector $elector): JsonResponse
     {
+        $this->authorize('manage electors', $election);
+
         if ($elector->has_voted) {
             return $this->error('Cannot delete elector who has already voted', null, 400);
         }
 
+        TrashService::snapshot($elector, $election->organization_id, $election->created_by);
         $elector->delete();
 
         return $this->noContent('Elector deleted successfully');

@@ -121,9 +121,9 @@ export default function PlanModal({ data, onClose, onSuccess, onError }) {
     };
 
     return (
-        <div className="fixed inset-0 bg-[var(--color-dark)]/40 flex items-center justify-center p-2">
+        <div className="fixed inset-0 bg-dark/40 flex items-center justify-center p-2">
 
-            <div className="bg-[var(--color-white)] w-full max-w-lg rounded-[var(--radius-md)] shadow-[var(--shadow-md)] relative max-h-[90vh] overflow-y-auto">
+            <div className="bg-white w-full max-w-lg rounded-md shadow-md relative max-h-[90vh] overflow-y-auto">
 
                 {/* HEADER */}
                 <div className="flex justify-between items-center p-4">
@@ -175,7 +175,7 @@ export default function PlanModal({ data, onClose, onSuccess, onError }) {
                         iconLeft={CalendarDays}
                     />
 
-                    <p className="text-xs text-[var(--color-gray)]">Limites du plan — utilisez -1 pour illimité</p>
+                    <p className="text-xs text-gray">Limites du plan — utilisez -1 pour illimité</p>
                     <div className="grid grid-cols-2 gap-3">
                         <TextInput
                             type="number"

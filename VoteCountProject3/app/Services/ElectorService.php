@@ -4,8 +4,9 @@ namespace App\Services;
 
 use App\Models\Election;
 use App\Models\Elector;
-use App\Notifications\VoterCodeNotification;
 use App\Models\Notification as NotificationModel;
+use App\Notifications\VoterCodeNotification;
+use App\Services\ElectorAccountLinkService;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
@@ -23,6 +24,8 @@ class ElectorService
             'status' => 'active',
             'verification_status' => 'pending',
         ]);
+
+        ElectorAccountLinkService::linkIfAccountExists($elector);
 
         if ($election->election_mode === 'private' && $election->voter_code && $elector->email) {
             Notification::route('mail', $elector->email)->notify(new VoterCodeNotification($election, $elector));

@@ -54,11 +54,11 @@ export default function JuryCriteriaManager({ electionUuid, onChange }) {
     if (!electionUuid) return null;
 
     return (
-        <div className="bg-white rounded-[var(--radius-md)] border border-[var(--color-gray-light)] overflow-hidden">
-            <div className="flex items-center justify-between p-4 border-b border-[var(--color-gray-light)]">
+        <div className="bg-white rounded-md border border-gray-light overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-gray-light">
                 <div>
-                    <h3 className="font-semibold text-[var(--color-dark)]">Critères de notation du jury</h3>
-                    <p className="text-xs text-[var(--color-gray)] mt-0.5">
+                    <h3 className="font-semibold text-dark">Critères de notation du jury</h3>
+                    <p className="text-xs text-gray mt-0.5">
                         Chaque juré notera les candidats sur ces critères, pondérés dans le score final.
                     </p>
                 </div>
@@ -77,21 +77,21 @@ export default function JuryCriteriaManager({ electionUuid, onChange }) {
                 </div>
             ) : (
                 <div className="overflow-x-auto">
-                    <table className="w-full min-w-[500px] text-sm">
+                    <table className="w-full min-w-125 text-sm">
                         <thead>
-                            <tr className="bg-[var(--color-gray-light)] text-left text-xs uppercase text-[var(--color-dark)]">
+                            <tr className="bg-gray-light text-left text-xs uppercase text-dark">
                                 <th className="px-4 py-2 font-medium">Critère</th>
                                 <th className="px-4 py-2 font-medium">Poids relatif</th>
                                 <th className="px-4 py-2 font-medium">Note max</th>
                                 <th className="px-4 py-2 font-medium text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--color-gray-light)]">
+                        <tbody className="divide-y divide-gray-light">
                             {criteria.map((c) => (
-                                <tr key={c.uuid} className="hover:bg-[var(--color-background-white)]">
+                                <tr key={c.uuid} className="hover:bg-background-white">
                                     <td className="px-4 py-2">
-                                        <p className="font-medium text-[var(--color-dark)]">{c.name}</p>
-                                        {c.description && <p className="text-xs text-[var(--color-gray)]">{c.description}</p>}
+                                        <p className="font-medium text-dark">{c.name}</p>
+                                        {c.description && <p className="text-xs text-gray">{c.description}</p>}
                                     </td>
                                     <td className="px-4 py-2">{c.weight}</td>
                                     <td className="px-4 py-2">{c.max_score}</td>
@@ -109,7 +109,7 @@ export default function JuryCriteriaManager({ electionUuid, onChange }) {
                             ))}
                             {criteria.length === 0 && (
                                 <tr>
-                                    <td colSpan={4} className="px-4 py-8 text-center text-[var(--color-gray)]">
+                                    <td colSpan={4} className="px-4 py-8 text-center text-gray">
                                         Aucun critère défini pour le moment.
                                     </td>
                                 </tr>

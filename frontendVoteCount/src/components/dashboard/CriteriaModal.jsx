@@ -56,13 +56,13 @@ export default function CriteriaModal({ isOpen = false, onClose, electionUuid, c
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-[var(--color-dark)]/60 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-dark/60 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden flex flex-col shadow-xl">
-                <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--color-gray-light)]">
-                    <h2 className="text-xl font-semibold text-[var(--color-dark)]">
+                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-light">
+                    <h2 className="text-xl font-semibold text-dark">
                         {mode === 'add' ? 'Ajouter un critère' : 'Modifier le critère'}
                     </h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-[var(--color-dark)] transition-colors">
+                    <button onClick={onClose} className="text-gray-400 hover:text-dark transition-colors">
                         <X size={24} />
                     </button>
                 </div>
@@ -77,7 +77,7 @@ export default function CriteriaModal({ isOpen = false, onClose, electionUuid, c
                     />
 
                     <div>
-                        <label htmlFor="criteria-description" className="block text-sm font-medium text-[var(--color-dark)] mb-1">
+                        <label htmlFor="criteria-description" className="block text-sm font-medium text-dark mb-1">
                             Description (optionnel)
                         </label>
                         <textarea
@@ -85,7 +85,7 @@ export default function CriteriaModal({ isOpen = false, onClose, electionUuid, c
                             value={form.description}
                             onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                             rows={2}
-                            className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] resize-y"
+                            className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary resize-y"
                         />
                     </div>
 
@@ -107,12 +107,12 @@ export default function CriteriaModal({ isOpen = false, onClose, electionUuid, c
                             onChange={(e) => setForm((prev) => ({ ...prev, max_score: e.target.value }))}
                         />
                     </div>
-                    <p className="text-xs text-[var(--color-gray)] -mt-2">
+                    <p className="text-xs text-gray -mt-2">
                         Le poids est relatif entre critères (pas besoin qu'ils totalisent 100) — chaque critère est d'abord ramené sur 10 selon sa note max, puis pondéré.
                     </p>
                 </form>
 
-                <div className="border-t border-[var(--color-gray-light)] p-6 flex gap-3">
+                <div className="border-t border-gray-light p-6 flex gap-3">
                     <button type="button" onClick={onClose} className="flex-1 py-3 btn-secondary transition-colors">
                         Annuler
                     </button>

@@ -80,6 +80,7 @@ export function useRole() {
         isAdminOrg: isRole('organization_owner'),
         isJury: isRole('jury'),
         isCandidat: isRole('candidat'),
+        isVoter: isRole('voter'),
         isUser: isRole('user'),
     };
 }

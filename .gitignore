@@ -55,3 +55,7 @@ yarn-error.log*
 *.pptx
 *.txt
 .vscode/*
+scripts/*.csv
+scripts/*.json
+.github
+guide_utilisation platefome de gestion des elections(Votecount).pdf

@@ -9,6 +9,7 @@ use App\Http\Requests\Api\V1\Organizations\UpdateOrganizationRequest;
 use App\Http\Resources\Api\V1\CandidateApplicationResource;
 use App\Http\Resources\Api\V1\CandidateResource;
 use App\Http\Resources\Api\V1\ElectorResource;
+use App\Http\Resources\Api\V1\ElectionResource;
 use App\Http\Resources\Api\V1\OrganizationResource;
 use App\Models\Candidate;
 use App\Models\CandidateApplication;
@@ -17,11 +18,14 @@ use App\Models\Elector;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\OrganizationService;
+use App\Services\TrashService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class OrganizationController extends BaseApiController
 {
@@ -283,6 +287,26 @@ class OrganizationController extends BaseApiController
     }
 
     /**
+     * Retourne les scrutins des organisations dont l'utilisateur est membre.
+     */
+    public function memberElections(): JsonResponse
+    {
+        $organizationIds = Auth::user()->organizations()
+            ->wherePivot('status', 'active')
+            ->pluck('organizations.id');
+
+        $elections = Election::query()
+            ->whereIn('organization_id', $organizationIds)
+            ->whereNotIn('status', [ElectionStatus::DRAFT->value, ElectionStatus::CANCELLED->value])
+            ->with('organization')
+            ->withCount('candidates')
+            ->orderByDesc('start_at')
+            ->get();
+
+        return $this->success(ElectionResource::collection($elections));
+    }
+
+    /**
      * @OA\Post(
      *     path="/api/v1/organizations",
      *     summary="Create organization",
@@ -298,7 +322,29 @@ class OrganizationController extends BaseApiController
     public function store(CreateOrganizationRequest $request): JsonResponse
     {
         $this->authorize('create', Organization::class);
-        $organization = $this->organizationService->create($request->validated(), Auth::user());
+        $data = $request->validated();
+
+        if ($request->hasFile('logo')) {
+            if ($data->logo && ! str_starts_with($data->logo, 'http')) {
+                Storage::disk('public')->delete($data->logo);
+            }
+
+            $file = $request->file('logo');
+            $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+            $validated['logo'] = $file->storeAs('logos', $filename, 'public');
+        }
+
+        if ($request->hasFile('banner')) {
+            if ($data->banner && ! str_starts_with($data->banner, 'http')) {
+                Storage::disk('public')->delete($data->banner);
+            }
+
+            $file = $request->file('banner');
+            $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+            $validated['banner'] = $file->storeAs('banners', $filename, 'public');
+        }
+
+        $organization = $this->organizationService->create($data, Auth::user());
 
         return $this->created(new OrganizationResource($organization), 'Organization created successfully');
     }
@@ -340,7 +386,29 @@ class OrganizationController extends BaseApiController
     public function update(UpdateOrganizationRequest $request, Organization $organization): JsonResponse
     {
         $this->authorize('update', $organization);
-        $updatedOrganization = $this->organizationService->update($organization, $request->validated());
+
+        $data = $request->validated();
+
+        if ($request->hasFile('logo')) {
+            if ($data->logo && ! str_starts_with($data->logo, 'http')) {
+                Storage::disk('public')->delete($data->logo);
+            }
+
+            $file = $request->file('logo');
+            $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+            $validated['logo'] = $file->storeAs('logos', $filename, 'public');
+        }
+
+        if ($request->hasFile('banner')) {
+            if ($data->banner && ! str_starts_with($data->banner, 'http')) {
+                Storage::disk('public')->delete($data->banner);
+            }
+
+            $file = $request->file('banner');
+            $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+            $validated['banner'] = $file->storeAs('banners', $filename, 'public');
+        }
+        $updatedOrganization = $this->organizationService->update($organization, $data);
 
         return $this->success(new OrganizationResource($updatedOrganization), 'Organization updated successfully');
     }
@@ -361,6 +429,7 @@ class OrganizationController extends BaseApiController
     public function destroy(Organization $organization): JsonResponse
     {
         $this->authorize('delete', $organization);
+        TrashService::snapshot($organization, $organization->id, $organization->owner_user_id);
         $this->organizationService->delete($organization);
 
         return $this->noContent('Organization deleted successfully');

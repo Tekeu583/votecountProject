@@ -165,7 +165,7 @@ const EditScrutin = () => {
     if (!election) {
         return (
             <div className="min-h-[60vh] flex items-center justify-center">
-                <p className="text-[var(--color-gray)]">Scrutin introuvable.</p>
+                <p className="text-gray">Scrutin introuvable.</p>
             </div>
         );
     }
@@ -174,7 +174,7 @@ const EditScrutin = () => {
         return (
             <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center px-4">
                 <AlertCircle size={40} className="text-amber-500" />
-                <p className="text-[var(--color-dark)] font-medium">
+                <p className="text-dark font-medium">
                     Ce scrutin ne peut plus être modifié (statut : {election.status_label}).
                 </p>
                 <NavLink to={`/org/${org?.uuid}/scrutins`} className="btn-secondary">
@@ -185,12 +185,12 @@ const EditScrutin = () => {
     }
 
     return (
-        <div className="min-h-screen bg-[var(--color-background-white)] p-2">
+        <div className="min-h-screen bg-background-white p-2">
             <div className="max-w-3xl mx-auto px-4 lg:px-6 py-6">
-                <h1 className="text-2xl font-semibold text-[var(--color-dark)] mb-1">Modifier le scrutin</h1>
-                <p className="text-[var(--color-gray)] text-sm mb-8">{election.title}</p>
+                <h1 className="text-2xl font-semibold text-dark mb-1">Modifier le scrutin</h1>
+                <p className="text-gray text-sm mb-8">{election.title}</p>
 
-                <form onSubmit={handleSubmit} className="space-y-6 bg-white rounded-[var(--radius-md)] shadow-[var(--shadow-md)] p-6 border border-gray-100">
+                <form onSubmit={handleSubmit} className="space-y-6 bg-white rounded-md shadow-md p-6 border border-gray-100">
                     <TextInput
                         label="Titre"
                         name="title"
@@ -208,24 +208,24 @@ const EditScrutin = () => {
                     />
 
                     <div>
-                        <label className="block text-sm font-medium text-[var(--color-dark)] mb-2">Description</label>
+                        <label className="block text-sm font-medium text-dark mb-2">Description</label>
                         <textarea
                             name="description"
                             value={form.description}
                             onChange={handleChange}
                             rows={4}
-                            className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)]"
+                            className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-[var(--color-dark)] mb-2">Bannière</label>
+                        <label className="block text-sm font-medium text-dark mb-2">Bannière</label>
                         <div className="flex items-center gap-4">
                             {bannerPreview ? (
                                 <img src={bannerPreview} alt="Bannière" className="w-20 h-20 rounded-lg object-cover" />
                             ) : (
                                 <div className="w-20 h-20 rounded-lg bg-blue-50 flex items-center justify-center">
-                                    <ImagePlus size={20} className="text-[var(--color-primary)]" />
+                                    <ImagePlus size={20} className="text-primary" />
                                 </div>
                             )}
                             <input type="file" accept="image/*" onChange={handleBannerChange} className="text-sm" />
@@ -234,29 +234,29 @@ const EditScrutin = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label className="block text-xs text-[var(--color-gray)] mb-1">Ouverture</label>
+                            <label className="block text-xs text-gray mb-1">Ouverture</label>
                             <input
                                 type="datetime-local"
                                 name="start_at"
                                 value={form.start_at}
                                 onChange={handleChange}
                                 disabled={election.status === 'ongoing'}
-                                className={`w-full px-4 py-3 border rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] disabled:bg-[var(--color-gray-light)] disabled:cursor-not-allowed ${errors.start_at ? 'border-red-500' : 'border-[var(--color-gray-light)]'}`}
+                                className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:border-primary disabled:bg-gray-light disabled:cursor-not-allowed ${errors.start_at ? 'border-red-500' : 'border-gray-light'}`}
                                 required
                             />
                             {election.status === 'ongoing' && (
-                                <p className="text-xs text-[var(--color-gray)] mt-1">Le vote a déjà commencé, la date d'ouverture ne peut plus être modifiée.</p>
+                                <p className="text-xs text-gray mt-1">Le vote a déjà commencé, la date d'ouverture ne peut plus être modifiée.</p>
                             )}
                             {errors.start_at && <p className="text-xs text-red-600 mt-1 flex items-center gap-1"><AlertCircle size={12} />{errors.start_at}</p>}
                         </div>
                         <div>
-                            <label className="block text-xs text-[var(--color-gray)] mb-1">Clôture</label>
+                            <label className="block text-xs text-gray mb-1">Clôture</label>
                             <input
                                 type="datetime-local"
                                 name="end_at"
                                 value={form.end_at}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 border rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] ${errors.end_at ? 'border-red-500' : 'border-[var(--color-gray-light)]'}`}
+                                className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:border-primary ${errors.end_at ? 'border-red-500' : 'border-gray-light'}`}
                                 required
                             />
                             {errors.end_at && <p className="text-xs text-red-600 mt-1 flex items-center gap-1"><AlertCircle size={12} />{errors.end_at}</p>}
@@ -293,7 +293,7 @@ const EditScrutin = () => {
 
                     {election.vote_type === 'weighted' && (
                         <div>
-                            <label className="block text-sm font-medium text-[var(--color-dark)] mb-3">
+                            <label className="block text-sm font-medium text-dark mb-3">
                                 Pondération public / jury
                             </label>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -316,7 +316,7 @@ const EditScrutin = () => {
                         </div>
                     )}
 
-                    <div className="flex gap-3 pt-4 border-t border-[var(--color-gray-light)]">
+                    <div className="flex gap-3 pt-4 border-t border-gray-light">
                         <button
                             type="button"
                             onClick={() => navigate(`/org/${org?.uuid}/scrutins`)}

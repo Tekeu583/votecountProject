@@ -162,13 +162,13 @@ const Jurys = () => {
   }
 
   return (
-    <div className="flex-1 bg-[var(--color-background-white)] p-2">
+    <div className="flex-1 bg-background-white p-2">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
         <div className="flex-1">
-          <h1 className="text-2xl md:text-3xl font-semibold text-[var(--color-dark)]">
+          <h1 className="text-2xl md:text-3xl font-semibold text-dark">
             Gestion des Membres du Jury
           </h1>
-          <p className="text-[var(--color-gray)] mt-1 text-sm md:text-base">
+          <p className="text-gray mt-1 text-sm md:text-base">
             Gérez les membres de vos jurys et leurs affectations
           </p>
         </div>
@@ -189,11 +189,11 @@ const Jurys = () => {
       </div>
 
       {/* Tableau */}
-      <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-md)] border border-gray-100 overflow-x-auto">
+      <div className="bg-white rounded-md shadow-md border border-gray-100 overflow-x-auto">
         <div className="flex flex-col md:flex-row gap-4 p-2">
           {/* Recherche */}
           <div className="flex-1">
-            <label htmlFor='search' className="block text-sm font-medium text-[var(--color-gray)] mb-2">RECHERCHER UN JURY</label>
+            <label htmlFor='search' className="block text-sm font-medium text-gray mb-2">RECHERCHER UN JURY</label>
             <TextInput
               id='search'
               type="text"
@@ -206,12 +206,12 @@ const Jurys = () => {
 
           {/* Filtre par Élection */}
           <div className="md:w-96">
-            <label htmlFor='elections' className="block text-sm font-medium text-[var(--color-gray)] mb-2">FILTRER PAR SCRUTIN</label>
+            <label htmlFor='elections' className="block text-sm font-medium text-gray mb-2">FILTRER PAR SCRUTIN</label>
             <select
               id='elections'
               value={selectedElectionFilter}
               onChange={(e) => setSelectedElectionFilter(e.target.value)}
-              className="w-full border border-[var(--color-gray-light)] rounded-[var(--radius-md)] px-4 py-3 focus:outline-none focus:border-[var(--color-primary)]"
+              className="w-full border border-gray-light rounded-md px-4 py-3 focus:outline-none focus:border-primary"
             >
               <option value="">Tous les scrutins</option>
               {elections.map((election) => (
@@ -226,7 +226,7 @@ const Jurys = () => {
           <div className="flex items-end">
             <button
               onClick={resetFilters}
-              className="flex items-center gap-2 px-5 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] hover:bg-gray-50 text-[var(--color-gray)] font-medium"
+              className="flex items-center gap-2 px-5 py-3 border border-gray-light rounded-md hover:bg-gray-50 text-gray font-medium"
             >
               <RefreshCw size={18} />
               Réinitialiser
@@ -237,30 +237,30 @@ const Jurys = () => {
         {/* Table */}
         <div className="bg-white overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px]">
+            <table className="w-full min-w-212.5">
               <thead>
-                <tr className="border-b border-b-[var(--color-gray-light)] bg-[var(--color-gray-light)] capitalize">
-                  <th className="text-left py-2 px-2 md:px-6 font-medium text-[var(--color-dark)]">MEMBRES</th>
-                  <th className="text-left py-2 px-2 md:px-6 font-medium text-[var(--color-dark)]">SCRUTINS ASSIGNÉS</th>
-                  <th className="text-left py-2 px-2 md:px-6 font-medium text-[var(--color-dark)]">ACTIONS</th>
+                <tr className="border-b border-b-gray-light bg-gray-light capitalize">
+                  <th className="text-left py-2 px-2 md:px-6 font-medium text-dark">MEMBRES</th>
+                  <th className="text-left py-2 px-2 md:px-6 font-medium text-dark">SCRUTINS ASSIGNÉS</th>
+                  <th className="text-left py-2 px-2 md:px-6 font-medium text-dark">ACTIONS</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-gray-light)]">
+              <tbody className="divide-y divide-gray-light">
                 {loadingMembres ? (
-                  <tr><td colSpan={3} className="text-center py-10 text-[var(--color-gray)]">Chargement...</td></tr>
+                  <tr><td colSpan={3} className="text-center py-10 text-gray">Chargement...</td></tr>
                 ) : filteredMembres.length === 0 ? (
-                  <tr><td colSpan={3} className="text-center py-10 text-[var(--color-gray)]">Aucun juré trouvé</td></tr>
+                  <tr><td colSpan={3} className="text-center py-10 text-gray">Aucun juré trouvé</td></tr>
                 ) : (
                   filteredMembres.map((membre) => (
-                    <tr key={membre.uuid} className="hover:bg-[var(--color-background-white)] transition-colors">
+                    <tr key={membre.uuid} className="hover:bg-background-white transition-colors">
                       <td className="px-2 py-2 md:px-6">
                         <div className="flex items-center gap-4">
                           <div className="w-10 h-10 flex items-center justify-center rounded-full text-sm font-semibold bg-blue-100 text-blue-700">
                             {initiales(membre.full_name)}
                           </div>
                           <div>
-                            <p className="font-medium text-[var(--color-dark)]">{membre.full_name}</p>
-                            <p className="text-sm text-[var(--color-gray)]">{membre.email}</p>
+                            <p className="font-medium text-dark">{membre.full_name}</p>
+                            <p className="text-sm text-gray">{membre.email}</p>
                           </div>
                         </div>
                       </td>

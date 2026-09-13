@@ -276,10 +276,10 @@ export default function Candidats() {
       {/* HEADER */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-semibold text-[var(--color-dark)]">
+          <h1 className="text-2xl md:text-3xl font-semibold text-dark">
             Gestion des Candidats
           </h1>
-          <p className="text-sm text-[var(--color-gray)] mt-1">
+          <p className="text-sm text-gray mt-1">
             {total} {isApplications ? `candidature${total > 1 ? 's' : ''} reçue${total > 1 ? 's' : ''}` : `candidat${total > 1 ? 's' : ''}`} au total
           </p>
         </div>
@@ -288,7 +288,7 @@ export default function Candidats() {
           <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
             <button
               onClick={handleImport}
-              className="flex items-center max-h-12 justify-center gap-2 px-5 py-3 bg-[var(--color-white)] border border-[var(--color-gray-light)] rounded-xl hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors font-medium whitespace-nowrap"
+              className="flex items-center max-h-12 justify-center gap-2 px-5 py-3 bg-white border border-gray-light rounded-xl hover:border-primary hover:text-primary transition-colors font-medium whitespace-nowrap"
             >
               <Upload size={16} />
               <span className="hidden sm:inline">Importer CSV/Excel</span>
@@ -306,27 +306,27 @@ export default function Candidats() {
       </div>
 
       {/* ONGLETS */}
-      <div className="flex gap-1 border-b border-[var(--color-gray-light)]">
+      <div className="flex gap-1 border-b border-gray-light">
         <button
           onClick={() => setActiveTab('candidates')}
           className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${!isApplications
-            ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
-            : 'border-transparent text-[var(--color-gray)] hover:text-[var(--color-dark)]'}`}
+            ? 'border-primary text-primary'
+            : 'border-transparent text-gray hover:text-dark'}`}
         >
           <UsersIcon size={16} /> Candidats
         </button>
         <button
           onClick={() => setActiveTab('applications')}
           className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${isApplications
-            ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
-            : 'border-transparent text-[var(--color-gray)] hover:text-[var(--color-dark)]'}`}
+            ? 'border-primary text-primary'
+            : 'border-transparent text-gray hover:text-dark'}`}
         >
           <Inbox size={16} /> Candidatures reçues
         </button>
       </div>
 
       {/* FILTRES */}
-      <div className="p-4 bg-[var(--color-background-white)] rounded-[--radius-md] shadow flex flex-col gap-3 md:flex-row lg:items-center">
+      <div className="p-4 bg-background-white rounded-md shadow flex flex-col gap-3 md:flex-row lg:items-center">
         <div className="relative w-full">
           <TextInput
             value={searchTerm}
@@ -369,7 +369,7 @@ export default function Candidats() {
       </div>
 
       {/* TABLE */}
-      <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-md)] overflow-x-auto">
+      <div className="bg-white rounded-md shadow-md overflow-x-auto">
         {(() => {
           if (loadingElec || loading) {
             return (
@@ -382,7 +382,7 @@ export default function Candidats() {
           const list = isApplications ? applications : candidates;
           if (list.length === 0) {
             return (
-              <div className="text-center py-16 text-[var(--color-gray)]">
+              <div className="text-center py-16 text-gray">
                 {electionFilter === 'all' && elections.length === 0
                   ? 'Aucune élection trouvée pour cette organisation.'
                   : isApplications
@@ -395,8 +395,8 @@ export default function Candidats() {
           // -- Table des CANDIDATURES REÇUES --
           if (isApplications) {
             return (
-              <table className="w-full text-sm min-w-[700px]">
-                <thead className="bg-[var(--color-gray-light)] text-xs uppercase">
+              <table className="w-full text-sm min-w-175">
+                <thead className="bg-gray-light text-xs uppercase">
                   <tr>
                     <th className="px-4 py-3 text-left">Candidat</th>
                     <th className="px-4 py-3 text-left">Élection</th>
@@ -407,7 +407,7 @@ export default function Candidats() {
                 </thead>
                 <tbody>
                   {applications.map((a) => (
-                    <tr key={a.uuid} className="border-t border-[var(--color-gray-light)] hover:bg-gray-50">
+                    <tr key={a.uuid} className="border-t border-gray-light hover:bg-gray-50">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {a.photo ? (
@@ -418,13 +418,13 @@ export default function Candidats() {
                             </div>
                           )}
                           <div>
-                            <p className="font-medium text-[var(--color-dark)]">{a.full_name}</p>
-                            <p className="text-xs text-[var(--color-gray)]">{a.email}</p>
+                            <p className="font-medium text-dark">{a.full_name}</p>
+                            <p className="text-xs text-gray">{a.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-[var(--color-gray)]">{a.election?.title ?? '—'}</td>
-                      <td className="px-4 py-3 text-[var(--color-gray)] hidden md:table-cell">
+                      <td className="px-4 py-3 text-gray">{a.election?.title ?? '—'}</td>
+                      <td className="px-4 py-3 text-gray hidden md:table-cell">
                         {a.submitted_at ? new Date(a.submitted_at).toLocaleDateString('fr-FR') : '—'}
                       </td>
                       <td className="px-4 py-3">
@@ -450,7 +450,7 @@ export default function Candidats() {
                               </button>
                             </>
                           ) : (
-                            <span className="text-xs text-[var(--color-gray)] italic">
+                            <span className="text-xs text-gray italic">
                               {a.application_status === 'approved' ? 'Traitée' : 'Rejetée'}
                             </span>
                           )}
@@ -465,8 +465,8 @@ export default function Candidats() {
 
           // -- Table des CANDIDATS en lice --
           return (
-            <table className="w-full text-sm min-w-[700px]">
-              <thead className="bg-[var(--color-gray-light)] text-xs uppercase">
+            <table className="w-full text-sm min-w-175">
+              <thead className="bg-gray-light text-xs uppercase">
                 <tr>
                   <th className="px-4 py-3 text-left">Candidat</th>
                   <th className="px-4 py-3 text-left">Élection</th>
@@ -477,7 +477,7 @@ export default function Candidats() {
               </thead>
               <tbody>
                 {candidates.map((c) => (
-                  <tr key={c.uuid} className="border-t border-[var(--color-gray-light)] hover:bg-gray-50">
+                  <tr key={c.uuid} className="border-t border-gray-light hover:bg-gray-50">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         {c.photo ? (
@@ -488,13 +488,13 @@ export default function Candidats() {
                           </div>
                         )}
                         <div>
-                          <p className="font-medium text-[var(--color-dark)]">{c.full_name}</p>
-                          <p className="text-xs text-[var(--color-gray)]">{c.email}</p>
+                          <p className="font-medium text-dark">{c.full_name}</p>
+                          <p className="text-xs text-gray">{c.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-[var(--color-gray)]">{c.election?.title}</td>
-                    <td className="px-4 py-3 text-[var(--color-gray)] hidden md:table-cell">
+                    <td className="px-4 py-3 text-gray">{c.election?.title}</td>
+                    <td className="px-4 py-3 text-gray hidden md:table-cell">
                       {c.created_at ? new Date(c.created_at).toLocaleDateString('fr-FR') : '—'}
                     </td>
                     <td className="px-4 py-3">
@@ -523,7 +523,7 @@ export default function Candidats() {
                         <button
                           onClick={() => { setSelected(c); setOpenModal(true); }}
                           title="Modifier"
-                          className="p-1.5 rounded text-[var(--color-primary)] hover:bg-blue-50 transition text-xs font-medium"
+                          className="p-1.5 rounded text-primary hover:bg-blue-50 transition text-xs font-medium"
                         >
                           Éditer
                         </button>
@@ -547,21 +547,21 @@ export default function Candidats() {
       {/* PAGINATION */}
       {!loading && lastPage > 1 && (
         <div className="flex items-center justify-between p-2 text-sm">
-          <span className="text-[var(--color-gray)]">
+          <span className="text-gray">
             Page {page} sur {lastPage} — {total} résultat(s)
           </span>
           <div className="flex gap-2">
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="flex items-center gap-1 px-3 py-2 border border-gray-200 rounded-[var(--radius-md)] text-sm disabled:opacity-50 hover:bg-gray-50"
+              className="flex items-center gap-1 px-3 py-2 border border-gray-200 rounded-md text-sm disabled:opacity-50 hover:bg-gray-50"
             >
               <ChevronLeft size={16} /> Précédent
             </button>
             <button
               onClick={() => setPage(p => Math.min(lastPage, p + 1))}
               disabled={page === lastPage}
-              className="flex items-center gap-1 px-3 py-2 border border-gray-200 rounded-[var(--radius-md)] text-sm disabled:opacity-50 hover:bg-gray-50"
+              className="flex items-center gap-1 px-3 py-2 border border-gray-200 rounded-md text-sm disabled:opacity-50 hover:bg-gray-50"
             >
               Suivant <ChevronRight size={16} />
             </button>

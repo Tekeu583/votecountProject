@@ -27,7 +27,7 @@ const ACTION_COLORS = {
   created: 'bg-green-100 text-green-700',
   updated: 'bg-amber-100 text-amber-700',
   deleted: 'bg-red-100 text-red-700',
-  restored: 'bg-blue-100 text-[var(--color-primary)]',
+  restored: 'bg-blue-100 text-primary',
 };
 
 const AuditLogs = () => {
@@ -43,7 +43,6 @@ const AuditLogs = () => {
   const [meta, setMeta] = useState({ total: 0, last_page: 1 });
   // Entrée dont le détail est ouvert dans la modale, ou null.
   const [detailLog, setDetailLog] = useState(null);
-
   const loadLogs = useCallback(async () => {
     if (!org?.uuid) return;
     setLoading(true);
@@ -57,6 +56,7 @@ const AuditLogs = () => {
         page: currentPage,
         per_page: 10,
       });
+
       setLogs(res.data?.data ?? []);
       setMeta(res.data?.meta ?? { total: 0, last_page: 1 });
     } catch {
@@ -103,14 +103,14 @@ const AuditLogs = () => {
   };
 
   return (
-    <div className="flex-1 bg-[var(--color-background-white)] p-2">
+    <div className="flex-1 bg-background-white p-2">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div className="flex-1">
-          <h1 className="text-2xl md:text-3xl font-semibold text-[var(--color-dark)]">
+          <h1 className="text-2xl md:text-3xl font-semibold text-dark">
             Journaux d'audit de l'organisation
           </h1>
-          <p className="text-[var(--color-gray)] mt-1 text-sm md:text-base">
+          <p className="text-gray mt-1 text-sm md:text-base">
             Suivi complet des activités et actions des utilisateurs
           </p>
         </div>
@@ -118,7 +118,7 @@ const AuditLogs = () => {
         <button
           onClick={handleExportCSV}
           disabled={logs.length === 0}
-          className="flex items-center justify-center gap-2 bg-[var(--color-white)] border border-[var(--color-gray-light)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] px-4 py-2 rounded-[var(--radius-md)] font-medium transition-colors w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center justify-center gap-2 bg-white border border-gray-light hover:border-primary hover:text-primary px-4 py-2 rounded-md font-medium transition-colors w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Download size={16} />
           Exporter CSV
@@ -126,16 +126,16 @@ const AuditLogs = () => {
       </div>
 
       {/* Filtres */}
-      <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-md)] p-6 mb-8">
+      <div className="bg-white rounded-md shadow-md p-6 mb-8">
         <div className="grid grid-cols-1 gap-4  md:grid-cols-2 lg:grid-cols-4">
           {/* Type d'activité */}
           <div >
-            <label htmlFor='type' className="block text-sm font-medium text-[var(--color-gray)] mb-2">TYPE D'ACTIVITÉ</label>
+            <label htmlFor='type' className="block text-sm font-medium text-gray mb-2">TYPE D'ACTIVITÉ</label>
             <select
               id='type'
               value={actionFilter}
               onChange={(e) => { setActionFilter(e.target.value); setCurrentPage(1); }}
-              className="w-full border border-[var(--color-gray-light)] rounded-[var(--radius-md)] px-4 py-3 focus:outline-none focus:border-[var(--color-primary)]"
+              className="w-full border border-gray-light rounded-md px-4 py-3 focus:outline-none focus:border-primary"
             >
               {ACTION_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
@@ -143,7 +143,7 @@ const AuditLogs = () => {
 
           {/* Recherche */}
           <div>
-            <label htmlFor='name' className="block text-sm font-medium text-[var(--color-gray)] mb-2">RECHERCHE</label>
+            <label htmlFor='name' className="block text-sm font-medium text-gray mb-2">RECHERCHE</label>
             <div className="relative">
               <TextInput
                 id='name'
@@ -152,20 +152,20 @@ const AuditLogs = () => {
                 iconLeft={Search}
                 value={searchTerm}
                 onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                className="w-full pl-11 pr-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)]"
+                className="w-full pl-11 pr-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary"
               />
             </div>
           </div>
 
           {/* Période */}
           <div>
-            <label htmlFor='date' className="block text-sm font-medium text-[var(--color-gray)] mb-2">DATE</label>
+            <label htmlFor='date' className="block text-sm font-medium text-gray mb-2">DATE</label>
             <TextInput
               id='date'
               type="date"
               value={dateFilter}
               onChange={(e) => { setDateFilter(e.target.value); setCurrentPage(1); }}
-              className="w-full border border-[var(--color-gray-light)] rounded-[var(--radius-md)] px-4 py-3 focus:outline-none focus:border-[var(--color-primary)]"
+              className="w-full border border-gray-light rounded-md px-4 py-3 focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -183,33 +183,33 @@ const AuditLogs = () => {
       </div>
 
       {/* Tableau des logs */}
-      <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-md)] overflow-x-auto  min-w-[300px]">
+      <div className="bg-white rounded-md shadow-md overflow-x-auto  min-w-75">
         <table className="w-full overflow-x-auto">
           <thead>
-            <tr className="bg-[var(--color-gray-light)]  border-b border-b-[var(--color-gray-light)]">
-              <th className="text-left py-2 px-2 font-medium text-[var(--color-dark)]">DATE & HEURE</th>
-              <th className="text-left py-2 px-2 font-medium text-[var(--color-dark)]">UTILISATEUR</th>
-              <th className="text-left py-2 px-2 font-medium text-[var(--color-dark)]">ACTION / TYPE</th>
-              <th className="text-left py-2 px-2 font-medium text-[var(--color-dark)]">RESSOURCE</th>
-              <th className="text-left py-2 px-2 font-medium text-[var(--color-dark)]">ADRESSE IP</th>
-              <th className="text-left py-2 px-2 font-medium text-[var(--color-dark)]">DÉTAIL</th>
+            <tr className="bg-gray-light  border-b border-b-gray-light">
+              <th className="text-left py-2 px-2 font-medium text-dark">DATE & HEURE</th>
+              <th className="text-left py-2 px-2 font-medium text-dark">UTILISATEUR</th>
+              <th className="text-left py-2 px-2 font-medium text-dark">ACTION / TYPE</th>
+              <th className="text-left py-2 px-2 font-medium text-dark">RESSOURCE</th>
+              <th className="text-left py-2 px-2 font-medium text-dark">ADRESSE IP</th>
+              <th className="text-left py-2 px-2 font-medium text-dark">DÉTAIL</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--color-gray-light)]">
+          <tbody className="divide-y divide-gray-light">
             {loading ? (
               <tr><td colSpan={6} className="text-center py-10"><FadeLoader color="#1e40af" cssOverride={{ display: 'inline-block' }} /></td></tr>
             ) : logs.length === 0 ? (
-              <tr><td colSpan={6} className="text-center py-10 text-[var(--color-gray)]">Aucun journal trouvé</td></tr>
+              <tr><td colSpan={6} className="text-center py-10 text-gray">Aucun journal trouvé</td></tr>
             ) : logs.map((log) => (
               <React.Fragment key={log.uuid}>
-              <tr className="hover:bg-[var(--color-gray-light)] transition-colors">
+              <tr className="hover:bg-gray-light transition-colors">
                 <td className="px-4 py-2">
                   <p className="font-medium whitespace-nowrap">{new Date(log.created_at).toLocaleString('fr-FR')}</p>
                 </td>
 
                 <td className="px-4 py-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold bg-blue-100 text-[var(--color-primary)]">
+                    <div className="w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold bg-blue-100 text-primary">
                       {log.user?.initials ?? '—'}
                     </div>
                     <p className="font-medium text-gray-900">{log.user?.name ?? 'Système'}</p>
@@ -222,22 +222,22 @@ const AuditLogs = () => {
                   </span>
                 </td>
 
-                <td className="px-4 py-2 text-[var(--color-gray)] text-sm">{log.entity_label} #{log.entity_id}</td>
+                <td className="px-4 py-2 text-gray text-sm">{log.entity_label} #{log.entity_id}</td>
 
-                <td className="px-4 py-2 font-mono text-sm text-[var(--color-gray)] whitespace-nowrap">{log.ip_address ?? '—'}</td>
+                <td className="px-4 py-2 font-mono text-sm text-gray whitespace-nowrap">{log.ip_address ?? '—'}</td>
 
                 <td className="px-4 py-2">
                   {log.changes?.length > 0 ? (
                     <button
                       type="button"
                       onClick={() => setDetailLog(log)}
-                      className="inline-flex items-center gap-1 text-sm text-[var(--color-primary)] hover:underline whitespace-nowrap"
+                      className="inline-flex items-center gap-1 text-sm text-primary hover:underline whitespace-nowrap"
                     >
                       <Eye size={14} />
                       {log.changes.length} champ{log.changes.length > 1 ? 's' : ''}
                     </button>
                   ) : (
-                    <span className="text-sm text-[var(--color-gray)]">—</span>
+                    <span className="text-sm text-gray">—</span>
                   )}
                 </td>
               </tr>
@@ -248,8 +248,8 @@ const AuditLogs = () => {
 
       </div>
       {/* Pagination */}
-      <div className="px-8 py-5 border-t border-t-[var(--color-gray-light)] bg-[var(--color-white)] flex items-center justify-between overflow-hidden w-full">
-        <p className="text-sm text-[var(--color-gray)] whitespace-nowrapl">
+      <div className="px-8 py-5 border-t border-t-gray-light bg-white flex items-center justify-between overflow-hidden w-full">
+        <p className="text-sm text-gray whitespace-nowrapl">
           {meta.total} résultat{meta.total > 1 ? 's' : ''}
         </p>
 
@@ -257,19 +257,19 @@ const AuditLogs = () => {
           <button
             onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
-            className="px-4 py-2 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] hover:bg-[var(--color-gray-light)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+            className="px-4 py-2 border border-gray-light rounded-md hover:bg-gray-light disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <span className="px-4 py-2 rounded-[var(--radius-md)] font-medium bg-[var(--color-primary)] text-[var(--color-white)]">
+          <span className="px-4 py-2 rounded-md font-medium bg-primary text-white">
             {currentPage} / {meta.last_page || 1}
           </span>
 
           <button
             onClick={() => setCurrentPage(prev => Math.min(prev + 1, meta.last_page || 1))}
             disabled={currentPage >= (meta.last_page || 1)}
-            className="px-4 py-2 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] hover:bg-[var(--color-gray-light)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+            className="px-4 py-2 border border-gray-light rounded-md hover:bg-gray-light disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

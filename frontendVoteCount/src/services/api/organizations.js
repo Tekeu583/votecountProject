@@ -22,6 +22,9 @@ export const organizationsApi = {
     // recuperer les organisations de l'utilisateur connecté my/organizations
     getMyOrganizations: () =>
         api.get(`${V1}/organizations/my-organizations`),
+
+    getMemberElections: () =>
+        api.get(`${V1}/organizations/member/elections`),
     /**
      * GET /api/v1/organizations/{organization}
      */

@@ -60,7 +60,7 @@ export default function AdminModal({ data, onClose, onSuccess, onError }) {
                     </button>
                 </div>
                 {!data && (
-                    <small className='px-4 flex text-[var(--color-warning)]'>
+                    <small className='px-4 flex text-warning'>
                         L'administrateur doit avoir un compte existant sur la plateforme avec cette adresse email.
                     </small>
                 )}

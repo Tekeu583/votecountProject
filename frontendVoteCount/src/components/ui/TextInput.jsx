@@ -24,9 +24,9 @@ const TextInput = forwardRef(
 
                 {/* Label */}
                 {label && (
-                    <label className="text-sm text-[var(--color-gray-dark)]">
+                    <label className="text-sm text-dark">
                         {label}
-                        {required && <span className="text-[var(--color-danger)] text-base leading-none m-1">*</span>}
+                        {required && <span className="text-danger text-base leading-none m-1">*</span>}
                     </label>
                 )}
 
@@ -37,7 +37,7 @@ const TextInput = forwardRef(
                     {IconLeft && (
                         <IconLeft
                             size={16}
-                            className="absolute left-3 text-[var(--color-gray)]"
+                            className="absolute left-3 text-gray"
                         />
                     )}
 
@@ -54,11 +54,11 @@ const TextInput = forwardRef(
                         className={`
                         w-full
                         border
-                        rounded-[var(--radius-md)]
+                        rounded-md
                         px-3 py-2
                         text-[var(--text-base)]
-                        text-[var(--color-dark)]
-                        bg-[var(--color-white)]
+                        text-dark
+                        bg-white
                         transition ${className}
 
                         /* Padding dynamique selon icône */
@@ -68,14 +68,14 @@ const TextInput = forwardRef(
                         /* Focus */
                         focus:outline-none
                         focus:ring-2
-                        focus:ring-[var(--color-primary)]
+                        focus:ring-primary
                         focus:border-transparent
 
                         /* Error state */
-                        ${error ? 'border-[var(--color-danger)]' : 'border-[var(--color-gray-light)]'}
+                        ${error ? 'border-danger' : 'border-gray-light'}
 
                         /* Disabled */
-                        disabled:bg-[var(--color-gray-light)]
+                        disabled:bg-gray-light
                         disabled:cursor-not-allowed
                         disabled:opacity-70
                         `}
@@ -86,7 +86,7 @@ const TextInput = forwardRef(
                         <button
                             type="button"
                             onClick={onIconRightClick}
-                            className="absolute right-3 text-[var(--color-gray)] cusor-pointer"
+                            className="absolute right-3 text-gray cusor-pointer"
                             tabIndex={-1}
                         >
                             <IconRight size={16} />
@@ -96,7 +96,7 @@ const TextInput = forwardRef(
 
                 {/* Error message */}
                 {error && (
-                    <p className="text-xs text-[var(--color-danger)]">
+                    <p className="text-xs text-danger">
                         {error}
                     </p>
                 )}

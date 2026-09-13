@@ -2,6 +2,9 @@
 import api, { V1 } from './api';
 
 export const electorsApi = {
+    // Scrutins auxquels l'utilisateur connecté est inscrit
+    getMine: () => api.get(`${V1}/electors/mine`),
+
     // Liste des électeurs
     getAll: (electionUuid, params = {}) => api.get(`${V1}/elections/${electionUuid}/electors`, { params }),
 

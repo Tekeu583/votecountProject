@@ -14,6 +14,8 @@
         "darkaonline/l5-swagger": "^11.0",
         "firebase/php-jwt": "^7.1",
         "laravel/framework": "^13.8",
+        "laravel/horizon": "^5.49",
+        "laravel/pulse": "^1.8",
         "laravel/reverb": "^1.10",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",

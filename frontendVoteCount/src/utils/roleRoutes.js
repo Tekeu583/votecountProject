@@ -2,6 +2,7 @@
 import { menuByRole } from '@components/layouts/config/menuByRole';
 import { ROLES, ROLE_PRIORITY } from '@utils/roles';
 export const getRoleBaseRoute = (role) => {
+    if (role === ROLES.VOTER) return menuByRole.voter.base;
     return menuByRole[role]?.base || '/';
 };
 
@@ -41,7 +42,13 @@ export const getAvailableRoles = (user) => {
     }
 
     if (Array.isArray(user.organizations) && user.organizations.length > 0) {
-        found.add(ROLES.ADMIN_ORG);
+        const organizationRoles = user.organizations.map((organization) => organization.role);
+        if (organizationRoles.some((role) => role === 'owner' || role === 'admin')) {
+            found.add(ROLES.ADMIN_ORG);
+        }
+        if (organizationRoles.some((role) => ['member', 'viewer'].includes(role))) {
+            found.add(ROLES.MEMBER);
+        }
     }
 
     if (Array.isArray(user.elections) && user.elections.some((e) => e.role === ROLES.JURY)) {
@@ -92,15 +99,14 @@ export const getRoleFromPath = (pathname) => {
     if (pathname.startsWith('/jury')) return ROLES.JURY;
     if (pathname.startsWith('/manager')) return ROLES.MANAGER;
     if (pathname.startsWith('/candidat')) return ROLES.CANDIDAT;
+    if (pathname.startsWith('/voter')) return ROLES.VOTER;
+    if (pathname.startsWith('/member')) return ROLES.MEMBER;
     return null;
 };
 export const getRoleDefaultRoute = (role) => {
-    // ROLES.USER ("Votant") n'a pas de dashboard dédié — aucune route /voter
-    // n'existe dans App.jsx (menuByRole['user'].base='/voter' est un reliquat
-    // non implémenté). Sans ce cas particulier, un votant fraîchement vérifié
-    // était envoyé vers une route inexistante, rattrapée par le fallback "*"
-    // de App.jsx qui le renvoyait à l'accueil après un aller-retour parasite.
-    if (role === ROLES.USER) return '/';
+    // Seul le rôle voter possède le dashboard électeur.
+    if (role === ROLES.VOTER) return menuByRole.voter.base;
+    if (role === ROLES.MEMBER) return menuByRole.member.base;
 
     const roleConfig = menuByRole[role];
 
@@ -129,8 +135,10 @@ export const getDashboardRoute = (role) => {
             return '/manager';
         case ROLES.CANDIDAT:
             return '/candidat';
-        case ROLES.USER:
-            return '/vote';
+        case ROLES.VOTER:
+            return '/voter';
+        case ROLES.MEMBER:
+            return '/member';
         default:
             return '/';
     }

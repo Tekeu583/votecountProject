@@ -95,14 +95,14 @@ export default function DashboardSuperHome() {
   const maxStatusCount = Math.max(1, ...electionsByStatus.map(s => s.count));
 
   return (
-    <div className="p-2 space-y-6 bg-[var(--color-background-white)] w-full max-w-full overflow-x-hidden min-w-0">
+    <div className="p-2 space-y-6 bg-background-white w-full max-w-full overflow-x-hidden min-w-0">
 
       {/* HEADER */}
       <div className='w-full'>
-        <h1 className="text-2xl font-bold text-[var(--color-dark)]">
+        <h1 className="text-2xl font-bold text-dark">
           Vue d'ensemble du système
         </h1>
-        <p className="text-sm text-[var(--color-gray)]">
+        <p className="text-sm text-gray">
           Statistiques globales de la plateforme
         </p>
       </div>
@@ -118,12 +118,12 @@ export default function DashboardSuperHome() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
         {/* BAR CHART */}
-        <div className="bg-white p-4 rounded-[var(--radius-md)] shadow lg:col-span-2 w-full overflow-hidden">
+        <div className="bg-white p-4 rounded-md shadow lg:col-span-2 w-full overflow-hidden">
           <h3 className="font-semibold mb-4">
             Votes des 7 derniers jours avec activité
           </h3>
           {votesOverTime.length > 0 ? (
-            <div className="w-full min-h-[300px]">
+            <div className="w-full min-h-75">
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={votesOverTime.map(v => ({ name: formatDate(v.date), votes: Number(v.total) }))}>
                   <XAxis dataKey="name" />
@@ -145,7 +145,7 @@ export default function DashboardSuperHome() {
         </div>
 
         {/* ÉLECTIONS PAR STATUT */}
-        <div className="bg-white p-4 rounded-[var(--radius-md)] shadow">
+        <div className="bg-white p-4 rounded-md shadow">
           <h3 className="font-semibold mb-4">
             Élections par statut
           </h3>
@@ -157,7 +157,7 @@ export default function DashboardSuperHome() {
               </div>
               <div className="h-2 bg-gray-200 rounded">
                 <div
-                  className="h-2 bg-[var(--color-primary)] rounded"
+                  className="h-2 bg-primary rounded"
                   style={{ width: `${(item.count / maxStatusCount) * 100}%` }}
                 />
               </div>
@@ -169,12 +169,12 @@ export default function DashboardSuperHome() {
       </div>
 
       {/* TABLE */}
-      <div className="bg-white p-4 rounded-[var(--radius-md)] shadow-[var(--shadow-md)] w-full overflow-x-auto">
+      <div className="bg-white p-4 rounded-md shadow-md w-full overflow-x-auto">
         <h3 className="font-semibold mb-4">Activités Récentes</h3>
 
-        <table className="w-full text-sm  rounded-[var(--radius-md)] overflow-hidden min-w-[600px]">
+        <table className="w-full text-sm  rounded-md overflow-hidden min-w-150">
           <thead>
-            <tr className="p-3 text-left text-[var(--color-dark)] bg-[var(--color-gray-light)]">
+            <tr className="p-3 text-left text-dark bg-gray-light">
               <th className='p-3'>Entité</th>
               <th className='p-3'>Action</th>
               <th className='p-3'>Utilisateur</th>
@@ -185,12 +185,12 @@ export default function DashboardSuperHome() {
 
           <tbody>
             {recentActivity.length > 0 ? recentActivity.map((log) => (
-              <tr key={log.uuid} className="border-t border-t-[var(--color-gray-light)]">
+              <tr key={log.uuid} className="border-t border-t-gray-light">
                 <td className='p-3'>{log.entity_label}</td>
                 <td className='p-3'>{log.action_label}</td>
                 <td className='p-3'>{log.user?.name ?? '—'}</td>
                 <td className='p-3'>{formatDate(log.created_at)}</td>
-                <td className="p-3 text-[var(--color-primary)]">
+                <td className="p-3 text-primary">
                   <NavLink to={'audit-logs'}>
                     <Eye />
                   </NavLink>

@@ -1,18 +1,29 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import TextInput from '@components/ui/TextInput';
-import { User, Mail,LockKeyhole, X } from 'lucide-react';
+import { User, Mail, LockKeyhole, X } from 'lucide-react';
 
 export default function UserModal({ data, onClose, onSave }) {
+    const ROLES = [
+        ['super_admin', 'Super Admin'],
+        ['admin', 'Admin'],
+        ['organization_owner', "Propriétaire d'organisation"],
+        ['election_manager', "Gestionnaire d'élection"],
+        ['jury', 'Jury'],
+        ['observer', 'Observateur'],
+        ['candidat', 'Candidat'],
+        ['voter', 'Electeur'],
+        ['user', 'User'],
+    ];
     const [form, setForm] = useState({
         first_name: data?.first_name || '',
         last_name: data?.last_name || '',
         email: data?.email || '',
         password: '',
         password_confirmation: '',
-        // data.roles vient de GET /users : objets Spatie complets
-        // ({id, name, ...}), pas de simples chaînes.
-        role: (typeof data?.roles?.[0] === 'string' ? data.roles[0] : data?.roles?.[0]?.name) || 'user',
+        // GET /users renvoie les noms des rôles, mais accepte aussi les objets
+        // Spatie pour rester compatible avec d'anciennes réponses.
+        roles: (data?.roles ?? []).map((role) => typeof role === 'string' ? role : role.name),
         status: data?.status || 'active',
     });
 
@@ -37,6 +48,8 @@ export default function UserModal({ data, onClose, onSave }) {
             delete payload.password_confirmation;
         }
 
+        payload.roles = form.roles;
+        delete payload.role;
         onSave(payload);
         onClose();
     };
@@ -95,20 +108,29 @@ export default function UserModal({ data, onClose, onSave }) {
                         iconLeft={LockKeyhole}
                         onChange={(e) => setForm({ ...form, password_confirmation: e.target.value })}
                     />
-                    <select
-                        className="input w-full capitalize"
-                        value={form.role}
-                        onChange={(e) => setForm({ ...form, role: e.target.value })}
-                    >
-                        <option value="super_admin">Super Admin</option>
-                        <option value="admin">Admin</option>
-                        <option value="organization_owner">Propriétaire d'organisation</option>
-                        <option value="election_manager">Gestionnaire d'élection</option>
-                        <option value="jury">Jury</option>
-                        <option value="observer">Observateur</option>
-                        <option value="candidat">Candidat</option>
-                        <option value="user">User</option>
-                    </select>
+                    <label className="block text-sm font-medium text-gray-600" htmlFor="user-roles">
+                        Rôles
+                    </label>
+                    <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-2 border border-gray-200 rounded p-3">
+                        <legend className="sr-only">Sélection des rôles</legend>
+                        {ROLES.map(([role, label]) => (
+                            <label key={role} className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    value={role}
+                                    checked={form.roles.includes(role)}
+                                    onChange={(e) => setForm({
+                                        ...form,
+                                        roles: e.target.checked
+                                            ? [...new Set([...form.roles, role])]
+                                            : form.roles.filter((selectedRole) => selectedRole !== role),
+                                    })}
+                                    className="h-4 w-4 accent-[var(--color-primary)]"
+                                />
+                                <span className="text-sm capitalize">{label}</span>
+                            </label>
+                        ))}
+                    </fieldset>
 
                     <select
                         className="input w-full"
@@ -133,7 +155,10 @@ UserModal.propTypes = {
         first_name: PropTypes.string,
         last_name: PropTypes.string,
         email: PropTypes.string,
-        role: PropTypes.string,
+        roles: PropTypes.arrayOf(PropTypes.oneOfType([
+            PropTypes.string,
+            PropTypes.shape({ name: PropTypes.string }),
+        ])),
         status: PropTypes.string,
     }),
     onClose: PropTypes.func.isRequired,

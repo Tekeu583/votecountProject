@@ -26,6 +26,8 @@ export const menuByRole = {
             { name: 'Alertes de sécurité', icon: ShieldAlert, path: 'security' },
             { name: "Corbeille", icon: Trash2, path: 'corbeille' },
             { name: 'Telescope', icon: FileText, path: 'telescope' },
+            { name: 'Monitoring', icon: FileText, path: 'horizon' },
+            { name: 'Debuging/Pulse', icon: FileText, path: 'pulse' },
             { name: 'Paramètres', icon: Settings, path: 'settings' },
         ]
     },
@@ -47,6 +49,7 @@ export const menuByRole = {
             { name: 'Tableau de bord', icon: LayoutDashboard, path: '' },
             { name: 'Mes scrutins', icon: Vote, path: 'scrutins' },
             { name: 'Candidats', icon: Users, path: 'candidats' },
+            { name: 'Electeurs', icon: UserCheck, path: 'electeurs' },
             { name: 'Résultats', icon: ChartLine, path: 'results' },
             { name: 'Paramètres', icon: Settings, path: 'settings' },
         ]
@@ -71,11 +74,12 @@ export const menuByRole = {
         ]
     },
 
-    user: {
+    voter: {
         base: '/voter',
         menu: [
             { name: 'Tableau de bord', icon: LayoutDashboard, path: '' },
             { name: 'Mes scrutins', icon: Vote, path: 'scrutins' },
+            { name: 'Résultats', icon: ChartLine, path: 'results' },
             { name: 'Paramètres', icon: Settings, path: 'settings' },
         ]
     },
@@ -89,4 +93,14 @@ export const menuByRole = {
             { name: 'Paramètres', icon: Settings, path: 'settings' },
         ]
     },
+    member: {
+        base: '/member',
+        menu: [
+            { name: 'Tableau de bord', icon: LayoutDashboard, path: '' },
+            { name: 'Mes organisations', icon: Building2, path: 'organisations' },
+            { name: 'Scrutins', icon: Vote, path: 'scrutins' },
+            { name: 'Résultats', icon: ChartLine, path: 'results' },
+            { name: 'Paramètres', icon: Settings, path: 'settings' },
+        ]
+    }
 };

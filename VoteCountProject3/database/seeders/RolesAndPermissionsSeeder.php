@@ -13,8 +13,25 @@ class RolesAndPermissionsSeeder extends Seeder
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // Permissions par module
-        $permissions = [
+        $this->seedPermissions();
+        $this->seedRoles();
+
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+    }
+
+    private function seedPermissions(): void
+    {
+        foreach ($this->permissions() as $permission) {
+            Permission::firstOrCreate([
+                'name' => $permission,
+                'guard_name' => 'web',
+            ]);
+        }
+    }
+
+    private function permissions(): array
+    {
+        return [
             // Users
             'view users',
             'create users',
@@ -45,6 +62,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'edit candidates',
             'delete candidates',
             'approve candidates',
+            'view candidate applications',
 
             // Electors
             'manage electors',
@@ -117,18 +135,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'manage subscription plans',
             'view subscription plans',
         ];
+    }
 
-        foreach ($permissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
-        }
-
-        // Super Admin role
-        $superAdmin = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
-        $superAdmin->givePermissionTo(Permission::all());
-
-        // Admin role
-        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-        $admin->givePermissionTo([
+    private function seedRoles(): void
+    {
+        $this->createRole('super_admin', Permission::all()->pluck('name')->all());
+        $this->createRole('admin', [
             'view users',
             'create users',
             'edit users',
@@ -145,6 +157,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'edit candidates',
             'delete candidates',
             'approve candidates',
+            'view candidate applications',
             'view electors',
             'import electors',
             'edit electors',
@@ -162,12 +175,10 @@ class RolesAndPermissionsSeeder extends Seeder
             'view categories',
             'manage subscription plans',
             'view subscription plans',
-            'manage electors'
+            'manage electors',
+            'view audit logs',
         ]);
-
-        // Organization Owner role
-        $orgOwner = Role::firstOrCreate(['name' => 'organization_owner', 'guard_name' => 'web']);
-        $orgOwner->givePermissionTo([
+        $this->createRole('organization_owner', [
             'view users',
             'create users',
             'edit users',
@@ -207,10 +218,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'view subscription plans',
             'view audit logs',
         ]);
-
-        // Election Manager role
-        $electionManager = Role::firstOrCreate(['name' => 'election_manager', 'guard_name' => 'web']);
-        $electionManager->givePermissionTo([
+        $this->createRole('election_manager', [
             'view elections',
             'edit elections',
             'manage elections',
@@ -219,26 +227,23 @@ class RolesAndPermissionsSeeder extends Seeder
             'edit candidates',
             'delete candidates',
             'approve candidates',
+            'view candidate applications',
             'view electors',
             'import electors',
             'edit electors',
+            'delete electors',
             'view votes',
             'view results',
             'view categories',
             'manage electors',
         ]);
-
-        // Jury role
-        $jury = Role::firstOrCreate(['name' => 'jury', 'guard_name' => 'web']);
-        $jury->givePermissionTo([
+        $this->createRole('jury', [
             'view elections',
             'view candidates',
             'view votes',
+            'view results',
         ]);
-
-        // Observer role
-        $observer = Role::firstOrCreate(['name' => 'observer', 'guard_name' => 'web']);
-        $observer->givePermissionTo([
+        $this->createRole('observer', [
             'view elections',
             'view results',
         ]);
@@ -246,28 +251,35 @@ class RolesAndPermissionsSeeder extends Seeder
         // Candidat role — assigné automatiquement (CandidateAccountLinkService)
         // dès qu'un candidat créé/approuvé correspond par email à un compte
         // existant, ou rétroactivement à l'inscription si le compte est créé après.
-        $candidat = Role::firstOrCreate(['name' => 'candidat', 'guard_name' => 'web']);
-        $candidat->givePermissionTo([
+        $this->createRole('candidat', [
             'view elections',
             'view candidates',
             'view results',
         ]);
 
-        $votant = Role::firstOrCreate(['name' => 'voter', 'guard_name' => 'web']);
-        $votant->givePermissionTo([
+        $this->createRole('voter', [
             'view elections',
             'view results',
         ]);
 
         // User role — utilisateur standard nouvellement inscrit
         // Peut créer sa propre organisation (devient ensuite organization_owner)
-        $user = Role::firstOrCreate(['name' => 'user', 'guard_name' => 'web']);
-        $user->givePermissionTo([
+        $this->createRole('user', [
             'view elections',
             'view organizations',
             'view results',
             'create organizations',
             'view subscription plans'
         ]);
+    }
+
+    private function createRole(string $name, array $permissions): void
+    {
+        $role = Role::firstOrCreate([
+            'name' => $name,
+            'guard_name' => 'web',
+        ]);
+
+        $role->syncPermissions($permissions);
     }
 }

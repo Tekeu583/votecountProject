@@ -113,25 +113,25 @@ export default function SecurityPage() {
       {/* STATS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-        <div className="bg-white p-4 rounded-[var(--radius-md)] shadow flex justify-between">
+        <div className="bg-white p-4 rounded-md shadow flex justify-between">
           <div>
-            <p className="text-sm text-[var(--color-gray)]">Alertes non résolues</p>
+            <p className="text-sm text-gray">Alertes non résolues</p>
             <p className="text-2xl font-bold">{stats.unresolved}</p>
           </div>
           <AlertTriangle className="text-red-500" />
         </div>
 
-        <div className="bg-white p-4 rounded-[var(--radius-md)] shadow flex justify-between">
+        <div className="bg-white p-4 rounded-md shadow flex justify-between">
           <div>
-            <p className="text-sm text-[var(--color-gray)]">Niveau de risque</p>
-            <p className="text-2xl font-bold text-[var(--color-danger)]">{riskLevel}</p>
+            <p className="text-sm text-gray">Niveau de risque</p>
+            <p className="text-2xl font-bold text-danger">{riskLevel}</p>
           </div>
-          <ShieldCheck className="text-[var(--color-danger)]" />
+          <ShieldCheck className="text-danger" />
         </div>
 
-        <div className="bg-white p-4 rounded-[var(--radius-md)] shadow flex justify-between">
+        <div className="bg-white p-4 rounded-md shadow flex justify-between">
           <div>
-            <p className="text-sm text-[var(--color-gray)]">Total des alertes</p>
+            <p className="text-sm text-gray">Total des alertes</p>
             <p className="text-2xl font-bold">{stats.total}</p>
           </div>
           <ShieldCheck className="text-green-500" />
@@ -144,18 +144,18 @@ export default function SecurityPage() {
         <h2 className="font-semibold mb-4">Incidents non résolus</h2>
 
         <div className="space-y-4">
-          {loading && <p className="text-sm text-[var(--color-gray)]">Chargement...</p>}
+          {loading && <p className="text-sm text-gray">Chargement...</p>}
           {!loading && alerts.length === 0 && (
-            <p className="text-sm text-[var(--color-gray)]">Aucune alerte de sécurité non résolue.</p>
+            <p className="text-sm text-gray">Aucune alerte de sécurité non résolue.</p>
           )}
           {!loading && alerts.map((item) => (
             <div
               key={item.uuid}
-              className="bg-white p-4 rounded-[var(--radius-md)] shadow flex justify-between items-center"
+              className="bg-white p-4 rounded-md shadow flex justify-between items-center"
             >
               <div>
                 <p className="font-medium">{item.type}</p>
-                <p className="text-sm text-[var(--color-gray)]">
+                <p className="text-sm text-gray">
                   Source : {item.ip_address ?? '—'} • {item.election?.title ?? 'Élection inconnue'}
                 </p>
               </div>
@@ -165,7 +165,7 @@ export default function SecurityPage() {
                   {item.severity_label}
                 </span>
 
-                <p className="text-xs text-[var(--color-gray)] mt-1">{timeAgo(item.created_at)}</p>
+                <p className="text-xs text-gray mt-1">{timeAgo(item.created_at)}</p>
 
                 <button
                   onClick={() => openModal(item)}

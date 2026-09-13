@@ -14,6 +14,9 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+// Snapshot de l'état de Horizon (pour le monitoring et les alertes)
+
+Schedule::command('horizon:snapshot')->everyFiveMinutes();
 
 // Transitions automatiques du cycle de vie des élections :
 //   - published → ongoing dès que start_at est atteint

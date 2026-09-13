@@ -23,13 +23,14 @@ class ElectionResource extends JsonResource
 
             'election_mode' => $this->election_mode,
             'voter_code' => $this->when(
-                $request->user()
-                    && $this->relationLoaded('organization')
-                    && $this->organization
-                    && $this->organization->users()
-                    ->where('user_id', $request->user()->id)
-                    ->wherePivot('status', 'active')
-                    ->exists(),
+                $request->attributes->get('expose_voter_code') === true
+                    || ($request->user()
+                        && $this->relationLoaded('organization')
+                        && $this->organization
+                        && $this->organization->users()
+                        ->where('user_id', $request->user()->id)
+                        ->wherePivot('status', 'active')
+                        ->exists()),
                 $this->voter_code
             ),
 
@@ -87,8 +88,14 @@ class ElectionResource extends JsonResource
             'candidates_count' => $this->candidates_count ?? 0,
             'electors_count' => $this->electors_count ?? 0,
 
-            'organization' => new OrganizationResource($this->whenLoaded('organization')),
-            'creator' => new UserResource($this->whenLoaded('creator')),
+            'organization' => $this->whenLoaded(
+                'organization',
+                fn () => new OrganizationResource($this->organization)
+            ),
+            'creator' => $this->whenLoaded(
+                'creator',
+                fn () => new UserResource($this->creator)
+            ),
             'candidates' => CandidateResource::collection(
                 $this->whenLoaded('candidates')
             ),

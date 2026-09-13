@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Notifications;
 
 use App\Http\Controllers\Api\V1\BaseApiController;
 use App\Http\Resources\Api\V1\NotificationResource;
+use App\Services\TrashService;
 use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -110,6 +111,7 @@ class NotificationController extends BaseApiController
             return $this->forbidden('Accès non autorisé à cette notification');
         }
 
+        TrashService::snapshot($notification, null, $notification->user_id);
         $notification->delete();
 
         return $this->noContent('Notification supprimée');

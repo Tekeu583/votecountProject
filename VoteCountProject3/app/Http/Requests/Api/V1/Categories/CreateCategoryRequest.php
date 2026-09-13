@@ -29,6 +29,9 @@ class CreateCategoryRequest extends FormRequest
         return [
             'name.required' => 'Le nom de la catégorie est requis',
             'color.regex' => 'La couleur doit être au format hexadécimal (#RRGGBB ou #RGB)',
+            'banner.image' => 'Le fichier de bannière doit être une image',
+            'banner.max' => 'La bannière ne doit pas dépasser 3 Mo',
+            'banner.mimes' => 'La bannière doit être au format jpeg, png ou jpg',
         ];
     }
 }

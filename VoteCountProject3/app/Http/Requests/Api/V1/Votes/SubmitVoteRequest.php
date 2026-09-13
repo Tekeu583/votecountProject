@@ -14,7 +14,7 @@ class SubmitVoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'voter_code' => ['required', 'string', 'exists:electors,voter_code'],
+            'voter_code' => ['required', 'string', 'exists:elections,voter_code'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.candidate_id' => ['required', 'string', 'exists:candidates,uuid'],
             'items.*.rank_position' => ['sometimes', 'integer', 'min:1'],
@@ -29,7 +29,7 @@ class SubmitVoteRequest extends FormRequest
     {
         return [
             'voter_code.required' => 'Le code électeur est requis',
-            'voter_code.exists' => 'Code électeur invalide',
+            'voter_code.exists' => 'Code élection invalide',
             'items.required' => 'Au moins un choix est requis',
             'items.*.candidate_id.required' => 'ID du candidat requis',
             'items.*.candidate_id.exists' => 'Candidat invalide',

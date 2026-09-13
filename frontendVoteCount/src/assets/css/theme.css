@@ -4,7 +4,6 @@
     --color-primary: #0C56D0;
     --color-primary-hover: #1D4ED8;
     --color-primary-light: #EFF6FF;
-    --text-primary: #0F172A;
 
     /* 🔹 Neutres */
     --color-dark: #0F172A;
@@ -15,7 +14,7 @@
     --color-background-white: #F6F6F8;
     --color-white: #FFFFFF;
 
-    --color-border: 100 116 139;
+    --color-border: rgb(100 116 139);
 
     /* 🔹 Ombres */
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);

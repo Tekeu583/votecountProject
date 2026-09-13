@@ -132,10 +132,10 @@ export default function SubscriptionsPage() {
   const { data: items, meta } = subscriptions;
 
   return (
-    <div className="p-2 space-y-6 bg-[var(--color-background-white)]">
+    <div className="p-2 space-y-6 bg-background-white">
       {/* HEADER */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <h1 className="text-xl lg:text-2xl font-bold text-[var(--text-primary)]">
+        <h1 className="text-xl lg:text-2xl font-bold text-primary">
           Gestion des Abonnements
         </h1>
 
@@ -156,7 +156,7 @@ export default function SubscriptionsPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {plans.length === 0 && (
-            <p className="text-sm text-[var(--color-gray)] col-span-full">Aucun plan configuré.</p>
+            <p className="text-sm text-gray col-span-full">Aucun plan configuré.</p>
           )}
           {plans.map((plan, i) => {
             const Icon = PLAN_ICONS[i % PLAN_ICONS.length];
@@ -165,13 +165,13 @@ export default function SubscriptionsPage() {
               <div
                 key={plan.uuid}
                 className={`
-            p-5 rounded-[var(--radius-md)] shadow transition hover:shadow-lg
+            p-5 rounded-md shadow transition hover:shadow-lg
             ${plan.is_active ? 'bg-white' : 'bg-white opacity-60'}
           `}
               >
                 {/* HEADER */}
                 <div className="flex items-center gap-2 mb-2">
-                  <Icon size={18} className="text-[var(--color-primary)]" />
+                  <Icon size={18} className="text-primary" />
                   <p className="text-sm text-gray-500">{plan.name}</p>
                   {!plan.is_active && (
                     <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">Inactif</span>
@@ -187,7 +187,7 @@ export default function SubscriptionsPage() {
                 <ul className="mt-4 space-y-2">
                   {(plan.features ?? []).map((f, idx) => (
                     <li key={idx} className="flex items-center gap-2 text-sm">
-                      <CheckCircle size={16} className="text-[var(--color-success)]" />
+                      <CheckCircle size={16} className="text-success" />
                       {f}
                     </li>
                   ))}
@@ -199,7 +199,7 @@ export default function SubscriptionsPage() {
                     setSelected(plan);
                     setOpenPlanModal(true);
                   }}
-                  className="mt-4 w-full py-2 rounded-[var(--radius-md)] cursor-pointer transition border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]"
+                  className="mt-4 w-full py-2 rounded-md cursor-pointer transition border border-primary text-primary hover:bg-gray-light"
                 >
                   Gérer l’offre
                 </button>
@@ -217,7 +217,7 @@ export default function SubscriptionsPage() {
       {/* BOTTOM */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* RÉPARTITION DES ABONNEMENTS */}
-        <div className="bg-white p-4 rounded-[var(--radius-md)] shadow">
+        <div className="bg-white p-4 rounded-md shadow">
           <h3 className="font-semibold mb-3 flex items-center gap-2">
             <BarChart3 size={18} />
             Répartition des abonnements
@@ -246,7 +246,7 @@ export default function SubscriptionsPage() {
         </div>
 
         {/* ALERTS */}
-        <div className="bg-white p-4 rounded-[var(--radius-md)] shadow">
+        <div className="bg-white p-4 rounded-md shadow">
           <h3 className="font-semibold mb-3 flex items-center gap-2">
             <AlertTriangle size={18} />
             À surveiller
@@ -259,7 +259,7 @@ export default function SubscriptionsPage() {
                 {statsData.expiring_soon} abonnement(s) expirent dans les 7 prochains jours
               </div>
             ) : (
-              <p className="text-[var(--color-gray)]">Aucune alerte pour le moment.</p>
+              <p className="text-gray">Aucune alerte pour le moment.</p>
             )}
           </div>
         </div>
@@ -284,7 +284,7 @@ export default function SubscriptionsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="input w-full md:w-[180px]"
+            className="input w-full md:w-45"
           >
             <option value="">Tous statuts</option>
             <option value="active">Actif</option>
@@ -306,9 +306,9 @@ export default function SubscriptionsPage() {
         </div>
       </div>
       {/* TABLE */}
-      <div className="bg-white rounded-[var(--radius-md)] shadow overflow-x-auto">
-        <table className="min-w-[700px] w-full text-sm">
-          <thead className="bg-[var(--color-gray-light)] text-[var(--color-dark)] capitalize">
+      <div className="bg-white rounded-md shadow overflow-x-auto">
+        <table className="min-w-175 w-full text-sm">
+          <thead className="bg-gray-light text-dark capitalize">
             <tr>
               <th className="p-3 text-left">Organisation</th>
               <th className="p-3 text-left">Forfait</th>
@@ -321,11 +321,11 @@ export default function SubscriptionsPage() {
           <tbody>
             {loading && (
               <tr>
-                <td className="p-6 text-center text-[var(--color-gray)]" colSpan={6}>Chargement...</td>
+                <td className="p-6 text-center text-gray" colSpan={6}>Chargement...</td>
               </tr>
             )}
             {!loading && items.map((sub) => (
-              <tr key={sub.uuid} className="border-t border-t-[var(--color-gray-light)] hover:bg-[var(--color-gray-light)]">
+              <tr key={sub.uuid} className="border-t border-t-gray-light hover:bg-gray-light">
                 <td className="p-3">{sub.organization?.name ?? '—'}</td>
                 <td className="p-3">{sub.plan?.name ?? '—'}</td>
                 <td className="p-3">
@@ -338,7 +338,7 @@ export default function SubscriptionsPage() {
                 <td className="p-3">
                   <div className="relative group inline-block">
                     <button className="p-1"><EllipsisVertical size={16} className="cursor-pointer" /></button>
-                    <div className="hidden group-focus-within:block group-hover:block absolute right-0 z-10 bg-white border border-[var(--color-gray-light)] rounded-[var(--radius-md)] shadow-md w-56 py-1">
+                    <div className="hidden group-focus-within:block group-hover:block absolute right-0 z-10 bg-white border border-gray-light rounded-md shadow-md w-56 py-1">
                       <button
                         onClick={() => handleToggleAutoRenew(sub)}
                         disabled={sub.status !== 'active'}
@@ -349,7 +349,7 @@ export default function SubscriptionsPage() {
                       <button
                         onClick={() => handleCancel(sub)}
                         disabled={sub.status !== 'active'}
-                        className="w-full text-left px-3 py-2 text-sm text-[var(--color-danger)] hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full text-left px-3 py-2 text-sm text-danger hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Annuler l'abonnement
                       </button>
@@ -360,7 +360,7 @@ export default function SubscriptionsPage() {
             ))}
             {!loading && items.length === 0 && (
               <tr>
-                <td className="p-6 text-center text-[var(--color-gray)]" colSpan={6}>Aucun abonnement trouvé</td>
+                <td className="p-6 text-center text-gray" colSpan={6}>Aucun abonnement trouvé</td>
               </tr>
             )}
           </tbody>
@@ -369,7 +369,7 @@ export default function SubscriptionsPage() {
       {/* PAGINATION */}
       {!loading && meta.total > 0 && (
         <div className="flex flex-col lg:flex-row justify-between items-center p-4 text-sm gap-3">
-          <span className="text-[var(--color-gray)]">
+          <span className="text-gray">
             Affichage de {meta.from} à {meta.to} sur {meta.total}
           </span>
 
@@ -378,7 +378,7 @@ export default function SubscriptionsPage() {
               disabled={page === 1}
               onClick={() => setPage((p) => p - 1)}
               className="px-3 py-1 border rounded disabled:opacity-50"><ChevronLeft size={16} /></button>
-            <span className="px-3 py-1 bg-[var(--color-primary)] text-white rounded">
+            <span className="px-3 py-1 bg-primary text-white rounded">
               {meta.current_page} / {meta.last_page}
             </span>
             <button

@@ -12,6 +12,7 @@ use App\Http\Resources\Api\V1\UserResource;
 use App\Models\OTPCode;
 use App\Models\User;
 use App\Services\Contracts\AuthServiceInterface;
+use App\Services\ElectorAccountLinkService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -111,6 +112,10 @@ class AuthController extends BaseApiController
             $this->logFailedLoginAttempt($request->email, $clientIp, 'email non verifier');
             throw AuthenticationException::emailNotVerified();
         }
+
+        // Rattache les anciennes inscriptions électeur créées avec le même
+        // email une fois l'identité de l'utilisateur vérifiée.
+        ElectorAccountLinkService::linkExistingElectorsToUser($user);
 
         if ($user->status->value === 'suspended') {
             Auth::logout();
@@ -587,6 +592,8 @@ class AuthController extends BaseApiController
         //marquer le statut de l'utilisateur comme actif avec enum UserStatus
         $user->forceFill(['status' => UserStatus::ACTIVE])->save();
 
+        ElectorAccountLinkService::linkExistingElectorsToUser($user);
+
 
         // Auto-login
         Auth::login($user);
@@ -647,6 +654,8 @@ class AuthController extends BaseApiController
 
         //marquer le statut de l'utilisateur comme actif avec enum UserStatus
         $user->forceFill(['status' => UserStatus::ACTIVE])->save();
+
+        ElectorAccountLinkService::linkExistingElectorsToUser($user);
 
         // Auto-login
         Auth::login($user);

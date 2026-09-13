@@ -51,18 +51,18 @@ export default function WithdrawalReviewModal({ withdrawal, onClose, onSuccess, 
     };
 
     return (
-        <div className="fixed inset-0 bg-[var(--color-dark)]/40 opacity-90 flex items-center justify-center text-[var(--text-primary)] z-50">
-            <div className="bg-[var(--color-white)] p-6 rounded-[var(--radius-md)] w-full max-w-md relative max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-dark/40 opacity-90 flex items-center justify-center text-primary z-50">
+            <div className="bg-white p-6 rounded-md w-full max-w-md relative max-h-[90vh] overflow-y-auto">
                 <button onClick={onClose} className="absolute top-4 right-4">
                     <X />
                 </button>
 
                 <h2 className="font-bold mb-1">Demande de retrait — {withdrawal.organization?.name}</h2>
-                <div className="text-sm text-[var(--color-gray)] mb-4 space-y-1">
-                    <p>Montant : <span className="font-semibold text-[var(--color-dark)]">{Number(withdrawal.amount).toLocaleString('fr-FR')} {withdrawal.currency}</span></p>
-                    <p>Numéro : <span className="font-medium text-[var(--color-dark)]">{withdrawal.phone_number}</span> ({withdrawal.payout_provider ?? 'non précisé'})</p>
+                <div className="text-sm text-gray mb-4 space-y-1">
+                    <p>Montant : <span className="font-semibold text-dark">{Number(withdrawal.amount).toLocaleString('fr-FR')} {withdrawal.currency}</span></p>
+                    <p>Numéro : <span className="font-medium text-dark">{withdrawal.phone_number}</span> ({withdrawal.payout_provider ?? 'non précisé'})</p>
                     <p>Demandeur : {withdrawal.requester?.full_name ?? '—'}</p>
-                    <p>Statut : <span className="font-medium text-[var(--color-dark)]">{withdrawal.status_label}</span></p>
+                    <p>Statut : <span className="font-medium text-dark">{withdrawal.status_label}</span></p>
                 </div>
 
                 {withdrawal.status === 'pending' && !showRejectForm && (
@@ -78,7 +78,7 @@ export default function WithdrawalReviewModal({ withdrawal, onClose, onSuccess, 
                         <button
                             onClick={() => setShowRejectForm(true)}
                             disabled={submitting}
-                            className="flex-1 border border-gray-300 rounded-[var(--radius-md)] px-4 py-3 hover:bg-gray-50 disabled:opacity-50"
+                            className="flex-1 border border-gray-300 rounded-md px-4 py-3 hover:bg-gray-50 disabled:opacity-50"
                         >
                             Rejeter
                         </button>
@@ -99,7 +99,7 @@ export default function WithdrawalReviewModal({ withdrawal, onClose, onSuccess, 
                                 {submitting ? <Loader2 size={16} className="animate-spin" /> : null}
                                 Confirmer le rejet
                             </button>
-                            <button type="button" onClick={() => setShowRejectForm(false)} className="flex-1 border border-gray-300 rounded-[var(--radius-md)] px-4 py-3 hover:bg-gray-50">
+                            <button type="button" onClick={() => setShowRejectForm(false)} className="flex-1 border border-gray-300 rounded-md px-4 py-3 hover:bg-gray-50">
                                 Annuler
                             </button>
                         </div>
@@ -108,7 +108,7 @@ export default function WithdrawalReviewModal({ withdrawal, onClose, onSuccess, 
 
                 {withdrawal.status === 'approved' && (
                     <form onSubmit={handleMarkPaid} className="space-y-4">
-                        <p className="text-sm text-[var(--color-gray)]">
+                        <p className="text-sm text-gray">
                             Après avoir effectué le dépôt manuel sur le numéro fourni, saisissez la référence de la transaction pour clôturer la demande.
                         </p>
                         <TextInput
@@ -131,7 +131,7 @@ export default function WithdrawalReviewModal({ withdrawal, onClose, onSuccess, 
                 )}
 
                 {['rejected', 'paid', 'cancelled'].includes(withdrawal.status) && (
-                    <p className="text-sm text-[var(--color-gray)]">
+                    <p className="text-sm text-gray">
                         Cette demande est déjà clôturée{withdrawal.rejection_reason ? ` — motif : ${withdrawal.rejection_reason}` : ''}.
                     </p>
                 )}

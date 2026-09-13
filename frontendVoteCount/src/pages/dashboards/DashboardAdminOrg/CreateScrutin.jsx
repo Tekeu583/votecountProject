@@ -8,8 +8,7 @@ import Step3Votants from '@components/dashboard/Step3Votants';
 import Step4Recapitulatif from '@components/dashboard/Step4Recapitulatif';
 import ScrutinBreadcrumb from '@components/dashboard/ScrutinBreadcrumb';
 import toast from 'react-hot-toast';
-import { electionsApi, candidatesApi, paymentsApi } from '@services/api';
-import { useAuth } from '@hooks/useAuth';
+import { electionsApi, paymentsApi } from '@services/api';
 import { FadeLoader } from "react-spinners";
 import { useOrg } from "@hooks/useOrg";
 import { FileExclamationPoint } from 'lucide-react';
@@ -23,7 +22,6 @@ import { FileExclamationPoint } from 'lucide-react';
 const CreateScrutin = () => {
     const { org: organization, orgLoading, orgError } = useOrg();
     const navigate = useNavigate();
-    const { user } = useAuth();
 
     const [currentStep, setCurrentStep] = useState(1);
     const [submitting, setSubmitting] = useState(false);
@@ -336,10 +334,10 @@ const CreateScrutin = () => {
 
     if (orgLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--color-background-white)]">
+            <div className="min-h-screen flex items-center justify-center bg-background-white">
                 <div className="text-center space-y-3">
                     <FadeLoader size={36} color="var(--color-primary)" className="mx-auto" />
-                    <p className="text-sm text-[var(--color-gray)]">Chargement de votre organisation...</p>
+                    <p className="text-sm text-gray">Chargement de votre organisation...</p>
                 </div>
             </div>
         );
@@ -347,10 +345,10 @@ const CreateScrutin = () => {
 
     if (orgError || !organization) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--color-background-white)] p-6">
+            <div className="min-h-screen flex items-center justify-center bg-background-white p-6">
                 <div className="max-w-md text-center space-y-4">
-                    <h2 className="text-xl font-semibold text-[var(--color-dark)]">Impossible de créer un scrutin</h2>
-                    <p className="text-[var(--color-gray)]">{orgError}</p>
+                    <h2 className="text-xl font-semibold text-dark">Impossible de créer un scrutin</h2>
+                    <p className="text-gray">{orgError}</p>
                     <button onClick={() => navigate(`/org/${organization?.uuid}/scrutins`)} className="btn-secondary mx-auto">
                         Retour aux scrutins
                     </button>
@@ -361,20 +359,20 @@ const CreateScrutin = () => {
 
     if (quotaExceeded) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--color-background-white)] p-6">
+            <div className="min-h-screen flex items-center justify-center bg-background-white p-6">
                 <div className="max-w-md text-center space-y-5">
                     <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto">
                         <span className="text-3xl">🔒</span>
                     </div>
-                    <h2 className="text-xl font-semibold text-[var(--color-dark)]">
+                    <h2 className="text-xl font-semibold text-dark">
                         Limite du plan atteinte
                     </h2>
-                    <p className="text-[var(--color-gray)]">
+                    <p className="text-gray">
                         Votre plan <strong>{currentPlan?.name ?? 'actuel'}</strong> est limité
                         à <strong>{currentPlan?.max_elections} élection(s)</strong>.
                         Vous avez atteint cette limite.
                     </p>
-                    <p className="text-sm text-[var(--color-gray)]">
+                    <p className="text-sm text-gray">
                         Passez à un abonnement supérieur pour créer davantage d'élections.
                     </p>
                     <div className="flex flex-col gap-3 pt-2">
@@ -397,7 +395,7 @@ const CreateScrutin = () => {
     }
 
     return (
-        <div className="min-h-screen bg-[var(--color-background-white)] p-2">
+        <div className="min-h-screen bg-background-white p-2">
             <div className="max-w-5xl mx-auto px-4 lg:px-6">
 
                 {/* Fil d'Ariane */}
@@ -406,9 +404,9 @@ const CreateScrutin = () => {
                 {/* Overlay de soumission */}
                 {submitting && (
                     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
-                        <div className="bg-white rounded-[var(--radius-lg)] p-8 flex flex-col items-center gap-4 shadow-xl min-w-[260px]">
+                        <div className="bg-white rounded-lg p-8 flex flex-col items-center gap-4 shadow-xl min-w-65">
                             <FadeLoader size={36} color="var(--color-primary)" className='mx-auto' />
-                            <p className="text-sm text-[var(--color-gray)] text-center">{submitLabel}</p>
+                            <p className="text-sm text-gray text-center">{submitLabel}</p>
                         </div>
                     </div>
                 )}

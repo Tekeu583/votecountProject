@@ -116,7 +116,10 @@ class ElectionStaffController extends BaseApiController
     {
         $elections = Auth::user()->elections()
             ->wherePivot('role_slug', 'manager')
+            ->with('organization')
             ->get();
+
+        request()->attributes->set('expose_voter_code', true);
 
         return $this->success(ElectionResource::collection($elections));
     }

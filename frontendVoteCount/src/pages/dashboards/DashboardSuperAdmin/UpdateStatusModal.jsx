@@ -18,8 +18,8 @@ export default function UpdateStatusModal({ org, onClose, onSuccess, onError }) 
     };
 
     return (
-        <div className="fixed inset-0 bg-[var(--color-dark)]/40 opacity-90 flex items-center justify-center text-[var(--text-primary)]">
-            <div className="bg-[var(--color-white)] p-6 rounded-[var(--radius-md)] w-full max-w-sm relative">
+        <div className="fixed inset-0 bg-dark/40 opacity-90 flex items-center justify-center text-primary">
+            <div className="bg-white p-6 rounded-md w-full max-w-sm relative">
                 <button onClick={onClose} className="absolute top-4 right-4">
                     <X />
                 </button>

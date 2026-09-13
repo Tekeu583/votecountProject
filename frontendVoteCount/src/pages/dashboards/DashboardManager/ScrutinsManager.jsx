@@ -93,7 +93,7 @@ const ScrutinsManager = () => {
     }
 
     return (
-        <div className="flex-1 bg-[var(--color-background-white)] p-4">
+        <div className="flex-1 bg-background-white p-4">
             <div className="max-w-7xl mx-auto">
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold text-gray-900">Mes scrutins gérés</h1>
@@ -129,9 +129,9 @@ const ScrutinsManager = () => {
 
                 <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[900px]">
-                            <thead className="bg-gray-50 border-b border-b-[var(--color-gray-light)]">
-                                <tr className="text-xs uppercase text-[var(--color-dark)]">
+                        <table className="w-full min-w-225">
+                            <thead className="bg-gray-50 border-b border-b-gray-light">
+                                <tr className="text-xs uppercase text-dark">
                                     <th className="text-left px-3 py-2 font-medium">TITRE DU SCRUTIN</th>
                                     <th className="text-left px-3 py-2 font-medium">DATE LIMITE</th>
                                     <th className="text-left px-3 py-2 font-medium">CANDIDATS</th>
@@ -139,15 +139,14 @@ const ScrutinsManager = () => {
                                     <th className="text-left px-3 py-2 font-medium">ACTION</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-[var(--color-gray-light)]">
+                            <tbody className="divide-y divide-gray-light">
                                 {paginatedScrutins.map((scrutin) => (
-                                    <tr key={scrutin.uuid} className="hover:bg-[var(--color-gray-light)] transition-colors">
+                                    <tr key={scrutin.uuid} className="hover:bg-gray-light transition-colors">
                                         <td className="px-3 py-2">
                                             <p className="font-semibold text-gray-900">{scrutin.titre}</p>
                                         </td>
                                         <td className="px-3 py-2">
                                             <div className="flex items-center gap-2 text-red-600">
-                                                <Calendar size={16} />
                                                 <span className="font-medium">{scrutin.dateLimite}</span>
                                             </div>
                                         </td>
@@ -189,7 +188,7 @@ const ScrutinsManager = () => {
                     </div>
 
                     <div className="flex flex-col lg:flex-row justify-between items-center px-3 py-2 text-sm gap-3">
-                        <span className="text-[var(--color-gray)]">
+                        <span className="text-gray">
                             Affichage de {filteredScrutins.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} à{" "}
                             {Math.min(currentPage * itemsPerPage, filteredScrutins.length)} sur{" "}
                             {filteredScrutins.length}
@@ -198,7 +197,7 @@ const ScrutinsManager = () => {
                             <button disabled={currentPage === 1} onClick={() => setCurrentPage((p) => p - 1)} className="px-3 py-1 border rounded">
                                 <ChevronLeft size={16} />
                             </button>
-                            <span className="px-3 py-1 bg-[var(--color-primary)] text-white rounded">
+                            <span className="px-3 py-1 bg-primary text-white rounded">
                                 {currentPage} / {totalPages || 1}
                             </span>
                             <button disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => p + 1)} className="px-3 py-1 border rounded">

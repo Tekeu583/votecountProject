@@ -10,6 +10,10 @@ class TrashRecordResource extends JsonResource
     private const TYPE_LABELS = [
         'App\\Models\\Election' => 'Scrutin',
         'App\\Models\\Candidate' => 'Candidat',
+        'App\\Models\\Elector' => 'Électeur',
+        'App\\Models\\Organization' => 'Organisation',
+        'App\\Models\\Notification' => 'Notification',
+        'App\\Models\\User' => 'Utilisateur',
     ];
 
     public function toArray(Request $request): array
@@ -20,7 +24,11 @@ class TrashRecordResource extends JsonResource
             'uuid' => $this->uuid,
             'entity_type' => $this->entity_type,
             'entity_label' => self::TYPE_LABELS[$this->entity_type] ?? class_basename($this->entity_type),
-            'name' => $snapshot['full_name'] ?? $snapshot['title'] ?? '—',
+            'name' => $snapshot['full_name']
+                ?? $snapshot['name']
+                ?? $snapshot['title']
+                ?? $snapshot['email']
+                ?? '—',
             'deleted_at' => $this->deleted_at?->toIso8601String(),
             'expires_at' => $this->expires_at?->toIso8601String(),
             'is_expired' => $this->is_expired,

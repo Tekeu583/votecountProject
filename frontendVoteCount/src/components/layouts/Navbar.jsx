@@ -35,10 +35,7 @@ export default function Navbar() {
         navigate("/");
     };
 
-    // Un simple votant (rôle "user") n'a aucun dashboard réel (aucune route
-    // /voter n'existe) — "Dashboard"/"Profil" ne doivent apparaître que pour
-    // les rôles ayant un vrai espace dédié (super_admin/organization_owner/
-    // jury/candidat), pas pour tout utilisateur authentifié.
+    // Seul le rôle voter possède l'espace électeur sous /voter.
     const primaryRole = user ? getPrimaryRole(user) : null;
     const hasDashboard = Boolean(primaryRole) && primaryRole !== ROLES.USER;
     const dashboardLink = hasDashboard ? getRoleBaseRoute(primaryRole) : null;

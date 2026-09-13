@@ -2,7 +2,6 @@ import {
   Plus,
   Search,
   MoreVertical,
-  User,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
@@ -21,9 +20,9 @@ const ADMIN_ROLES = ['super_admin', 'admin'];
 const roleBadge = (role) => {
   switch (role) {
     case 'super_admin':
-      return 'bg-[var(--color-primary)] text-white';
+      return 'bg-primary text-white';
     case 'admin':
-      return 'bg-[var(--color-primary)]/40 text-gray-800';
+      return 'bg-primary/40 text-gray-800';
     default:
       return 'bg-gray-200 text-gray-900';
   }
@@ -84,7 +83,7 @@ export default function AdminsPage() {
   ];
 
   return (
-    <div className="flex-1 bg-[var(--color-background-white)] p-2 space-y-6">
+    <div className="flex-1 bg-background-white p-2 space-y-6">
 
       {/* HEADER */}
       <div className="flex flex-col lg:flex-row justify-between gap-4">
@@ -145,9 +144,9 @@ export default function AdminsPage() {
       </div>
 
       {/* TABLE */}
-      <div className="bg-white rounded-[var(--radius-md)] shadow overflow-x-auto">
-        <table className="w-full text-sm min-w-[600px]">
-          <thead className="bg-[var(--color-gray-light)] text-md capitalize text-[var(--color-dark)] text-left">
+      <div className="bg-white rounded-md shadow overflow-x-auto">
+        <table className="w-full text-sm min-w-150">
+          <thead className="bg-gray-light text-md capitalize text-dark text-left">
             <tr>
               <th className="p-3 text-left">Nom</th>
               <th>Email</th>
@@ -160,15 +159,15 @@ export default function AdminsPage() {
 
           <tbody>
             {loading && (
-              <tr><td colSpan={6} className="p-6 text-center text-[var(--color-gray)]">Chargement...</td></tr>
+              <tr><td colSpan={6} className="p-6 text-center text-gray">Chargement...</td></tr>
             )}
             {!loading && admins.map((a) => {
               const sd = statusDisplay(a.status);
               return (
-                <tr key={a.uuid} className="border-t border-t-[var(--color-gray-light)] hover:bg-[var(--color-gray-light)]">
+                <tr key={a.uuid} className="border-t border-t-gray-light hover:bg-gray-light">
 
                   <td className="p-3 flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
                           {a.photo ? (
                             <img src={a.photo} alt={a.full_name} className='w-full h-full object-cover' />
                           ) : (
@@ -211,7 +210,7 @@ export default function AdminsPage() {
             })}
             {!loading && admins.length === 0 && (
               <tr>
-                <td colSpan={6} className="text-center py-10 text-[var(--color-gray)]">
+                <td colSpan={6} className="text-center py-10 text-gray">
                   Aucun administrateur trouvé
                 </td>
               </tr>
@@ -223,7 +222,7 @@ export default function AdminsPage() {
       {/* PAGINATION */}
       {!loading && meta.total > 0 && (
         <div className="flex flex-col lg:flex-row justify-between items-center p-4 text-sm gap-3">
-          <span className="text-[var(--color-gray)]">
+          <span className="text-gray">
             Page {meta.current_page} sur {meta.last_page} • Total: {meta.total}
           </span>
 
@@ -232,7 +231,7 @@ export default function AdminsPage() {
               disabled={page === 1}
               onClick={() => setPage((p) => p - 1)}
               className="px-3 py-1 border rounded disabled:opacity-50"><ChevronLeft size={16} /></button>
-            <span className="px-3 py-1 bg-[var(--color-primary)] text-white rounded">
+            <span className="px-3 py-1 bg-primary text-white rounded">
               {meta.current_page} / {meta.last_page}
             </span>
             <button

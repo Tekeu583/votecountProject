@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Plus, Search, Upload, Edit2, ChevronLeft,
-  ChevronRight, Trash2, RefreshCw, X,
+  ChevronRight, Trash2, RefreshCw,
   CheckCircle, Clock, CheckSquare, Square, Mail, Loader2, ShieldQuestion, ShieldCheck
 } from 'lucide-react';
 import TextInput from '@components/ui/TextInput';
@@ -243,23 +243,23 @@ const Electeurs = () => {
 
   // --- Rendu -------------------------------------─
   return (
-    <div className="bg-[var(--color-background-white)] p-2">
+    <div className="bg-background-white p-2">
 
       {/* HEADER */}
       <div className="mb-8">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="flex-1">
-            <h1 className="text-2xl md:text-3xl font-semibold text-[var(--color-dark)]">
+            <h1 className="text-2xl md:text-3xl font-semibold text-dark">
               Gestion des Électeurs
             </h1>
-            <p className="text-[var(--color-gray)] mt-2 text-sm md:text-base">
+            <p className="text-gray mt-2 text-sm md:text-base">
               {total} électeur{total > 1 ? 's' : ''} au total
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
             <button
               onClick={handleImport}
-              className="flex items-center justify-center gap-2 px-5 py-3 bg-[var(--color-white)] border border-gray-300 rounded-[var(--radius-md)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors font-medium whitespace-nowrap"
+              className="flex items-center justify-center gap-2 px-5 py-3 bg-white border border-gray-300 rounded-md hover:border-primary hover:text-primary transition-colors font-medium whitespace-nowrap"
             >
               <Upload size={16} />
               <span className="hidden sm:inline">Importer une liste (CSV/Excel)</span>
@@ -268,7 +268,7 @@ const Electeurs = () => {
             <button
               onClick={() => { setSelected(null); setOpenModal(true); }}
               disabled={loadingElec || elections.length === 0}
-              className="flex items-center justify-center gap-2 px-6 py-3 btn-primary rounded-[var(--radius-md)] font-medium whitespace-nowrap w-full sm:w-auto disabled:opacity-50"
+              className="flex items-center justify-center gap-2 px-6 py-3 btn-primary rounded-md font-medium whitespace-nowrap w-full sm:w-auto disabled:opacity-50"
             >
               <Plus size={16} /> Ajouter un électeur
             </button>
@@ -277,7 +277,7 @@ const Electeurs = () => {
       </div>
       {/* Bandeau vérification — visible seulement si des électeurs sont sélectionnés */}
       {selectedIds.size > 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-[var(--radius-md)] p-4 mb-6 flex items-center justify-between gap-4 flex-wrap">
+        <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-6 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 text-sm text-blue-800">
             <ShieldCheck size={16} />
             <span>{selectedIds.size} électeur(s) sélectionné(s)</span>
@@ -285,7 +285,7 @@ const Electeurs = () => {
           <button
             onClick={handleVerifySelected}
             disabled={verifying}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-[var(--radius-md)] text-sm font-medium disabled:opacity-50 transition"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-medium disabled:opacity-50 transition"
           >
             {verifying
               ? <><Loader2 size={14} className="animate-spin" /> Vérification en cours...</>
@@ -297,7 +297,7 @@ const Electeurs = () => {
 
       {/* Bandeau envoi codes — visible seulement si élection privée */}
       {currentElection?.election_mode === 'private' && (
-        <div className="bg-blue-50 border border-blue-200 rounded-[var(--radius-md)] p-4 mb-6 flex items-center justify-between gap-4 flex-wrap">
+        <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-6 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 text-sm text-blue-800">
             <Mail size={16} />
             <span>
@@ -307,7 +307,7 @@ const Electeurs = () => {
           <button
             onClick={handleSendVoterCodes}
             disabled={sendingCodes}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-[var(--radius-md)] text-sm font-medium disabled:opacity-50 transition"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-medium disabled:opacity-50 transition"
           >
             {sendingCodes
               ? <><Loader2 size={14} className="animate-spin" /> Envoi en cours...</>
@@ -320,7 +320,7 @@ const Electeurs = () => {
       )}
 
       {/* FILTRES */}
-      <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-sm)] border border-gray-100 p-5 md:p-6 mb-6">
+      <div className="bg-white rounded-md shadow-sm border border-gray-100 p-5 md:p-6 mb-6">
         <div className="flex flex-col lg:flex-row gap-4 lg:items-end">
           <div className="flex-1">
             <TextInput
@@ -332,8 +332,8 @@ const Electeurs = () => {
             />
           </div>
 
-          <div className="flex flex-col min-w-[160px]">
-            <span className="text-xs text-[var(--color-gray)] mb-1.5 hidden sm:block">Vérification</span>
+          <div className="flex flex-col min-w-40">
+            <span className="text-xs text-gray mb-1.5 hidden sm:block">Vérification</span>
             <select
               value={verificationFilter}
               onChange={(e) => handleFilterChange(setVerificationFilter)(e.target.value)}
@@ -345,8 +345,8 @@ const Electeurs = () => {
             </select>
           </div>
           <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
-            <div className="flex flex-col min-w-[160px]">
-              <span className="text-xs text-[var(--color-gray)] mb-1.5 hidden sm:block">Statut</span>
+            <div className="flex flex-col min-w-40">
+              <span className="text-xs text-gray mb-1.5 hidden sm:block">Statut</span>
               <select
                 value={statusFilter}
                 onChange={(e) => handleFilterChange(setStatusFilter)(e.target.value)}
@@ -357,8 +357,8 @@ const Electeurs = () => {
                 <option value="not_voted">Non voté</option>
               </select>
             </div>
-            <div className="flex flex-col w-full sm:w-auto min-w-[160px]">
-              <span className="text-xs text-[var(--color-gray)] mb-1.5 hidden sm:block">Élection</span>
+            <div className="flex flex-col w-full sm:w-auto min-w-40">
+              <span className="text-xs text-gray mb-1.5 hidden sm:block">Élection</span>
               <select
                 value={electionFilter}
                 onChange={(e) => handleFilterChange(setElectionFilter)(e.target.value)}
@@ -383,18 +383,18 @@ const Electeurs = () => {
       </div>
 
       {/* TABLEAU */}
-      <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-sm)] border border-gray-100 overflow-x-auto">
+      <div className="bg-white rounded-md shadow-sm border border-gray-100 overflow-x-auto">
         {(() => {
           if (loading) {
             return (
               <div className="flex items-center justify-center py-20">
-                <FadeLoader size={32} color="#1e40af" className=" text-[var(--color-primary)] mx-auto" />
+                <FadeLoader size={32} color="#1e40af" className=" text-primary mx-auto" />
               </div>
             );
           }
           if (electors.length === 0) {
             return (
-              <div className="text-center py-16 text-[var(--color-gray)]">
+              <div className="text-center py-16 text-gray">
                 {elections.length === 0
                   ? 'Aucune élection trouvée pour cette organisation.'
                   : 'Aucun électeur trouvé pour ces critères.'}
@@ -404,39 +404,39 @@ const Electeurs = () => {
           return (
             <table className="w-full">
               <thead>
-                <tr className="bg-[var(--color-gray-light)] border-b border-[var(--color-gray-light)]">
+                <tr className="bg-gray-light border-b border-gray-light">
                   <th className="px-4 py-2 w-10">
-                    <button onClick={toggleSelectAll} className="text-[var(--color-gray)] hover:text-[var(--color-primary)]">
+                    <button onClick={toggleSelectAll} className="text-gray hover:text-primary">
                       {selectedIds.size === electors.length
                         ? <CheckSquare size={16} />
                         : <Square size={16} />}
                     </button>
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-[var(--color-dark)] text-sm">Nom complet</th>
-                  <th className="text-left px-4 py-3 font-medium text-[var(--color-dark)] text-sm">Email</th>
-                  <th className="text-left px-4 py-3 font-medium text-[var(--color-dark)] text-sm hidden md:table-cell">Élection</th>
-                  <th className="text-left px-4 py-3 font-medium text-[var(--color-dark)] text-sm">Statut</th>
-                  <th className="text-left px-4 py-3 font-medium text-[var(--color-dark)] text-sm">Vérification</th>
-                  <th className="text-center px-4 py-3 font-medium text-[var(--color-dark)] text-sm">Actions</th>
+                  <th className="text-left px-4 py-3 font-medium text-dark text-sm">Nom complet</th>
+                  <th className="text-left px-4 py-3 font-medium text-dark text-sm">Email</th>
+                  <th className="text-left px-4 py-3 font-medium text-dark text-sm hidden md:table-cell">Élection</th>
+                  <th className="text-left px-4 py-3 font-medium text-dark text-sm">Statut</th>
+                  <th className="text-left px-4 py-3 font-medium text-dark text-sm">Vérification</th>
+                  <th className="text-center px-4 py-3 font-medium text-dark text-sm">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-gray-light)]">
+              <tbody className="divide-y divide-gray-light">
                 {electors.map((elector) => (
                   <tr key={elector.uuid} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-2">
-                      <button onClick={() => toggleSelect(elector.uuid)} className="text-[var(--color-gray)] hover:text-[var(--color-primary)]">
+                      <button onClick={() => toggleSelect(elector.uuid)} className="text-gray hover:text-primary">
                         {selectedIds.has(elector.uuid)
-                          ? <CheckSquare size={16} className="text-[var(--color-primary)]" />
+                          ? <CheckSquare size={16} className="text-primary" />
                           : <Square size={16} />}
                       </button>
                     </td>
-                    <td className="px-4 py-3 font-medium text-[var(--color-dark)]">
+                    <td className="px-4 py-3 font-medium text-dark">
                       {elector.full_name ?? '—'}
                     </td>
-                    <td className="px-4 py-3 text-[var(--color-gray)]">
+                    <td className="px-4 py-3 text-gray">
                       {elector.email ?? '—'}
                     </td>
-                    <td className="px-4 py-3 text-[var(--color-gray)] hidden md:table-cell truncate max-w-[200px]">
+                    <td className="px-4 py-3 text-gray hidden md:table-cell truncate max-w-50">
                       {elector.election?.title}
                     </td>
                     <td className="px-4 py-3">
@@ -450,14 +450,14 @@ const Electeurs = () => {
                         <button
                           onClick={() => { setSelected(elector); setOpenModal(true); }}
                           title="Modifier"
-                          className="p-1.5 rounded hover:text-[var(--color-primary)] transition-colors"
+                          className="p-1.5 rounded hover:text-primary transition-colors"
                         >
                           <Edit2 size={15} />
                         </button>
                         <button
                           onClick={() => handleDelete(elector)}
                           title="Supprimer"
-                          className="p-1.5 rounded hover:text-[var(--color-danger)] transition-colors"
+                          className="p-1.5 rounded hover:text-danger transition-colors"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -473,24 +473,24 @@ const Electeurs = () => {
         {/* PAGINATION */}
         {!loading && lastPage > 1 && (
           <div className="p-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
-            <p className="text-sm text-[var(--color-gray)]">
+            <p className="text-sm text-gray">
               Page {page} sur {lastPage} — {total} électeur{total > 1 ? 's' : ''}
             </p>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="p-2 rounded-[var(--radius-md)] hover:bg-[var(--color-gray-light)] transition-colors disabled:opacity-40"
+                className="p-2 rounded-md hover:bg-gray-light transition-colors disabled:opacity-40"
               >
                 <ChevronLeft size={16} />
               </button>
-              <span className="px-3 py-1 bg-[var(--color-primary)] text-white rounded-[var(--radius-md)] text-sm font-medium">
-                {page}
+              <span className="px-3 py-1 bg-primary text-white rounded-md text-sm font-medium">
+                {page}/{lastPage}
               </span>
               <button
                 onClick={() => setPage(p => Math.min(lastPage, p + 1))}
                 disabled={page === lastPage}
-                className="p-2 rounded-[var(--radius-md)] hover:bg-[var(--color-gray-light)] transition-colors disabled:opacity-40"
+                className="p-2 rounded-md hover:bg-gray-light transition-colors disabled:opacity-40"
               >
                 <ChevronRight size={16} />
               </button>

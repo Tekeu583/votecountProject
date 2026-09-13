@@ -32,7 +32,12 @@ class CreateOrganizationRequest extends FormRequest
     {
         return [
             'name.unique' => 'Organization with this name already exists.',
-            'email.unique' => 'Organization with this email already exists.',
+            'email.unique' => 'Organization with this email already exists.',            'logo.image' => 'Le fichier du logo doit être une image',
+            'logo.max' => 'Le logo ne doit pas dépasser 3 Mo',
+            'logo.mimes' => 'Le logo doit être au format jpeg, png, jpg ou webp',
+            'banner.image' => 'Le fichier de la bannière doit être une image',
+            'banner.max' => 'La bannière ne doit pas dépasser 4 Mo',
+            'banner.mimes' => 'La bannière doit être au format jpeg, png, jpg ou webp',
         ];
     }
 }

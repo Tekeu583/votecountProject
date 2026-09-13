@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { Plus, Trash2, ArrowLeft, ArrowRight, User, Camera, Tag, Upload, FileSpreadsheet, X, AlertCircle, Loader2, ServerCog, CheckCircle2 } from 'lucide-react';
+import { Plus, Trash2, ArrowLeft, ArrowRight, User, Camera, Tag, Upload, FileSpreadsheet, AlertCircle, Loader2, ServerCog, CheckCircle2 } from 'lucide-react';
 import TextInput from '../ui/TextInput';
 import toast from 'react-hot-toast';
 import { electionsApi, candidatesApi } from '@services/api';
-import { FadeLoader } from 'react-spinners';
+import { FadeLoader, PulseLoader } from 'react-spinners';
 import * as XLSX from 'xlsx';
 
 // Au-delà de ce nombre de lignes détectées, l'import serveur (asynchrone,
@@ -49,7 +49,7 @@ const parseFile = (file, categories = []) => new Promise((resolve, reject) => {
                         bio: String(row[3] ?? '').trim(),
                         manifesto: String(row[4] ?? '').trim(),
                         slogan: String(row[5] ?? '').trim(),
-                        position: row[6] ? parseInt(row[6]) : null,
+                        position: row[6] ? Number.parseInt(row[6]) : null,
                         photo: null,
                         photoPreview: null,
                         cover_photo: null,
@@ -89,7 +89,7 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
     const [subStep, setSubStep] = useState(hasCategories ? 'categories' : 'candidats');
 
     // Formulaire nouvelle catégorie
-    const [newCat, setNewCat] = useState({ name: '', description: '', color: '#3B82F6' });
+    const [newCat, setNewCat] = useState({ name: '', description: '', color: '#3B82F6', banner: null, bannerPreview: null });
     const [catSubmitting, setCatSubmitting] = useState(false);
 
     const [newCandidat, setNewCandidat] = useState({
@@ -124,7 +124,7 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
             const res = await electionsApi.createCategory(electionUuid, newCat);
             const created = res.data?.data;
             setCategories(prev => [...prev, created]);
-            setNewCat({ name: '', description: '', color: '#3B82F6' });
+            setNewCat({ name: '', description: '', color: '#3B82F6', banner: null, bannerPreview: null });
             toast.success(`Catégorie "${created.name}" créée.`);
         } catch (err) {
             toast.error(err.response?.data?.message ?? 'Erreur lors de la création.');
@@ -154,6 +154,15 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
         setNewCandidat(prev => ({ ...prev, [name]: value }));
     };
 
+
+    const handleBannerChange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { toast.error('La photo ne doit pas dépasser 5 Mo'); return; }
+        const reader = new FileReader();
+        reader.onloadend = () => setNewCat(prev => ({ ...prev, banner: file, bannerPreview: reader.result }));
+        reader.readAsDataURL(file);
+    };
     const handlePhotoChange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -534,37 +543,37 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-10">
                 <div className="flex-1">
-                    <p className="text-sm text-[var(--color-gray)]">ÉTAPE 2 SUR 4</p>
-                    <h1 className="text-3xl font-semibold text-[var(--color-dark)] mt-1">Gestion des Candidats</h1>
-                    <p className="text-[var(--color-gray)] mt-2">
+                    <p className="text-sm text-gray">ÉTAPE 2 SUR 4</p>
+                    <h1 className="text-3xl font-semibold text-dark mt-1">Gestion des Candidats</h1>
+                    <p className="text-gray mt-2">
                         Ajoutez les participants à cette élection. Chaque candidat peut avoir une catégorie.
                     </p>
                 </div>
                 <div className="shrink-0 text-left md:text-right">
-                    <p className="text-[var(--color-primary)] font-medium">50% complété</p>
-                    <div className="h-1.5 w-40 bg-[var(--color-gray-light)] rounded-full mt-2">
-                        <div className="h-1.5 w-1/2 bg-[var(--color-primary)] rounded-full" />
+                    <p className="text-primary font-medium">50% complété</p>
+                    <div className="h-1.5 w-40 bg-gray-light rounded-full mt-2">
+                        <div className="h-1.5 w-1/2 bg-primary rounded-full" />
                     </div>
                 </div>
             </div>
 
             {/* ── Sous-étape catégories (optionnelle) ---─ */}
             {hasCategories && (
-                <div className="bg-white rounded-[var(--radius-md)] shadow-sm p-6 mb-8">
+                <div className="bg-white rounded-md shadow-sm p-6 mb-8">
                     {/* Barre de navigation sous-étapes */}
                     <div className="flex gap-3 mb-6">
                         <button type="button" onClick={() => setSubStep('categories')}
-                            className={`flex-1 py-2.5 rounded-[var(--radius-md)] text-sm font-medium border transition
+                            className={`flex-1 py-2.5 rounded-md text-sm font-medium border transition
                                 ${subStep === 'categories'
-                                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
-                                    : 'bg-white text-[var(--color-gray)] border-[var(--color-gray-light)] hover:border-[var(--color-primary)]'}`}>
+                                    ? 'bg-primary text-white border-primary'
+                                    : 'bg-white text-gray border-gray-light hover:border-primary'}`}>
                             Catégories ({categories.length})
                         </button>
                         <button type="button" onClick={() => setSubStep('candidats')}
-                            className={`flex-1 py-2.5 rounded-[var(--radius-md)] text-sm font-medium border transition
+                            className={`flex-1 py-2.5 rounded-md text-sm font-medium border transition
                                 ${subStep === 'candidats'
-                                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
-                                    : 'bg-white text-[var(--color-gray)] border-[var(--color-gray-light)] hover:border-[var(--color-primary)]'}`}>
+                                    ? 'bg-primary text-white border-primary'
+                                    : 'bg-white text-gray border-gray-light hover:border-primary'}`}>
                             Candidats ({candidats.length})
                         </button>
                     </div>
@@ -573,10 +582,10 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
                     {subStep === 'categories' && (
                         <div className="space-y-6">
                             <div>
-                                <h3 className="font-semibold text-[var(--color-dark)] mb-1">
+                                <h3 className="font-semibold text-dark mb-1">
                                     Créer une catégorie
                                 </h3>
-                                <p className="text-xs text-[var(--color-gray)] mb-4">
+                                <p className="text-xs text-gray mb-4">
                                     Les candidats seront assignés à une catégorie. Les résultats seront calculés par catégorie.
                                 </p>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -585,23 +594,36 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
                                         placeholder="Nom de la catégorie *"
                                         value={newCat.name}
                                         onChange={e => setNewCat(prev => ({ ...prev, name: e.target.value }))}
-                                        className="px-4 py-2.5 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] text-sm"
+                                        className="px-4 py-2.5 border border-gray-light rounded-md focus:outline-none focus:border-primary text-sm"
                                     />
                                     <input
                                         type="text"
                                         placeholder="Description (optionnel)"
                                         value={newCat.description}
                                         onChange={e => setNewCat(prev => ({ ...prev, description: e.target.value }))}
-                                        className="px-4 py-2.5 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] text-sm"
+                                        className="px-4 py-2.5 border border-gray-light rounded-md focus:outline-none focus:border-primary text-sm"
                                     />
                                     <div className="flex gap-2">
+                                        <div className="w-8 h-8 rounded-md border-2 border-dashed border-gray-light flex items-center justify-center overflow-hidden">
+                                            {newCat.bannerPreview? (
+                                                <img src={newCat.bannerPreview} alt="Preview" className="w-full h-full object-cover" />
+                                            ) : (
+                                                <Camera size={8} className="text-gray" />
+                                            )}
+                                        </div>
+                                        <label className="cursor-pointer bg-blue-50 hover:bg-blue-100 text-primary px-5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                                            Choisir une image
+                                            <input type="file" accept="image/*" onChange={handleBannerChange} className="hidden" />
+                                        </label>
+                                    </div>
+                                    <div className="flex gap-2">
                                         <div className="flex items-center gap-2">
-                                            <label className="text-xs text-[var(--color-gray)]">Couleur</label>
+                                            <label className="text-xs text-gray">Couleur</label>
                                             <input
                                                 type="color"
                                                 value={newCat.color}
                                                 onChange={e => setNewCat(prev => ({ ...prev, color: e.target.value }))}
-                                                className="w-8 h-8 rounded cursor-pointer border border-[var(--color-gray-light)]"
+                                                className="w-8 h-8 rounded cursor-pointer border border-gray-light"
                                             />
                                         </div>
                                         <button
@@ -621,14 +643,14 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
                             {(() => {
                                 if (catLoading) {
                                     return (<div className="flex items-center justify-center py-20">
-                                        <FadeLoader size={32} className=" text-[var(--color-primary)] mx-auto" />
+                                        <FadeLoader size={32} className=" text-primary mx-auto" />
                                         <p>Chargement...</p>
                                     </div>
                                     );
                                 }
                                 if (categories.length === 0) {
                                     return (
-                                        <p className="text-sm text-[var(--color-gray)] text-center py-4">
+                                        <p className="text-sm text-gray text-center py-4">
                                             Aucune catégorie créée pour cette élection.
                                         </p>
                                     )
@@ -637,24 +659,24 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
                                     <div className="space-y-2">
                                         {categories.map(cat => (
                                             <div key={cat.id}
-                                                className="flex items-center gap-3 bg-gray-50 px-4 py-3 rounded-[var(--radius-md)]">
+                                                className="flex items-center gap-3 bg-gray-50 px-4 py-3 rounded-md">
                                                 <div
                                                     className="w-3 h-3 rounded-full shrink-0"
                                                     style={{ backgroundColor: cat.color ?? '#3B82F6' }}
                                                 />
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="font-medium text-sm text-[var(--color-dark)]">{cat.name}</p>
+                                                    <p className="font-medium text-sm text-dark">{cat.name}</p>
                                                     {cat.description && (
-                                                        <p className="text-xs text-[var(--color-gray)] truncate">{cat.description}</p>
+                                                        <p className="text-xs text-gray truncate">{cat.description}</p>
                                                     )}
                                                 </div>
-                                                <span className="text-xs text-[var(--color-gray)]">
+                                                <span className="text-xs text-gray">
                                                     {candidats.filter(c => c.category_id === cat.id).length} candidat(s)
                                                 </span>
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDeleteCategory(cat)}
-                                                    className="text-[var(--color-gray)] hover:text-red-600 transition p-1"
+                                                    className="text-gray hover:text-red-600 transition p-1"
                                                 >
                                                     <Trash2 size={14} />
                                                 </button>
@@ -686,20 +708,20 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
                         <button
                             type="button"
                             onClick={() => setImportMode('manual')}
-                            className={`flex-1 py-3 rounded-[var(--radius-md)] text-sm font-medium border transition
+                            className={`flex-1 py-3 rounded-md text-sm font-medium border transition
                         ${importMode === 'manual'
-                                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
-                                    : 'bg-white text-[var(--color-gray)] border-[var(--color-gray-light)] hover:border-[var(--color-primary)]'}`}
+                                    ? 'bg-primary text-white border-primary'
+                                    : 'bg-white text-gray border-gray-light hover:border-primary'}`}
                         >
                             Saisie manuelle
                         </button>
                         <button
                             type="button"
                             onClick={() => setImportMode('import')}
-                            className={`flex-1 py-3 rounded-[var(--radius-md)] text-sm font-medium border transition
+                            className={`flex-1 py-3 rounded-md text-sm font-medium border transition
                         ${importMode === 'import'
-                                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
-                                    : 'bg-white text-[var(--color-gray)] border-[var(--color-gray-light)] hover:border-[var(--color-primary)]'}`}
+                                    ? 'bg-primary text-white border-primary'
+                                    : 'bg-white text-gray border-gray-light hover:border-primary'}`}
                         >
                             Import CSV / Excel
                         </button>
@@ -707,18 +729,18 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
 
                     {/* ── Zone d'import -----------------------*/}
                     {importMode === 'import' && (
-                        <div className="bg-white rounded-[var(--radius-md)] shadow-sm p-8 mb-8">
+                        <div className="bg-white rounded-md shadow-sm p-8 mb-8">
                             <h2 className="text-xl font-semibold mb-2">Import de candidats</h2>
-                            <p className="text-sm text-[var(--color-gray)] mb-6">
+                            <p className="text-sm text-gray mb-6">
                                 Colonnes attendues (dans l'ordre) :
-                                <span className="font-medium text-[var(--color-dark)]"> Nom complet · Email · Téléphone · Bio · Manifeste · Slogan · Position · Catégorie</span>
+                                <span className="font-medium text-dark "> Nom complet · Email · Téléphone · Bio · Manifeste · Slogan · Position · Catégorie</span>
                             </p>
 
                             {/* Bouton télécharger modèle */}
                             <button
                                 type="button"
                                 onClick={downloadTemplate}
-                                className="flex items-center gap-2 text-sm text-[var(--color-primary)] hover:underline mb-6"
+                                className="flex items-center gap-2 text-sm text-primary hover:underline mb-6"
                             >
                                 <FileSpreadsheet size={16} />
                                 Télécharger le modèle Excel
@@ -726,14 +748,17 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
 
                             {/* Zone de dépôt */}
                             <div
-                                className="border-2 border-dashed border-[var(--color-gray-light)] rounded-[var(--radius-md)] p-10 text-center hover:border-[var(--color-primary)] transition cursor-pointer"
+                                className="border-2 border-dashed border-gray-light rounded-md p-10 text-center hover:border-primary transition cursor-pointer"
                                 onClick={() => fileInputRef.current?.click()}
                             >
-                                <Upload size={36} className="mx-auto text-[var(--color-gray)] mb-3" />
-                                <p className="font-medium text-[var(--color-dark)]">
-                                    {importing ? 'Import en cours...' : 'Cliquez ou glissez un fichier ici'}
-                                </p>
-                                <p className="text-xs text-[var(--color-gray)] mt-1">CSV, XLS, XLSX — max 5 Mo</p>
+                                <Upload size={36} className="mx-auto text-gray mb-3" />
+                                {importing && (
+                                    <p className="font-medium text-success"> import en cours <PulseLoader color="text-success" /> </p>)
+                                }
+                                {!importing && <p className="font-medium text-dark">
+                                    Cliquez ou glissez un fichier ici
+                                </p>}
+                                <p className="text-xs text-gray mt-1">CSV, XLS, XLSX — max 5 Mo</p>
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -745,7 +770,7 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
 
                             {/* Erreurs d'import */}
                             {importErrors.length > 0 && (
-                                <div className="mt-4 bg-red-50 border border-red-200 rounded-[var(--radius-md)] p-4">
+                                <div className="mt-4 bg-red-50 border border-red-200 rounded-md p-4">
                                     <p className="text-sm font-medium text-red-700 flex items-center gap-2 mb-2">
                                         <AlertCircle size={14} /> Erreurs détectées
                                     </p>
@@ -759,7 +784,7 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
 
                             {/* Suggestion d'import serveur pour les gros fichiers */}
                             {showServerSuggestion && (
-                                <div className="mt-4 bg-blue-50 border border-blue-200 rounded-[var(--radius-md)] p-5">
+                                <div className="mt-4 bg-blue-50 border border-blue-200 rounded-md p-5">
                                     <div className="flex items-start gap-3">
                                         <ServerCog size={20} className="text-blue-600 shrink-0 mt-0.5" />
                                         <div className="flex-1">
@@ -796,11 +821,11 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
 
                             {/* Suivi de l'import serveur en cours */}
                             {serverImportStatus && (
-                                <div className="mt-4 bg-gray-50 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] p-5">
+                                <div className="mt-4 bg-gray-50 border border-gray-light rounded-md p-5">
                                     {serverImportStatus === 'uploading' && (
                                         <div className="flex items-center gap-3">
-                                            <Loader2 size={18} className="animate-spin text-[var(--color-primary)]" />
-                                            <p className="text-sm text-[var(--color-dark)]">
+                                            <Loader2 size={18} className="animate-spin text-primary" />
+                                            <p className="text-sm text-dark">
                                                 Envoi du fichier... {serverImportProgress}%
                                             </p>
                                         </div>
@@ -808,13 +833,13 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
 
                                     {serverImportStatus === 'processing' && (
                                         <div className="flex items-center gap-3">
-                                            <FadeLoader size={18} className="text-[var(--color-primary)]" />
+                                            <FadeLoader size={18} className="text-primary" />
                                             <div>
-                                                <p className="text-sm text-[var(--color-dark)]">
+                                                <p className="text-sm text-dark">
                                                     Traitement en cours sur le serveur...
                                                 </p>
                                                 {serverImportResult?.total_rows > 0 && (
-                                                    <p className="text-xs text-[var(--color-gray)] mt-1">
+                                                    <p className="text-xs text-gray mt-1">
                                                         {serverImportResult.success_rows ?? 0} / {serverImportResult.total_rows} lignes traitées
                                                     </p>
                                                 )}
@@ -855,23 +880,23 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
 
                         {/* Formulaire d'ajout — masqué en mode import */}
                         {importMode === 'manual' && (
-                            <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-sm p-8">
+                            <div className="bg-white rounded-md shadow-sm p-8">
                                 <h2 className="text-xl font-semibold mb-6">Nouveau Candidat</h2>
 
                                 {/* Photo */}
                                 <div className="mb-6">
-                                    <label className="block text-sm font-medium text-[var(--color-gray)] mb-2">
+                                    <label className="block text-sm font-medium text-gray mb-2">
                                         Photo du candidat
                                     </label>
                                     <div className="flex items-center gap-4">
-                                        <div className="w-24 h-24 rounded-[var(--radius-md)] border-2 border-dashed border-[var(--color-gray-light)] flex items-center justify-center overflow-hidden">
+                                        <div className="w-24 h-24 rounded-md border-2 border-dashed border-gray-light flex items-center justify-center overflow-hidden">
                                             {newCandidat.photoPreview ? (
                                                 <img src={newCandidat.photoPreview} alt="Preview" className="w-full h-full object-cover" />
                                             ) : (
-                                                <Camera size={32} className="text-[var(--color-gray)]" />
+                                                <Camera size={32} className="text-gray" />
                                             )}
                                         </div>
-                                        <label className="cursor-pointer bg-blue-50 hover:bg-blue-100 text-[var(--color-primary)] px-5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                                        <label className="cursor-pointer bg-blue-50 hover:bg-blue-100 text-primary px-5 py-2.5 rounded-xl text-sm font-medium transition-colors">
                                             Choisir une image
                                             <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
                                         </label>
@@ -916,12 +941,12 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
                                 {/* Catégorie — liée au candidat */}
                                 {categories.length > 0 && (
                                     <div className="mb-4">
-                                        <label className="block text-sm font-medium text-[var(--color-dark)] mb-2 flex items-center gap-2">
+                                        <label className="flex text-sm font-medium text-dark mb-2 items-center gap-2">
                                             <Tag size={14} /> Catégorie*
                                         </label>
                                         <select name="category_id" value={newCandidat.category_id}
                                             onChange={handleFieldChange}
-                                            className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] bg-white text-sm">
+                                            className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary bg-white text-sm">
                                             <option value="">Sans catégorie</option>
                                             {categories.map(cat => (
                                                 <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -931,60 +956,60 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
                                 )}
                                 {/* Slogan */}
                                 <div className="mb-4">
-                                    <label className="block text-sm font-medium text-[var(--color-dark)] mb-2">
+                                    <label className="block text-sm font-medium text-dark mb-2">
                                         Slogan (optionnel)
                                     </label>
                                     <input type="text" name="slogan" value={newCandidat.slogan}
                                         onChange={handleFieldChange} maxLength={200}
                                         placeholder="Ex: Pour un avenir meilleur"
-                                        className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] text-sm" />
+                                        className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary text-sm" />
                                 </div>
 
                                 {/* Bio */}
                                 <div className="mb-4">
-                                    <label className="block text-sm font-medium text-[var(--color-gray)] mb-2">
+                                    <label className="block text-sm font-medium text-gray mb-2">
                                         Biographie courte
                                     </label>
                                     <textarea name="bio" value={newCandidat.bio}
                                         onChange={handleFieldChange}
                                         placeholder="Présentation en quelques mots..."
                                         rows={3}
-                                        className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-xl focus:outline-none focus:border-blue-500 resize-y text-sm" />
+                                        className="w-full px-4 py-3 border border-gray-light rounded-xl focus:outline-none focus:border-blue-500 resize-y text-sm" />
                                 </div>
 
                                 {/* Manifeste */}
                                 <div className="mb-4">
-                                    <label className="block text-sm font-medium text-[var(--color-gray)] mb-2">
+                                    <label className="block text-sm font-medium text-gray mb-2">
                                         Programme / Manifeste (optionnel)
                                     </label>
                                     <textarea name="manifesto" value={newCandidat.manifesto}
                                         onChange={handleFieldChange}
                                         placeholder="Détaillez le programme du candidat..."
                                         rows={4}
-                                        className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-xl focus:outline-none focus:border-blue-500 resize-y text-sm" />
+                                        className="w-full px-4 py-3 border border-gray-light rounded-xl focus:outline-none focus:border-blue-500 resize-y text-sm" />
                                 </div>
 
                                 {/* Photo de couverture */}
                                 <div className="mb-8">
-                                    <label className="block text-sm font-medium text-[var(--color-dark)] mb-2">
+                                    <label className="block text-sm font-medium text-dark mb-2">
                                         Photo de couverture (optionnel)
                                     </label>
-                                    <div className="border-2 border-dashed border-[var(--color-gray-light)] rounded-[var(--radius-md)] p-4 text-center hover:border-[var(--color-primary)] transition cursor-pointer">
+                                    <div className="border-2 border-dashed border-gray-light rounded-md p-4 text-center hover:border-primary transition cursor-pointer">
                                         {newCandidat.coverPhotoPreview && (
                                             <img src={newCandidat.coverPhotoPreview} alt="Couverture"
-                                                className="w-full h-24 object-cover rounded-[var(--radius-md)] mb-2" />
+                                                className="w-full h-24 object-cover rounded-md mb-2" />
                                         )}
-                                        <label className="cursor-pointer text-sm text-[var(--color-primary)] hover:underline">
+                                        <label className="cursor-pointer text-sm text-primary hover:underline">
                                             {newCandidat.coverPhotoPreview ? 'Changer la couverture' : 'Ajouter une photo de couverture'}
                                             <input type="file" accept="image/*" onChange={handleCoverPhotoChange} className="hidden" />
                                         </label>
-                                        <p className="text-xs text-[var(--color-gray)] mt-1">Max 5 Mo</p>
+                                        <p className="text-xs text-gray mt-1">Max 5 Mo</p>
                                     </div>
                                 </div>
 
                                 <button
                                     onClick={handleAddCandidat}
-                                    className="w-full btn-primary text-[var(--color-white)] font-medium flex items-center justify-center gap-2"
+                                    className="w-full btn-primary text-white font-medium flex items-center justify-center gap-2"
                                 >
                                     <Plus size={20} /> Ajouter à la liste
                                 </button>
@@ -992,32 +1017,32 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
                         )} {/* fin importMode === 'manual' */}
 
                         {/* Liste des candidats */}
-                        <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-sm p-8">
+                        <div className="bg-white rounded-md shadow-sm p-8">
                             <div className="flex justify-between items-center mb-6">
                                 <h2 className="text-xl font-semibold">
                                     Candidats ({candidats.length})
                                 </h2>
-                                <p className="text-sm text-[var(--color-gray)]">
+                                <p className="text-sm text-gray">
                                     {AcceptCandidature ? 'Optionnel (candidatures ouvertes)' : 'Minimum : 2'}
                                 </p>
                             </div>
 
-                            <div className="space-y-4 max-h-[520px] overflow-y-auto pr-2">
+                            <div className="space-y-4 max-h-130 overflow-y-auto pr-2">
                                 {candidats.length > 0 ? candidats.map((c) => (
-                                    <div key={c.id} className="flex items-center gap-4 bg-gray-50 p-4 rounded-[var(--radius-md)] group">
+                                    <div key={c.id} className="flex items-center gap-4 bg-gray-50 p-4 rounded-md group">
                                         {/* Avatar */}
-                                        <div className="w-14 h-14 rounded-full overflow-hidden bg-[var(--color-gray-light)] flex-shrink-0">
+                                        <div className="w-14 h-14 rounded-full overflow-hidden bg-gray-light shrink-0">
                                             {c.photoPreview ? (
                                                 <img src={c.photoPreview} alt={c.full_name} className="w-full h-full object-cover" />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center">
-                                                    <User size={28} className="text-[var(--color-gray)]" />
+                                                    <User size={28} className="text-gray" />
                                                 </div>
                                             )}
                                         </div>
 
                                         <div className="flex-1 min-w-0">
-                                            <p className="font-semibold text-[var(--color-dark)] truncate flex items-center gap-2">
+                                            <p className="font-semibold text-dark truncate flex items-center gap-2">
                                                 {c.full_name}
                                                 {c.alreadyOnServer ? (
                                                     <CheckCircle2 size={14} className="text-green-600 shrink-0" title="Créé en base" />
@@ -1028,24 +1053,24 @@ const Step2Candidats = ({ onNext, onPrevious, initialData = [], electionUuid = n
                                                 )}
                                             </p>
                                             {c.category_id && (
-                                                <span className="inline-flex items-center gap-1 text-xs text-[var(--color-primary)] bg-blue-50 px-2 py-0.5 rounded-full mt-0.5">
+                                                <span className="inline-flex items-center gap-1 text-xs text-primary bg-blue-50 px-2 py-0.5 rounded-full mt-0.5">
                                                     <Tag size={10} /> {getCategoryName(c.category_id)}
                                                 </span>
                                             )}
                                             {c.bio && (
-                                                <p className="text-sm text-[var(--color-gray)] line-clamp-1 mt-0.5">{c.bio}</p>
+                                                <p className="text-sm text-gray line-clamp-1 mt-0.5">{c.bio}</p>
                                             )}
                                         </div>
 
                                         <button
                                             onClick={() => handleRemoveCandidat(c.id)}
-                                            className="p-2 text-[var(--color-gray)] hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                                            className="p-2 text-gray hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
                                         >
                                             <Trash2 size={18} />
                                         </button>
                                     </div>
                                 )) : (
-                                    <div className="text-center py-12 text-[var(--color-gray)]">
+                                    <div className="text-center py-12 text-gray">
                                         {AcceptCandidature
                                             ? 'Aucun candidat ajouté. Les candidats s\'inscriront eux-mêmes via la page de candidature — vous pourrez passer à l\'étape suivante.'
                                             : 'Aucun candidat ajouté pour le moment'}
@@ -1092,5 +1117,5 @@ Step2Candidats.propTypes = {
     electionUuid: PropTypes.string,
     hasCategories: PropTypes.bool,
 };
-
+// import en cours
 export default Step2Candidats;
