@@ -214,6 +214,24 @@ const CreateScrutin = () => {
                     return;
                 }
 
+                // FormData stringify les tableaux/objets (`[]` devient une
+                // chaîne vide), alors que Laravel attend `rounds` comme array.
+                // La notation bracket permet au parseur PHP de reconstruire
+                // `rounds[0][starts_at]`, etc. Un tour unique utilise les dates
+                // globales et n’envoie donc pas de champ rounds.
+                if (key === 'rounds') {
+                    if (Array.isArray(value) && value.length > 0) {
+                        value.forEach((round, index) => {
+                            Object.entries(round).forEach(([roundKey, roundValue]) => {
+                                if (roundValue !== null && roundValue !== undefined && roundValue !== '') {
+                                    payload.append(`rounds[${index}][${roundKey}]`, String(roundValue));
+                                }
+                            });
+                        });
+                    }
+                    return;
+                }
+
                 if (typeof value === 'boolean') {
                     payload.append(key, value ? '1' : '0');
                     return;
