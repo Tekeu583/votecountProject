@@ -13,7 +13,47 @@ ouvrer le terminale depuis VoteCountProject3 puis lancer **composer install**
 
 ensuite lancer php artisan migrate en fin php artisan serve
 
-ouvrer un autre terminal toujour depuis le dossier VoteCountProject3 puis lancer php artisan reverb:start
+Pour le backend en local, ouvrir quatre terminaux dans `VoteCountProject3` :
+
+```bash
+# Terminal 1 — API HTTP Laravel
+php artisan serve
+```
+
+```bash
+# Terminal 2 — Worker Laravel pour les files high et default
+php artisan queue:work --queue=high,default
+```
+
+```bash
+# Terminal 3 — Horizon : supervision et tableau de bord des workers Redis
+php artisan horizon
+```
+
+```bash
+# Terminal 4 — Scheduler : transitions automatiques des élections et des tours
+php artisan schedule:work
+```
+
+`artisan serve` reçoit les requêtes HTTP de l’API. Le worker traite les jobs
+des files `high` et `default`, notamment les calculs de résultats. Horizon
+supervise les workers configurés dans `config/horizon.php` et expose son
+tableau de bord pour suivre les files. Le scheduler lance chaque minute les
+commandes planifiées, dont le démarrage et la fermeture automatiques des
+élections et des tours.
+
+Horizon lance lui-même des workers. Si tu l’utilises pour traiter toutes les
+files, le terminal `queue:work` est redondant : utilise Horizon seul pour les
+queues afin d’éviter de faire tourner deux pools de workers. Le terminal
+`queue:work` reste utile si tu veux explicitement un worker séparé en plus de
+ceux supervisés par Horizon.
+
+Le serveur WebSocket Reverb est un processus supplémentaire uniquement si tu
+veux tester les résultats diffusés en temps réel :
+
+```bash
+php artisan reverb:start
+```
 
 3- scheduler (indispensable — sans ça les élections ne démarrent/ne se ferment jamais automatiquement) :
 
