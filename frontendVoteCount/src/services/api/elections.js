@@ -45,9 +45,29 @@ export const electionsApi = {
     // Retourne les catégories de cette élection
     getCategories: (uuid) => api.get(`${V1}/elections/${uuid}/categories`),
     // Créer une catégorie
-    createCategory: (uuid, data) => api.post(`${V1}/elections/${uuid}/create-categories`, data),
+    createCategory: (uuid, data) => {
+        const form = new FormData();
+        ['name', 'description', 'color', 'icon', 'status'].forEach((key) => {
+            if (data[key] !== null && data[key] !== undefined && data[key] !== '') form.append(key, data[key]);
+        });
+        if (data.banner instanceof File) form.append('banner', data.banner);
+        return api.post(`${V1}/elections/${uuid}/create-categories`, form);
+    },
     // Modifier une catégorie (nom, description, couleur...)
-    updateCategory: (uuid, catUuid, data) => api.put(`${V1}/elections/${uuid}/categories/${catUuid}`, data),
+    updateCategory: (uuid, catUuid, data) => {
+        const fields = ['name', 'description', 'color', 'icon', 'status'];
+        if (data.banner instanceof File) {
+            const form = new FormData();
+            fields.forEach((key) => {
+                if (data[key] !== null && data[key] !== undefined && data[key] !== '') form.append(key, data[key]);
+            });
+            form.append('banner', data.banner);
+            form.append('_method', 'PUT');
+            return api.post(`${V1}/elections/${uuid}/categories/${catUuid}`, form);
+        }
+        const payload = Object.fromEntries(fields.filter((key) => data[key] !== undefined).map((key) => [key, data[key]]));
+        return api.put(`${V1}/elections/${uuid}/categories/${catUuid}`, payload);
+    },
     // Supprimer une catégorie
     deleteCategory: (uuid, catUuid) => api.delete(`${V1}/elections/${uuid}/categories/${catUuid}`),
 
