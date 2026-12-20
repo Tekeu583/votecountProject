@@ -97,6 +97,7 @@ export const electionsApi = {
 
     getRounds: (uuid) => api.get(`${V1}/elections/${uuid}/rounds`),
     updateRound: (uuid, roundUuid, data) => api.patch(`${V1}/elections/${uuid}/rounds/${roundUuid}`, data),
+    updateCandidacyWindow: (uuid, data) => api.patch(`${V1}/elections/${uuid}/candidacy-window`, data),
     startRound: (uuid, roundUuid) => api.post(`${V1}/elections/${uuid}/rounds/${roundUuid}/start`),
     resolveRoundTie: (uuid, roundUuid, selectedCandidateUuids) => api.post(`${V1}/elections/${uuid}/rounds/${roundUuid}/resolve-tie`, { selected_candidate_uuids: selectedCandidateUuids }),
 

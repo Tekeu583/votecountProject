@@ -8,7 +8,6 @@ use App\Models\Election;
 use App\Models\Elector;
 use App\Models\Vote;
 use App\Repositories\Contracts\ElectionRepositoryInterface;
-use App\Repositories\Eloquent\BaseRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -121,15 +120,15 @@ class ElectionRepository extends BaseRepository implements ElectionRepositoryInt
             ->paginate($request->integer('per_page', 15));
     }
 
-    //Implémentation de getGlobalStats.
+    // Implémentation de getGlobalStats.
     public function getGlobalStats(): array
     {
         return [
-            'total'     => $this->model->count(),
-            'draft'     => $this->model->where('status', ElectionStatus::DRAFT->value)->count(),
+            'total' => $this->model->count(),
+            'draft' => $this->model->where('status', ElectionStatus::DRAFT->value)->count(),
             'published' => $this->model->where('status', ElectionStatus::PUBLISHED->value)->count(),
-            'ongoing'   => $this->model->where('status', ElectionStatus::ONGOING->value)->count(),
-            'closed'    => $this->model->whereIn('status', ElectionStatus::finishedValues())->count(),
+            'ongoing' => $this->model->where('status', ElectionStatus::ONGOING->value)->count(),
+            'closed' => $this->model->whereIn('status', ElectionStatus::finishedValues())->count(),
             'cancelled' => $this->model->where('status', ElectionStatus::CANCELLED->value)->count(),
 
             'new_this_month' => $this->model
@@ -138,8 +137,8 @@ class ElectionRepository extends BaseRepository implements ElectionRepositoryInt
                 ->count(),
 
             'total_candidates' => Candidate::count(),
-            'total_votes'      => Vote::count(),
-            'total_electors'   => Elector::count(),
+            'total_votes' => Vote::count(),
+            'total_electors' => Elector::count(),
         ];
     }
 
@@ -147,7 +146,7 @@ class ElectionRepository extends BaseRepository implements ElectionRepositoryInt
     public function getFilteredElections(Request $request): LengthAwarePaginator
     {
         $query = $this->model->query();
-        $user  = $request->user();
+        $user = $request->user();
 
         $organizationUuid = $request->input('organization_uuid', $request->input('organization_id'));
 
@@ -198,7 +197,7 @@ class ElectionRepository extends BaseRepository implements ElectionRepositoryInt
                 'candidates',
                 'candidates.category' => fn ($q) => $q->withCount('candidates'),
             ])
-            ->withCount(['votes', 'candidates', 'electors'])
+            ->withCount(['votes', 'candidates', 'electors', 'candidateApplications'])
             ->orderBy('created_at', 'desc')
             ->paginate($request->integer('per_page', 15));
     }

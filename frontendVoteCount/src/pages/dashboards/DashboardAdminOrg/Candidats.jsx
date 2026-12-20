@@ -12,6 +12,7 @@ import TextInput from '@components/ui/TextInput';
 import { candidatesApi, candidateApplicationsApi, electionsApi, organizationsApi } from '@services/api';
 import { useOrg } from '@hooks/useOrg';
 import { FadeLoader } from 'react-spinners';
+import CandidacyWindowEditor from '@components/dashboard/CandidacyWindowEditor';
 
 // Badge statut (candidat.status ET candidature.application_status : mêmes clés)
 const StatusBadge = ({ status }) => {
@@ -269,6 +270,7 @@ export default function Candidats() {
   };
 
   const isApplications = activeTab === 'applications';
+  const selectedElection = elections.find((election) => election.uuid === electionFilter);
 
   // -- Rendu ----------------------------------------------------─
   return (
@@ -325,6 +327,10 @@ export default function Candidats() {
           <Inbox size={16} /> Candidatures reçues
         </button>
       </div>
+
+      {isApplications && selectedElection && <CandidacyWindowEditor key={selectedElection.uuid} election={selectedElection} onSaved={() => {
+        electionsApi.getAll({ organization_uuid: org?.uuid, per_page: 100 }).then((response) => setElections(response.data?.data ?? [])).catch(() => {});
+      }} />}
 
       {/* FILTRES */}
       <div className="p-4 bg-background-white rounded-md shadow flex flex-col gap-3 md:flex-row lg:items-center">

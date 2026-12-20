@@ -236,6 +236,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/managers', [ElectionController::class, 'addManager']);
         Route::delete('/managers/{user}', [ElectionController::class, 'removeManager']);
         Route::get('/rounds', [ElectionRoundController::class, 'index']);
+        Route::patch('/candidacy-window', [ElectionController::class, 'updateCandidacyWindow']);
         Route::patch('/rounds/{round}', [ElectionRoundController::class, 'update']);
         Route::post('/rounds/{round}/start', [ElectionRoundController::class, 'start']);
         Route::post('/rounds/{round}/resolve-tie', [ElectionRoundController::class, 'resolveTie']);

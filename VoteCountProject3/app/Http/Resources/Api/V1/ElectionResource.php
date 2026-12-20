@@ -2,9 +2,6 @@
 
 namespace App\Http\Resources\Api\V1;
 
-use App\Http\Resources\Api\V1\CandidateResource;
-use App\Http\Resources\Api\V1\OrganizationResource;
-use App\Http\Resources\Api\V1\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,8 +15,8 @@ class ElectionResource extends JsonResource
             'slug' => $this->slug,
             'short_description' => $this->short_description,
             'description' => $this->description,
-            'banner' => $this->banner ? asset('storage/' . $this->banner) : null,
-            'thumbnail' => $this->thumbnail ? asset('storage/' . $this->thumbnail) : null,
+            'banner' => $this->banner ? asset('storage/'.$this->banner) : null,
+            'thumbnail' => $this->thumbnail ? asset('storage/'.$this->thumbnail) : null,
 
             'election_mode' => $this->election_mode,
             'voter_code' => $this->when(
@@ -28,9 +25,9 @@ class ElectionResource extends JsonResource
                         && $this->relationLoaded('organization')
                         && $this->organization
                         && $this->organization->users()
-                        ->where('user_id', $request->user()->id)
-                        ->wherePivot('status', 'active')
-                        ->exists()),
+                            ->where('user_id', $request->user()->id)
+                            ->wherePivot('status', 'active')
+                            ->exists()),
                 $this->voter_code
             ),
 
@@ -83,18 +80,19 @@ class ElectionResource extends JsonResource
             'jury_weight' => $this->when($this->vote_type->value === 'weighted', $this->jury_weight),
 
             // ── Phase de candidature
-            'accepts_candidates'    => $this->accepts_candidates,
-            'candidacy_start_at'    => $this->candidacy_start_at?->toIso8601String(),
-            'candidacy_end_at'      => $this->candidacy_end_at?->toIso8601String(),
-            'max_candidates'        => $this->max_candidates,
+            'accepts_candidates' => $this->accepts_candidates,
+            'candidacy_start_at' => $this->candidacy_start_at?->toIso8601String(),
+            'candidacy_end_at' => $this->candidacy_end_at?->toIso8601String(),
+            'max_candidates' => $this->max_candidates,
+            'candidate_applications_count' => $this->whenCounted('candidateApplications'),
             'is_open_for_candidacy' => $this->is_open_for_candidacy,
 
             'statistics' => [
                 'total_votes' => $this->total_votes,
-                'total_electors'      => $this->needsElectorList()
+                'total_electors' => $this->needsElectorList()
                     ? ($this->electors_count ?? 0)
                     : null,
-                'participation_rate'  => $this->needsElectorList()
+                'participation_rate' => $this->needsElectorList()
                     ? $this->getParticipationRate()
                     : null,
                 'total_revenue' => $this->total_revenue,

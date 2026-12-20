@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1\Elections;
 
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,7 +16,7 @@ class CreateElectionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'organization_id'    => ['required', 'exists:organizations,uuid'],
+            'organization_id' => ['required', 'exists:organizations,uuid'],
 
             'title' => ['required', 'string', 'max:200'],
             'short_description' => ['nullable', 'string', 'max:500'],
@@ -27,7 +28,7 @@ class CreateElectionRequest extends FormRequest
 
             'visibility_type' => ['required', 'in:public,private,unlisted'],
             'payment_type' => ['required', 'in:free,paid'],
-            'verification_mode'  => ['sometimes', 'in:none,email,sms,both'],
+            'verification_mode' => ['sometimes', 'in:none,email,sms,both'],
             'timezone' => ['sometimes', 'string', 'timezone'],
             'fraud_detection_enabled' => ['sometimes', 'boolean'],
 
@@ -48,15 +49,15 @@ class CreateElectionRequest extends FormRequest
 
             'accepts_candidates' => ['sometimes', 'boolean'],
             'candidacy_start_at' => ['nullable', 'date', 'required_if:accepts_candidates,true'],
-            'candidacy_end_at'   => [
+            'candidacy_end_at' => [
                 'nullable',
                 'date',
                 'required_if:accepts_candidates,true',
                 'after:candidacy_start_at',
-                'before:start_at',
+                'before_or_equal:start_at',
             ],
-            'max_candidates'     => ['sometimes', 'integer', 'min:0'],
-            'has_categories'     => ['sometimes', 'boolean'],
+            'max_candidates' => ['sometimes', 'integer', 'min:0'],
+            'has_categories' => ['sometimes', 'boolean'],
             'auto_advance_rounds' => ['sometimes', 'boolean'],
             'rounds' => ['sometimes', 'array', 'min:1', 'max:10'],
             'rounds.*.starts_at' => ['required_with:rounds', 'date', 'after:now'],
@@ -64,10 +65,9 @@ class CreateElectionRequest extends FormRequest
             'rounds.*.candidates_to_advance' => ['nullable', 'integer', 'min:1', 'max:500'],
 
             'public_weight' => ['sometimes', 'numeric', 'min:0', 'max:1'],
-            'jury_weight'   => ['sometimes', 'numeric', 'min:0', 'max:1'],
+            'jury_weight' => ['sometimes', 'numeric', 'min:0', 'max:1'],
         ];
     }
-
 
     public function withValidator($validator): void
     {
@@ -103,7 +103,7 @@ class CreateElectionRequest extends FormRequest
                     continue;
                 }
 
-                if (\Carbon\Carbon::parse($round['ends_at'])->lte(\Carbon\Carbon::parse($round['starts_at']))) {
+                if (Carbon::parse($round['ends_at'])->lte(Carbon::parse($round['starts_at']))) {
                     $validator->errors()->add("rounds.{$index}.ends_at", 'La fin du tour doit être après son début.');
                 }
 
@@ -117,7 +117,7 @@ class CreateElectionRequest extends FormRequest
 
                 if ($index > 0) {
                     $previous = $rounds[$index - 1];
-                    if (! empty($previous['ends_at']) && \Carbon\Carbon::parse($round['starts_at'])->lte(\Carbon\Carbon::parse($previous['ends_at']))) {
+                    if (! empty($previous['ends_at']) && Carbon::parse($round['starts_at'])->lte(Carbon::parse($previous['ends_at']))) {
                         $validator->errors()->add("rounds.{$index}.starts_at", 'Un tour doit commencer après la fin du tour précédent.');
                     }
                 }
@@ -128,31 +128,31 @@ class CreateElectionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'organization_id.required'    => 'L\'organisation est requise.',
-            'organization_id.exists'      => 'Organisation introuvable.',
-            'title.required'              => 'Le titre est requis.',
-            'banner.max'                  => 'L\'image doit avoir une taille maximale de 5Mo.',
-            'election_mode.required'      => 'Le mode d\'élection est requis.',
-            'election_mode.in'            => 'Mode invalide. Valeurs : public, private, restricted.',
-            'vote_type.required'          => 'Le type de vote est requis.',
-            'vote_type.in'                => 'Type invalide. Valeurs : single, multiple, ranked, weighted.',
-            'visibility_type.required'    => 'La visibilité est requise.',
-            'visibility_type.in'          => 'Visibilité invalide. Valeurs : public, private, unlisted.',
-            'payment_type.required'       => 'Le type de paiement est requis.',
-            'payment_type.in'             => 'Type de paiement invalide. Valeurs : free, paid.',
-            'verification_mode.in'        => 'Mode de vérification invalide. Valeurs : none, email, sms, both.',
-            'start_at.required'           => 'La date de début est requise.',
-            'start_at.after'              => 'La date de début doit être dans le futur.',
-            'end_at.required'             => 'La date de fin est requise.',
-            'end_at.after'                => 'La date de fin doit être après la date de début.',
-            'vote_price.required_if'      => 'Le prix du vote est requis pour une élection payante.',
-            'vote_price.min'              => 'Le prix du vote ne peut pas être négatif.',
-            'currency.required_if'        => 'La devise est requise pour une élection payante.',
-            'currency.size'               => 'La devise doit être un code ISO 3 lettres (ex: XAF, EUR).',
+            'organization_id.required' => 'L\'organisation est requise.',
+            'organization_id.exists' => 'Organisation introuvable.',
+            'title.required' => 'Le titre est requis.',
+            'banner.max' => 'L\'image doit avoir une taille maximale de 5Mo.',
+            'election_mode.required' => 'Le mode d\'élection est requis.',
+            'election_mode.in' => 'Mode invalide. Valeurs : public, private, restricted.',
+            'vote_type.required' => 'Le type de vote est requis.',
+            'vote_type.in' => 'Type invalide. Valeurs : single, multiple, ranked, weighted.',
+            'visibility_type.required' => 'La visibilité est requise.',
+            'visibility_type.in' => 'Visibilité invalide. Valeurs : public, private, unlisted.',
+            'payment_type.required' => 'Le type de paiement est requis.',
+            'payment_type.in' => 'Type de paiement invalide. Valeurs : free, paid.',
+            'verification_mode.in' => 'Mode de vérification invalide. Valeurs : none, email, sms, both.',
+            'start_at.required' => 'La date de début est requise.',
+            'start_at.after' => 'La date de début doit être dans le futur.',
+            'end_at.required' => 'La date de fin est requise.',
+            'end_at.after' => 'La date de fin doit être après la date de début.',
+            'vote_price.required_if' => 'Le prix du vote est requis pour une élection payante.',
+            'vote_price.min' => 'Le prix du vote ne peut pas être négatif.',
+            'currency.required_if' => 'La devise est requise pour une élection payante.',
+            'currency.size' => 'La devise doit être un code ISO 3 lettres (ex: XAF, EUR).',
             'candidacy_start_at.required_if' => 'La date de début des candidatures est requise.',
-            'candidacy_end_at.required_if'   => 'La date de fin des candidatures est requise.',
-            'candidacy_end_at.after'          => 'La date de fin des candidatures doit être après leur date d’ouverture.',
-            'candidacy_end_at.before'        => 'La phase de candidature doit se terminer avant le début du vote.',
+            'candidacy_end_at.required_if' => 'La date de fin des candidatures est requise.',
+            'candidacy_end_at.after' => 'La date de fin des candidatures doit être après leur date d’ouverture.',
+            'candidacy_end_at.before_or_equal' => 'La phase de candidature doit se terminer au plus tard au début du vote.',
         ];
     }
 }

@@ -234,7 +234,7 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
             }
             if (form.candidacy_start_at && form.candidacy_end_at &&
                 new Date(form.candidacy_end_at) >= new Date(form.start_at)) {
-                e.candidacy_end_at = 'Les candidatures doivent se terminer avant le vote';
+                e.candidacy_end_at = 'Les candidatures doivent se terminer au plus tard au début du vote';
             }
         }
 

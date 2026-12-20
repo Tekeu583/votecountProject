@@ -16,9 +16,11 @@ use App\Models\User;
 use App\Services\ElectionService;
 use App\Services\ResultService;
 use App\Services\TrashService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -46,6 +48,7 @@ class ElectionController extends BaseApiController
      *         in="query",
      *         required=false,
      *         description="Search by title or description",
+     *
      *         @OA\Schema(type="string")
      *     ),
      *
@@ -54,6 +57,7 @@ class ElectionController extends BaseApiController
      *         in="query",
      *         required=false,
      *         description="Number of results per page",
+     *
      *         @OA\Schema(type="integer", default=15)
      *     ),
      *
@@ -75,7 +79,7 @@ class ElectionController extends BaseApiController
 
         return $this->paginated($elections, ElectionResource::class);
     }
-// getPublicElections
+    // getPublicElections
 
     /**
      * Récupérer les détails d'une catégorie pour l'affichage du banner
@@ -111,7 +115,7 @@ class ElectionController extends BaseApiController
                 'id' => $election->id,
                 'uuid' => $election->uuid,
                 'title' => $election->title,
-                'banner' => $election->banner ? asset('storage/' . $election->banner) : null,
+                'banner' => $election->banner ? asset('storage/'.$election->banner) : null,
             ],
             'candidates' => CandidateResource::collection($category->candidates),
         ]);
@@ -157,7 +161,7 @@ class ElectionController extends BaseApiController
                 'id' => $election->id,
                 'uuid' => $election->uuid,
                 'title' => $election->title,
-                'banner' => $election->banner ? asset('storage/' . $election->banner) : null,
+                'banner' => $election->banner ? asset('storage/'.$election->banner) : null,
             ],
             'categories' => $categories,
         ]);
@@ -185,6 +189,7 @@ class ElectionController extends BaseApiController
      *     path="/api/v1/elections/open-for-candidacy",
      *     summary="List elections open for candidacy",
      *     tags={"Elections"},
+     *
      *     @OA\Response(response=200, description="Elections accepting candidates")
      * )
      */
@@ -203,9 +208,9 @@ class ElectionController extends BaseApiController
             return $this->error("L'election n'est pas de type public", null, 400);
         }
 
-        //VÉRIFIER QUE L'ÉLECTION EST A LES STATUTS PERMIS
+        // VÉRIFIER QUE L'ÉLECTION EST A LES STATUTS PERMIS
         $allowedStatuses = ['published', 'ongoing', 'closed', 'completed'];
-        if (!in_array($election->status->value, $allowedStatuses)) {
+        if (! in_array($election->status->value, $allowedStatuses)) {
             return $this->error("Cette élection n'est pas encore disponible", null, 403);
         }
         // Choisir le tri selon que le dépouillement a eu lieu
@@ -437,6 +442,7 @@ class ElectionController extends BaseApiController
 
         return $this->success(new ElectionResource($election));
     }
+
     /**
      * @OA\Put(
      *     path="/api/v1/elections/{election}",
@@ -481,17 +487,59 @@ class ElectionController extends BaseApiController
         return $this->success(new ElectionResource($updatedElection), 'Election updated successfully');
     }
 
+    /** Update the public candidacy window while no application exists. */
+    public function updateCandidacyWindow(Request $request, Election $election): JsonResponse
+    {
+        $this->authorize('update', $election);
+
+        if (! $election->accepts_candidates || $election->election_mode !== 'public') {
+            return $this->error('Cette élection n’accepte pas les candidatures publiques.', null, 422);
+        }
+        if ($election->status->value !== 'published') {
+            return $this->error('La période ne peut être modifiée que tant que l’élection est publiée.', null, 422);
+        }
+
+        $data = $request->validate([
+            'candidacy_start_at' => ['required', 'date'],
+            'candidacy_end_at' => ['required', 'date', 'after:candidacy_start_at'],
+        ]);
+
+        if (Carbon::parse($data['candidacy_end_at'])->gt($election->start_at)) {
+            return $this->error('La clôture des candidatures doit avoir lieu au plus tard au début du vote.', [
+                'candidacy_end_at' => ['La clôture des candidatures doit avoir lieu au plus tard au début du vote.'],
+            ], 422);
+        }
+
+        $updated = DB::transaction(function () use ($election, $data) {
+            $lockedElection = Election::query()->lockForUpdate()->findOrFail($election->id);
+            if ($lockedElection->candidateApplications()->exists()) {
+                return null;
+            }
+
+            $lockedElection->update($data);
+
+            return $lockedElection->fresh();
+        });
+
+        if (! $updated) {
+            return $this->error('La période ne peut plus être modifiée : au moins une candidature a déjà été déposée.', null, 409);
+        }
+
+        return $this->success(new ElectionResource($updated), 'Période de candidature mise à jour.');
+    }
+
     private function storeBanner(Request $request): ?string
     {
         if (! $request->hasFile('banner')) {
             return null;
         }
 
-        $file     = $request->file('banner');
-        $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $file = $request->file('banner');
+        $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
 
         return $file->storeAs('elections/banners', $filename, 'public');
     }
+
     /**
      * @OA\Delete(
      *     path="/api/v1/elections/{election}",
@@ -630,6 +678,7 @@ class ElectionController extends BaseApiController
 
         return $this->success($stats);
     }
+
     public function stats(): JsonResponse
     {
         if (! Auth::user()->isSuperAdmin()) {
