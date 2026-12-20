@@ -30,17 +30,17 @@ export const candidateApplicationsApi = {
             formData
         ),
 
-    /**
-     * GET /api/v1/elections/{election}/candidate-applications/status
-     * Vérifie le statut d'une candidature par email (public).
-     *
-     * @param {string} electionUuid
-     * @param {string} email
-     */
-    checkStatus: (electionUuid, email) =>
-        api.get(`${V1}/elections/${electionUuid}/candidate-applications/status`, {
-            params: { email },
-        }),
+    getCategoryProposal: (electionUuid, applicationUuid, token) =>
+        api.get(`${V1}/elections/${electionUuid}/candidate-applications/${applicationUuid}/category-proposal`, { params: { token } }),
+
+    respondToCategoryProposal: (electionUuid, applicationUuid, data) =>
+        api.post(`${V1}/elections/${electionUuid}/candidate-applications/${applicationUuid}/category-proposal`, data),
+
+    requestStatusCode: (electionUuid, email) =>
+        api.post(`${V1}/elections/${electionUuid}/candidate-applications/status/request-code`, { email }),
+
+    verifyStatusCode: (electionUuid, email, code) =>
+        api.post(`${V1}/elections/${electionUuid}/candidate-applications/status/verify-code`, { email, code }),
 
     // ── PROTÉGÉES (admin) ──────────────────────────────────────────
 
@@ -71,6 +71,12 @@ export const candidateApplicationsApi = {
         api.post(
             `${V1}/elections/${electionUuid}/candidate-applications/${applicationUuid}/approve`,
             data
+        ),
+
+    proposeCategory: (electionUuid, applicationUuid, categoryUuid) =>
+        api.post(
+            `${V1}/elections/${electionUuid}/candidate-applications/${applicationUuid}/propose-category`,
+            { category_uuid: categoryUuid }
         ),
 
     /**

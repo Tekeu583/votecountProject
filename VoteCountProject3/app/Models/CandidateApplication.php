@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Election;
-use App\Models\User;
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +17,11 @@ class CandidateApplication extends Model
     protected $fillable = [
         'uuid',
         'election_id',
+        'category_id',
+        'proposed_category_id',
+        'category_confirmation_status',
+        'category_confirmation_token_hash',
+        'category_confirmation_expires_at',
         'first_name',
         'last_name',
         'email',
@@ -40,6 +43,7 @@ class CandidateApplication extends Model
     protected $casts = [
         'approved_at' => 'datetime',
         'rejected_at' => 'datetime',
+        'category_confirmation_expires_at' => 'datetime',
     ];
 
     protected $attributes = [
@@ -52,6 +56,16 @@ class CandidateApplication extends Model
         return $this->belongsTo(Election::class);
     }
 
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function proposedCategory(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'proposed_category_id');
+    }
+
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
@@ -62,10 +76,10 @@ class CandidateApplication extends Model
         return $this->belongsTo(User::class, 'rejected_by');
     }
 
-     // Accessors
+    // Accessors
     public function getFullNameAttribute(): string
     {
-        return $this->first_name . ' ' . $this->last_name;
+        return $this->first_name.' '.$this->last_name;
     }
 
     public function getPhotoUrlAttribute(): ?string
@@ -73,7 +87,7 @@ class CandidateApplication extends Model
         return $this->photo ? Storage::url($this->photo) : null;
     }
 
-public function getStatusLabelAttribute(): string
+    public function getStatusLabelAttribute(): string
     {
         return match ($this->application_status) {
             'pending' => 'En attente de validation',

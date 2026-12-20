@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useDebounce } from '@hooks/useDebounce';
 import toast from 'react-hot-toast';
 import CandidatModal from './CandidatModal';
+import CategoryApprovalAction from '@components/dashboard/CategoryApprovalAction';
 import TextInput from '@components/ui/TextInput';
 import { candidatesApi, candidateApplicationsApi, electionsApi, organizationsApi } from '@services/api';
 import { useOrg } from '@hooks/useOrg';
@@ -400,6 +401,7 @@ export default function Candidats() {
                   <tr>
                     <th className="px-4 py-3 text-left">Candidat</th>
                     <th className="px-4 py-3 text-left">Élection</th>
+                    <th className="px-4 py-3 text-left">Catégorie</th>
                     <th className="px-4 py-3 text-left hidden md:table-cell">Soumise le</th>
                     <th className="px-4 py-3 text-left">Statut</th>
                     <th className="px-4 py-3 text-center">Actions</th>
@@ -424,6 +426,9 @@ export default function Candidats() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-gray">{a.election?.title ?? '—'}</td>
+                      <td className="px-4 py-3 text-gray">
+                        {a.category?.name ?? (a.proposed_category ? `${a.proposed_category.name} (à valider)` : '—')}
+                      </td>
                       <td className="px-4 py-3 text-gray hidden md:table-cell">
                         {a.submitted_at ? new Date(a.submitted_at).toLocaleDateString('fr-FR') : '—'}
                       </td>
@@ -434,13 +439,12 @@ export default function Candidats() {
                         <div className="flex items-center justify-center gap-2">
                           {a.application_status === 'pending' ? (
                             <>
-                              <button
-                                onClick={() => handleApproveApplication(a)}
-                                title="Approuver — crée le candidat"
-                                className="p-1.5 rounded text-green-600 hover:bg-green-50 transition"
-                              >
-                                <CheckCircle size={15} />
-                              </button>
+                              <CategoryApprovalAction
+                                application={a}
+                                election={a.election}
+                                onApprove={() => handleApproveApplication(a)}
+                                onRefresh={() => loadData(page)}
+                              />
                               <button
                                 onClick={() => handleRejectApplication(a)}
                                 title="Rejeter"

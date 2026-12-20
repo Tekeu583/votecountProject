@@ -23,6 +23,15 @@ class CandidateApplicationResource extends JsonResource
             'slogan' => $this->slogan,
             'bio' => $this->bio,
             'application_status' => $this->application_status,
+            'category_confirmation_status' => $this->category_confirmation_status,
+            'category' => $this->whenLoaded('category', fn () => $this->category ? [
+                'uuid' => $this->category->uuid,
+                'name' => $this->category->name,
+            ] : null),
+            'proposed_category' => $this->whenLoaded('proposedCategory', fn () => $this->proposedCategory ? [
+                'uuid' => $this->proposedCategory->uuid,
+                'name' => $this->proposedCategory->name,
+            ] : null),
             'status_label' => $this->status_label,
             'rejection_reason' => $this->rejection_reason,
             'submitted_at' => $this->created_at?->toIso8601String(),
@@ -31,6 +40,7 @@ class CandidateApplicationResource extends JsonResource
             'election' => $this->whenLoaded('election', fn () => [
                 'uuid' => $this->election->uuid,
                 'title' => $this->election->title,
+                'has_categories' => $this->election->has_categories,
             ]),
         ];
     }

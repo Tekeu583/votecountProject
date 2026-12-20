@@ -31,6 +31,7 @@ import Checkout from './pages/Checkout';
 import PaymentSuccess from './pages/PaymentSuccess';
 import PaymentSuccessMultiple from './pages/PaymentSuccessMultiple';
 import CandidateApplicationPage from './pages/CandidateApplicationPage';
+import CandidateCategoryConfirmationPage from './pages/CandidateCategoryConfirmationPage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
 import VerifyEmailPage from './pages/auth/Verifyemailpage';
 import ResetPasswordPage from './pages/auth/Resetpasswordpage';
@@ -165,6 +166,7 @@ function AppRoutes() {
                     <Route path="elections/:electionUuid" element={<PortailVote />} />
                     <Route path="elections/:electionUuid/results" element={<ElectionResultats />} />
                     <Route path="elections/:electionUuid/candidates" element={<CandidateApplicationPage />} />
+                    <Route path="candidatures/:electionUuid/:applicationUuid/categorie" element={<CandidateCategoryConfirmationPage />} />
                     <Route path="elections/:electionUuid/categories" element={<ElectionPage />} />
                     <Route path="elections/:electionUuid/categories/:categoryUuid" element={<ElectionCategoryVotePage />} />
                     <Route path="details/candidat/election/:electionUuid/candidate/:candidateUuid" element={<CandidateDetailsPublic />} />

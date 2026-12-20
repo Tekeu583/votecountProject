@@ -13,11 +13,14 @@ export default function ElectionsOpenForCandidacy() {
     const [query, setQuery] = useState({ page: 1, search: '' });
     const [elections, setElections] = useState([]);
     const [meta, setMeta] = useState({});
+    const [loadError, setLoadError] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         const fetchElections = async () => {
             try {
                 setLoading(true);
+                setLoadError(false);
                 const response = await electionsApi.openForCandidacy({
                     page: query.page,
                     search: query.search || undefined,
@@ -28,13 +31,15 @@ export default function ElectionsOpenForCandidacy() {
             } catch (error) {
                 console.error('Error:', error);
                 setElections([]);
+                setMeta({});
+                setLoadError(true);
             } finally {
                 setLoading(false);
             }
         };
 
         fetchElections();
-    }, [query.page, query.search]);
+    }, [query.page, query.search, reloadKey]);
 
     const [searchInput, setSearchInput] = useState('');
     const debouncedSearch = useDebounce(searchInput, 1000);
@@ -100,6 +105,28 @@ export default function ElectionsOpenForCandidacy() {
                         );
                     }
                     if (elections.length === 0) {
+                        if (loadError) {
+                            return (
+                                <div className="text-center py-24">
+                                    <div className="flex justify-center mb-4">
+                                        <RefreshCw size={32} color="var(--color-primary)" />
+                                    </div>
+                                    <p className="text-gray-700 text-lg font-medium mb-2">
+                                        Impossible de charger les élections pour le moment.
+                                    </p>
+                                    <p className="text-gray-500 mb-6">
+                                        Vérifiez votre connexion puis réessayez.
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => setReloadKey(key => key + 1)}
+                                        className="inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-5 py-3 text-white font-semibold transition hover:bg-[var(--color-primary)]/85"
+                                    >
+                                        <RefreshCw size={16} /> Réessayer
+                                    </button>
+                                </div>
+                            );
+                        }
                         return (
                             <div className="text-center py-24">
                                 <div className="flex justify-center mb-4">

@@ -35,8 +35,13 @@ const CandidateApplicationPage = () => {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [election, setElection] = useState(null);
+    const [categories, setCategories] = useState([]);
+    const [categoryUuid, setCategoryUuid] = useState('');
 
     const [existingApplication, setExistingApplication] = useState(null);
+    const [statusCodeSent, setStatusCodeSent] = useState(false);
+    const [statusCode, setStatusCode] = useState('');
+    const [checkingStatus, setCheckingStatus] = useState(false);
     const [formData, setFormData] = useState({
         first_name: '',
         last_name: '',
@@ -66,8 +71,13 @@ const CandidateApplicationPage = () => {
             }
             try {
                 setLoading(true);
-                const response = await electionsApi.get(electionUuid);
-                setElection(response.data.data);
+                const response = await electionsApi.getPublicShow(electionUuid);
+                const electionData = response.data.data;
+                setElection(electionData);
+                if (electionData?.has_categories) {
+                    const categoryResponse = await electionsApi.getCategories(electionUuid);
+                    setCategories(categoryResponse.data?.data ?? []);
+                }
             } catch (error) {
                 console.error('Error:', error);
                 toast.error('Erreur de chargement');
@@ -83,6 +93,11 @@ const CandidateApplicationPage = () => {
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (name === 'email') {
+            setStatusCodeSent(false);
+            setStatusCode('');
+            setExistingApplication(null);
+        }
         setTouched(prev => ({ ...prev, [name]: true }));
         if (errors[name]) {
             setErrors(prev => ({ ...prev, [name]: null }));
@@ -165,25 +180,48 @@ const CandidateApplicationPage = () => {
         const error = validateField(field, formData[field]);
         setErrors(prev => ({ ...prev, [field]: error }));
 
-        // Si l'email est valide, vérifier si une candidature existe déjà pour
-        // cette élection → affiche l'écran de suivi (pending/approved/rejected)
-        // plutôt que de laisser le candidat resoumettre inutilement.
-        if (field === 'email' && !error && electionUuid && formData.email?.trim()) {
-            candidateApplicationsApi.checkStatus(electionUuid, formData.email.trim())
-                .then((res) => {
-                    const data = res.data?.data ?? res.data;
-                    if (data?.status) {
-                        setExistingApplication({
-                            application_status: data.status,
-                            rejection_reason: data.rejection_reason,
-                            submitted_at: data.submitted_at,
-                            reviewed_at: data.reviewed_at,
-                        });
-                    }
-                })
-                .catch(() => {
-                    // 404 = aucune candidature existante → comportement normal, on ignore.
-                });
+    };
+
+    const requestApplicationStatusCode = async () => {
+        const email = formData.email.trim();
+        const emailError = validateField('email', email);
+        if (emailError) {
+            setErrors(prev => ({ ...prev, email: emailError }));
+            setTouched(prev => ({ ...prev, email: true }));
+            return;
+        }
+        setCheckingStatus(true);
+        try {
+            const response = await candidateApplicationsApi.requestStatusCode(electionUuid, email);
+            setStatusCodeSent(true);
+            toast.success(response.data?.message || 'Si une candidature correspond à cette adresse, un code a été envoyé.');
+        } catch {
+            toast.error('Impossible de demander le code. Réessayez dans quelques instants.');
+        } finally {
+            setCheckingStatus(false);
+        }
+    };
+
+    const verifyApplicationStatusCode = async () => {
+        if (statusCode.length !== 6) return;
+        setCheckingStatus(true);
+        try {
+            const response = await candidateApplicationsApi.verifyStatusCode(
+                electionUuid,
+                formData.email.trim(),
+                statusCode
+            );
+            const data = response.data?.data ?? response.data;
+            setExistingApplication({
+                application_status: data.status,
+                rejection_reason: data.rejection_reason,
+                submitted_at: data.submitted_at,
+                reviewed_at: data.reviewed_at,
+            });
+        } catch {
+            toast.error('Code invalide ou expiré. Demandez un nouveau code.');
+        } finally {
+            setCheckingStatus(false);
         }
     };
 
@@ -199,6 +237,11 @@ const CandidateApplicationPage = () => {
 
         if (!documents.photo) {
             toast.error('La photo est requise');
+            return;
+        }
+
+        if (election?.has_categories && !categoryUuid) {
+            toast.error('Veuillez choisir une catégorie.');
             return;
         }
 
@@ -221,8 +264,16 @@ const CandidateApplicationPage = () => {
                 }
             });
 
+            if (categoryUuid) {
+                formDataToSend.append('category_uuid', categoryUuid);
+            }
+
             if (documents.photo) {
                 formDataToSend.append('photo', documents.photo);
+            }
+
+            if (documents.identity_document) {
+                formDataToSend.append('identity_document', documents.identity_document);
             }
 
             const response = await candidateApplicationsApi.submit(electionUuid, formDataToSend);
@@ -242,6 +293,7 @@ const CandidateApplicationPage = () => {
                 bio: ''
             });
             setDocuments({ photo: null, identity_document: null });
+            setCategoryUuid('');
             setDocumentPreviews({});
 
         } catch (error) {
@@ -267,7 +319,7 @@ const CandidateApplicationPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 flex items-center justify-center">
+            <div className="min-h-screen bg-linear-to-br from-gray-50 via-gray-100 to-gray-200 flex items-center justify-center">
                 <div className="text-center">
                     <ClipLoader color="#1e40af" size={48} />
                     <p className="mt-4 text-gray-600">Chargement de l'élection...</p>
@@ -278,7 +330,7 @@ const CandidateApplicationPage = () => {
 
     if (!election) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 flex items-center justify-center">
+            <div className="min-h-screen bg-linear-to-br from-gray-50 via-gray-100 to-gray-200 flex items-center justify-center">
                 <div className="text-center">
                     <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">Élection non trouvée</h2>
@@ -291,7 +343,7 @@ const CandidateApplicationPage = () => {
     if (existingApplication) {
         const status = existingApplication.application_status;
         return (
-            <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 py-12 px-4">
+            <div className="min-h-screen bg-linear-to-br from-gray-50 via-gray-100 to-gray-200 py-12 px-4">
                 <div className="max-w-4xl mx-auto">
                     <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
                         {status === 'approved' ? (
@@ -335,9 +387,9 @@ const CandidateApplicationPage = () => {
     const progress = Math.round((requiredFieldsCount / 3) * 100);
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200">
+        <div className="min-h-screen bg-linear-to-br from-gray-50 via-gray-100 to-gray-200">
             {/* Header Institutionnel */}
-            <div className="relative overflow-hidden bg-gradient-to-r from-blue-950 via-blue-900 to-blue-950 text-white">
+            <div className="relative overflow-hidden bg-linear-to-r from-blue-950 via-blue-900 to-blue-950 text-white">
                 <div className="absolute inset-0 opacity-10">
                     <div className="absolute top-0 -left-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl animate-pulse" />
                     <div className="absolute bottom-0 -right-40 w-80 h-80 bg-indigo-400 rounded-full mix-blend-multiply filter blur-xl animate-pulse delay-1000" />
@@ -363,10 +415,14 @@ const CandidateApplicationPage = () => {
                             <p className="text-blue-100 text-lg max-w-2xl">{election.short_description || election.description?.substring(0, 150)}</p>
                         </div>
 
-                        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 min-w-[200px]">
+                        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 min-w-50">
                             <div className="text-center">
                                 <p className="text-sm text-blue-200 mb-1">Date limite</p>
-                                <p className="text-2xl font-bold">{new Date(election.end_at).toLocaleDateString('fr-FR')}</p>
+                                <p className="text-2xl font-bold">
+                                    {election.candidacy_end_at
+                                        ? new Date(election.candidacy_end_at).toLocaleDateString('fr-FR')
+                                        : 'Non définie'}
+                                </p>
                                 <div className="mt-3">
                                     <div className="flex justify-between text-sm mb-1">
                                         <span>Progression</span>
@@ -394,19 +450,19 @@ const CandidateApplicationPage = () => {
                             </h3>
                             <ul className="space-y-3">
                                 <li className="flex items-start gap-3">
-                                    <Check className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
+                                    <Check className="w-5 h-5 text-green-500 mt-0.5 shrink-0" />
                                     <span className="text-gray-600 text-sm">Être âgé d'au moins 18 ans</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Check className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
+                                    <Check className="w-5 h-5 text-green-500 mt-0.5 shrink-0" />
                                     <span className="text-gray-600 text-sm">Remplir le formulaire de candidature</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Check className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
+                                    <Check className="w-5 h-5 text-green-500 mt-0.5 shrink-0" />
                                     <span className="text-gray-600 text-sm">Fournir une pièce d'identité</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Check className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
+                                    <Check className="w-5 h-5 text-green-500 mt-0.5 shrink-0" />
                                     <span className="text-gray-600 text-sm">Soumettre une photo d'identité</span>
                                 </li>
                             </ul>
@@ -431,7 +487,7 @@ const CandidateApplicationPage = () => {
                         </div>
 
                         {/* Carte Infos */}
-                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl shadow-lg p-6">
+                        <div className="bg-linear-to-br from-blue-50 to-indigo-50 rounded-2xl shadow-lg p-6">
                             <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
                                 <Info className="w-5 h-5 text-blue-600" />
                                 Informations
@@ -447,12 +503,34 @@ const CandidateApplicationPage = () => {
                     {/* Colonne droite - Formulaire */}
                     <div className="lg:col-span-2">
                         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-                            <div className="bg-gradient-to-r from-gray-50 to-white px-6 py-5 border-b border-gray-200">
+                            <div className="bg-linear-to-r from-gray-50 to-white px-6 py-5 border-b border-gray-200">
                                 <h2 className="text-xl font-bold text-gray-800">Formulaire de candidature</h2>
                                 <p className="text-gray-500 text-sm mt-1">Les champs marqués * sont obligatoires</p>
                             </div>
 
                             <form onSubmit={handleSubmit} className="p-6 space-y-8">
+                                {election.has_categories && (
+                                    <div>
+                                        <label htmlFor="application-category" className="block text-sm font-medium text-gray-700 mb-2">
+                                            Catégorie souhaitée <span className="text-red-500">*</span>
+                                        </label>
+                                        <select
+                                            id="application-category"
+                                            value={categoryUuid}
+                                            onChange={event => setCategoryUuid(event.target.value)}
+                                            required
+                                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                                        >
+                                            <option value="">Choisir une catégorie</option>
+                                            {categories.map(category => (
+                                                <option key={category.uuid} value={category.uuid}>{category.name}</option>
+                                            ))}
+                                        </select>
+                                        {categories.length === 0 && (
+                                            <p className="mt-2 text-sm text-red-600">Aucune catégorie active n’est disponible pour cette élection.</p>
+                                        )}
+                                    </div>
+                                )}
                                 {/* Informations personnelles */}
                                 <div className="space-y-4">
                                     <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2 border-b border-gray-200 pb-2">
@@ -533,6 +611,39 @@ const CandidateApplicationPage = () => {
                                                     <AlertCircle className="w-3 h-3" /> {errors.email}
                                                 </p>
                                             )}
+                                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={requestApplicationStatusCode}
+                                                    disabled={checkingStatus}
+                                                    className="text-sm text-blue-700 hover:underline disabled:opacity-50"
+                                                >
+                                                    {checkingStatus ? 'Envoi...' : 'Suivre une candidature existante'}
+                                                </button>
+                                                {statusCodeSent && (
+                                                    <>
+                                                        <input
+                                                            type="text"
+                                                            inputMode="numeric"
+                                                            autoComplete="one-time-code"
+                                                            maxLength={6}
+                                                            value={statusCode}
+                                                            onChange={e => setStatusCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                                                            placeholder="Code à 6 chiffres"
+                                                            aria-label="Code de suivi reçu par email"
+                                                            className="w-40 rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={verifyApplicationStatusCode}
+                                                            disabled={checkingStatus || statusCode.length !== 6}
+                                                            className="rounded-lg bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50"
+                                                        >
+                                                            Vérifier
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
                                         </div>
 
                                         <div>
@@ -750,7 +861,7 @@ const CandidateApplicationPage = () => {
                                 <div className="pt-4 border-t border-gray-200">
                                     <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
                                         <div className="flex gap-3">
-                                            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
+                                            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
                                             <div>
                                                 <p className="text-sm text-amber-800 font-medium">Déclaration sur l'honneur</p>
                                                 <p className="text-xs text-amber-700 mt-1">
@@ -763,7 +874,7 @@ const CandidateApplicationPage = () => {
                                     <button
                                         type="submit"
                                         disabled={submitting}
-                                        className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 rounded-xl font-semibold hover:from-blue-700 hover:to-blue-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                        className="w-full bg-linear-to-r from-blue-600 to-blue-700 text-white py-4 rounded-xl font-semibold hover:from-blue-700 hover:to-blue-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                     >
                                         {submitting ? (
                                             <>

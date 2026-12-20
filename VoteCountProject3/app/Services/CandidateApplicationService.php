@@ -6,19 +6,20 @@ use App\Models\Candidate;
 use App\Models\CandidateApplication;
 use App\Models\CandidateDocument;
 use App\Models\Election;
-use App\Services\CandidateDocumentService;
-use App\Services\CandidateNumberService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class CandidateApplicationService
 {
     protected CandidateDocumentService $documentService;
+
     public function __construct(CandidateDocumentService $documentService)
     {
         $this->documentService = $documentService;
     }
+
     public function submit(Election $election, array $data): CandidateApplication
     {
         return DB::transaction(function () use ($election, $data) {
@@ -37,6 +38,7 @@ class CandidateApplicationService
             $application = CandidateApplication::create([
                 'uuid' => Str::uuid()->toString(),
                 'election_id' => $election->id,
+                'category_id' => $data['category_id'] ?? null,
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'email' => $data['email'],
@@ -54,9 +56,49 @@ class CandidateApplicationService
         });
     }
 
-    public function approve(CandidateApplication $application, int $userId): void
+    public function approve(CandidateApplication $application, int $userId, ?int $categoryId = null): void
     {
-        DB::transaction(function () use ($application, $userId) {
+        DB::transaction(function () use ($application, $userId, $categoryId) {
+            if ($application->application_status !== 'pending') {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'application' => 'Cette candidature a déjà été traitée.',
+                ]);
+            }
+
+            $election = $application->election;
+            $categoryId ??= $application->category_confirmation_status === 'change_requested'
+                ? $application->proposed_category_id
+                : $application->category_id;
+
+            if ($election->has_categories) {
+                $categoryIsValid = $categoryId && $election->categories()
+                    ->where('categories.id', $categoryId)
+                    ->where('categories.status', 'active')
+                    ->exists();
+
+                if (! $categoryIsValid) {
+                    throw ValidationException::withMessages([
+                        'category_uuid' => 'Choisissez une catégorie active avant d’approuver cette candidature.',
+                    ]);
+                }
+
+                if ($application->category_confirmation_status === 'awaiting_candidate') {
+                    throw ValidationException::withMessages([
+                        'category_uuid' => 'Cette candidature attend la confirmation du candidat concernant sa catégorie.',
+                    ]);
+                }
+            } else {
+                $categoryId = null;
+            }
+
+            $application->forceFill([
+                'category_id' => $categoryId,
+                'proposed_category_id' => null,
+                'category_confirmation_status' => $election->has_categories ? 'confirmed' : 'none',
+                'category_confirmation_token_hash' => null,
+                'category_confirmation_expires_at' => null,
+            ])->save();
+
             // Mettre à jour le statut de la candidature
             $application->approve($userId);
 
@@ -69,7 +111,7 @@ class CandidateApplicationService
                 ->where('slug', $slug)
                 ->exists()
             ) {
-                $slug = $originalSlug . '-' . $counter++;
+                $slug = $originalSlug.'-'.$counter++;
             }
 
             $candidateNumber = CandidateNumberService::next($application->election_id);
@@ -83,6 +125,7 @@ class CandidateApplicationService
             $candidate = Candidate::create([
                 'uuid' => Str::uuid()->toString(),
                 'election_id' => $application->election_id,
+                'category_id' => $categoryId,
                 'full_name' => $application->full_name,
                 'slug' => $slug,
                 'photo' => $newPhotoPath,
@@ -120,10 +163,10 @@ class CandidateApplicationService
 
     private function copyFile(string $oldPath, string $newDirectory): string
     {
-        $oldFullPath = storage_path('app/public/' . $oldPath);
+        $oldFullPath = storage_path('app/public/'.$oldPath);
         $extension = pathinfo($oldFullPath, PATHINFO_EXTENSION);
-        $newFileName = Str::uuid()->toString() . '.' . $extension;
-        $newPath = $newDirectory . '/' . $newFileName;
+        $newFileName = Str::uuid()->toString().'.'.$extension;
+        $newPath = $newDirectory.'/'.$newFileName;
 
         Storage::disk('public')->copy($oldPath, $newPath);
 
