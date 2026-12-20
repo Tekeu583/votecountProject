@@ -71,12 +71,14 @@ export default function Resultats() {
                 .map((r) => ({
                     uuid: r.candidate_uuid,
                     name: candidatesByUuid[r.candidate_uuid]?.full_name ?? '—',
+                    category: r.category_name ?? '',
+                    rank: r.rank,
                     votes: r.total_votes ?? 0,
                     percent: r.percentage ?? 0,
                     finalScore: r.final_score,
                     self: selected && r.candidate_uuid === selected.uuid,
                 }))
-                .sort((a, b) => b.votes - a.votes);
+                .sort((a, b) => (a.category || '').localeCompare(b.category || '') || (a.rank ?? 0) - (b.rank ?? 0));
 
             setResults(rows);
         } catch {
@@ -90,16 +92,18 @@ export default function Resultats() {
         loadResults();
     }, [loadResults]);
 
-    const chartData = useMemo(() => {
-        const own = results.find((r) => r.self);
-        const others = results.filter((r) => !r.self);
-        const rows = own ? [{ name: 'Vous', value: own.percent }, ...others.slice(0, 4).map((r) => ({ name: r.name, value: r.percent }))]
-            : results.slice(0, 5).map((r) => ({ name: r.name, value: r.percent }));
-        return rows;
-    }, [results]);
-
     const ownResult = results.find((r) => r.self);
-    const position = ownResult ? results.findIndex((r) => r.self) + 1 : null;
+    const position = ownResult?.rank ?? (ownResult ? results.findIndex((r) => r.self) + 1 : null);
+    const visibleResults = selected?.election?.has_categories && ownResult?.category
+        ? results.filter((result) => result.category === ownResult.category)
+        : results;
+    const chartData = useMemo(() => {
+        const own = visibleResults.find((r) => r.self);
+        const others = visibleResults.filter((r) => !r.self);
+        return own
+            ? [{ name: 'Vous', value: own.percent }, ...others.slice(0, 4).map((r) => ({ name: r.name, value: r.percent }))]
+            : visibleResults.slice(0, 5).map((r) => ({ name: r.name, value: r.percent }));
+    }, [visibleResults]);
     const showJuryScore = selected?.election?.vote_type === 'weighted';
 
     if (loadingCandidacies) {
@@ -159,7 +163,7 @@ export default function Resultats() {
                     {/* STATS */}
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <StatCard icon={User} title="Total des voix" value={ownResult?.votes ?? 0} color="bg-blue-50" delay={0} />
-                        <StatCard icon={Percent} title="Pourcentage global %" value={ownResult ? `${ownResult.percent}%` : '—'} color="bg-indigo-50" delay={100} />
+                        <StatCard icon={Percent} title={selected?.election?.has_categories ? 'Pourcentage catégorie' : 'Pourcentage'} value={ownResult ? `${ownResult.percent}%` : '—'} color="bg-indigo-50" delay={100} />
                         <StatCard icon={Trophy} title="Position actuelle" value={position ?? '—'} color="bg-blue-50" delay={200} />
                         {showJuryScore && (
                             <StatCard icon={Star} title="Score Jury" value={ownResult?.finalScore ?? '—'} color="bg-purple-50" delay={300} />
@@ -170,7 +174,7 @@ export default function Resultats() {
                     <div className="grid lg:grid-cols-3 gap-4">
                         <VoteChart data={chartData} />
                         <div className="lg:col-span-2">
-                            <RankingTable data={results.map((r) => ({ id: r.uuid, name: r.self ? `${r.name} (vous)` : r.name, votes: r.votes, percent: r.percent }))} />
+                            <RankingTable data={visibleResults.map((r) => ({ id: r.uuid, name: r.self ? `${r.name} (vous)` : r.name, votes: r.votes, percent: r.percent, rank: r.rank }))} title={ownResult?.category ? `Classement — ${ownResult.category}` : 'Classement'} />
                         </div>
                     </div>
                 </>

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Events\ResultsCalculated;
 use App\Models\Candidate;
+use App\Models\Category;
 use App\Models\Election;
 use App\Models\Elector;
 use App\Models\JuryCriteria;
@@ -74,6 +75,15 @@ class ResultServiceTest extends TestCase
         $candidates = Candidate::factory()->approved()->count($candidateCount)->create(['election_id' => $election->id]);
 
         return [$election, $candidates];
+    }
+
+    private function categoryFor(Election $election, string $name): Category
+    {
+        return Category::factory()->create([
+            'election_id' => $election->id,
+            'name' => $name,
+            'slug' => Str::slug($name).'-'.Str::random(6),
+        ]);
     }
 
     public function test_classement_complet_designe_le_gagnant_a_la_majorite_au_premier_tour(): void
@@ -243,7 +253,7 @@ class ResultServiceTest extends TestCase
         ]);
     }
 
-    public function test_calculateResults_weighted_combine_la_part_de_voix_publique_et_la_note_jury(): void
+    public function test_calculate_results_weighted_combine_la_part_de_voix_publique_et_la_note_jury(): void
     {
         $election = Election::factory()->closed()->create([
             'vote_type' => 'weighted',
@@ -283,7 +293,7 @@ class ResultServiceTest extends TestCase
         $this->assertEquals(1, $results[$a->id]->rank);
     }
 
-    public function test_calculateResults_jury_weight_naffecte_pas_un_type_de_vote_autre_que_weighted(): void
+    public function test_calculate_results_jury_weight_naffecte_pas_un_type_de_vote_autre_que_weighted(): void
     {
         // Bug latent corrigé : avant, le blending jury se déclenchait dès que
         // jury_weight > 0, peu importe le vote_type. Ici, jury_weight est
@@ -309,7 +319,7 @@ class ResultServiceTest extends TestCase
         $this->assertEquals(0, (float) $results->first()->jury_votes);
     }
 
-    public function test_calculateResults_types_non_ranked_ne_sont_pas_impactes(): void
+    public function test_calculate_results_types_non_ranked_ne_sont_pas_impactes(): void
     {
         $election = Election::factory()->closed()->create(['vote_type' => 'single']);
         $winner = Candidate::factory()->approved()->create(['election_id' => $election->id]);
@@ -329,5 +339,69 @@ class ResultServiceTest extends TestCase
         // Le snapshot d'un type non-ranked garde le format plat existant (pas d'enveloppe "irv").
         $snapshot = $election->resultSnapshots()->latest()->first()->snapshot;
         $this->assertArrayNotHasKey('irv', $snapshot);
+    }
+
+    public function test_les_rangs_et_pourcentages_definitifs_sont_calcules_dans_chaque_categorie(): void
+    {
+        $election = Election::factory()->closed()->create([
+            'vote_type' => 'single',
+            'has_categories' => true,
+        ]);
+        $categoryA = $this->categoryFor($election, 'Catégorie A');
+        $categoryB = $this->categoryFor($election, 'Catégorie B');
+        $a1 = Candidate::factory()->approved()->create(['election_id' => $election->id, 'category_id' => $categoryA->id]);
+        $a2 = Candidate::factory()->approved()->create(['election_id' => $election->id, 'category_id' => $categoryA->id]);
+        $b1 = Candidate::factory()->approved()->create(['election_id' => $election->id, 'category_id' => $categoryB->id]);
+        $b2 = Candidate::factory()->approved()->create(['election_id' => $election->id, 'category_id' => $categoryB->id]);
+
+        $this->castSingleVoteGroup($election, $a1, 7);
+        $this->castSingleVoteGroup($election, $a2, 3);
+        $this->castSingleVoteGroup($election, $b1, 2);
+        $this->castSingleVoteGroup($election, $b2, 8);
+
+        $this->resultService->calculateResults($election);
+
+        $results = Result::where('election_id', $election->id)->get()->keyBy('candidate_id');
+        $this->assertSame(1, $results[$a1->id]->rank);
+        $this->assertEquals(70.0, (float) $results[$a1->id]->percentage);
+        $this->assertSame(2, $results[$a2->id]->rank);
+        $this->assertEquals(30.0, (float) $results[$a2->id]->percentage);
+        $this->assertSame(2, $results[$b1->id]->rank);
+        $this->assertEquals(20.0, (float) $results[$b1->id]->percentage);
+        $this->assertSame(1, $results[$b2->id]->rank);
+        $this->assertEquals(80.0, (float) $results[$b2->id]->percentage);
+    }
+
+    public function test_irv_projette_les_bulletins_mixtes_dans_chaque_categorie_en_gardant_ordre_relatif(): void
+    {
+        $election = Election::factory()->closed()->create([
+            'vote_type' => 'ranked',
+            'has_categories' => true,
+        ]);
+        $categoryA = $this->categoryFor($election, 'Catégorie A');
+        $categoryB = $this->categoryFor($election, 'Catégorie B');
+        $a = Candidate::factory()->approved()->create(['election_id' => $election->id, 'category_id' => $categoryA->id]);
+        $b = Candidate::factory()->approved()->create(['election_id' => $election->id, 'category_id' => $categoryA->id]);
+        $x = Candidate::factory()->approved()->create(['election_id' => $election->id, 'category_id' => $categoryB->id]);
+        $y = Candidate::factory()->approved()->create(['election_id' => $election->id, 'category_id' => $categoryB->id]);
+
+        $this->castBallotGroup($election, [$x, $a, $y, $b], 1);
+        $this->castBallotGroup($election, [$b, $y, $a, $x], 1);
+        $this->castBallotGroup($election, [$y, $a, $x, $b], 1);
+
+        $this->resultService->calculateResults($election);
+
+        $results = Result::where('election_id', $election->id)->get()->keyBy('candidate_id');
+        $this->assertSame(1, $results[$a->id]->rank);
+        $this->assertEquals(66.67, (float) $results[$a->id]->percentage);
+        $this->assertSame(1, $results[$y->id]->rank);
+        $this->assertEquals(66.67, (float) $results[$y->id]->percentage);
+        $this->assertSame(2, $results[$b->id]->rank);
+        $this->assertSame(2, $results[$x->id]->rank);
+
+        $snapshot = $election->resultSnapshots()->latest()->first()->snapshot;
+        $this->assertNull($snapshot['irv']);
+        $this->assertCount(2, $snapshot['irv_by_category']);
+        $this->assertSame(3, $snapshot['irv_by_category'][0]['total_ballots']);
     }
 }

@@ -28,7 +28,7 @@ const buildPieData = (rows) => {
     return pie;
 };
 
-const IrvRoundsDetail = ({ rounds, candidatesById }) => {
+const IrvRoundsDetail = ({ rounds, candidatesById, title }) => {
     const [open, setOpen] = useState(false);
     if (!rounds?.length) return null;
 
@@ -40,7 +40,7 @@ const IrvRoundsDetail = ({ rounds, candidatesById }) => {
                 onClick={() => setOpen((o) => !o)}
                 className="text-sm font-semibold text-[var(--color-primary)]"
             >
-                {open ? 'Masquer' : 'Afficher'} le détail du dépouillement (tours IRV)
+                {open ? 'Masquer' : 'Afficher'} le détail du dépouillement (tours IRV){title ? ` — ${title}` : ''}
             </button>
             {open && (
                 <div className="mt-4 space-y-4">
@@ -48,15 +48,15 @@ const IrvRoundsDetail = ({ rounds, candidatesById }) => {
                         <div key={round.round} className="text-sm border-t border-[var(--color-gray-light)] pt-3">
                             <p className="font-semibold text-gray-800">Tour {round.round}</p>
                             <ul className="mt-1 space-y-0.5 text-gray-600">
-                                {Object.entries(round.counts).map(([candidateId, count]) => (
+                                {Object.entries(round.counts_by_candidate_uuid ?? round.counts).map(([candidateId, count]) => (
                                     <li key={candidateId}>{nameOf(candidateId)} : {count} voix</li>
                                 ))}
                             </ul>
                             {round.exhausted_this_round > 0 && (
                                 <p className="text-xs text-gray-500 mt-1">Bulletins épuisés ce tour : {round.exhausted_this_round}</p>
                             )}
-                            {round.eliminated && (
-                                <p className="text-xs text-red-600 mt-1">Éliminé : {nameOf(round.eliminated)}</p>
+                            {(round.eliminated_uuid ?? round.eliminated) && (
+                                <p className="text-xs text-red-600 mt-1">Éliminé : {nameOf(round.eliminated_uuid ?? round.eliminated)}</p>
                             )}
                             {round.tie_break && (
                                 <p className="text-xs text-amber-600 mt-1">
@@ -74,6 +74,7 @@ const IrvRoundsDetail = ({ rounds, candidatesById }) => {
 IrvRoundsDetail.propTypes = {
     rounds: PropTypes.array,
     candidatesById: PropTypes.object.isRequired,
+    title: PropTypes.string,
 };
 
 const ElectionResultats = () => {
@@ -119,24 +120,27 @@ const ElectionResultats = () => {
     const isClosed = ['closed', 'completed'].includes(election?.status);
 
     const { liveScores } = useLiveResults(
-        election?.id,
-        !isClosed,
+        election?.uuid,
+        election?.real_time_results === true && !isClosed,
         election?.live_scores
     );
 
     const candidatesById = useMemo(() => {
         if (!election?.candidates) return {};
-        return Object.fromEntries(election.candidates.map((c) => [c.id, c]));
+        return Object.fromEntries(election.candidates.map((candidate) => [candidate.uuid, candidate]));
     }, [election]);
 
     // Lignes de classement au format attendu par RankingTable : {id, name, votes, percent}
     const rankingRows = useMemo(() => {
         if (isClosed && finalResults) {
             return finalResults.results.map((r, idx) => ({
-                id: r.candidate_id,
-                name: candidatesById[r.candidate_id]?.full_name ?? `Candidat #${idx + 1}`,
+                id: r.candidate_uuid,
+                name: candidatesById[r.candidate_uuid]?.full_name ?? `Candidat #${idx + 1}`,
                 votes: r.total_votes,
                 percent: r.percentage,
+                rank: r.rank,
+                categoryUuid: r.category_uuid,
+                categoryName: r.category_name,
             }));
         }
         if (liveScores?.scores) {
@@ -145,12 +149,25 @@ const ElectionResultats = () => {
                 name: s.full_name,
                 votes: s.vote_count,
                 percent: s.percentage,
+                rank: s.rank,
+                categoryUuid: s.category_uuid,
+                categoryName: s.category_name,
             }));
         }
         return [];
     }, [isClosed, finalResults, liveScores, candidatesById]);
 
-    const pieData = useMemo(() => buildPieData(rankingRows), [rankingRows]);
+    const groupedRankingRows = useMemo(() => {
+        if (!election?.has_categories) return [{ key: 'all', name: null, rows: rankingRows }];
+        const groups = new Map();
+        rankingRows.forEach((row) => {
+            const key = row.categoryUuid ?? 'uncategorized';
+            if (!groups.has(key)) groups.set(key, { key, name: row.categoryName ?? 'Sans catégorie', rows: [] });
+            groups.get(key).rows.push(row);
+        });
+        return [...groups.values()];
+    }, [election?.has_categories, rankingRows]);
+
     // Somme des voix de tous les candidats (pas election.total_votes, qui compte
     // les bulletins et sous-compte pour "multiple"/"ranked" où un bulletin
     // touche plusieurs candidats).
@@ -230,34 +247,41 @@ const ElectionResultats = () => {
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                        <div className="bg-white rounded-2xl p-8 shadow-sm border border-[var(--color-gray-light)]">
-                            <h3 className="font-medium text-gray-700 mb-6">RÉPARTITION DES VOIX</h3>
-                            {pieData.length > 0 ? (
-                                <div className="h-80">
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <PieChart>
-                                            <Pie data={pieData} cx="50%" cy="50%" innerRadius={90} outerRadius={130} dataKey="value">
-                                                {pieData.map((entry, index) => (
-                                                    <Cell key={index} fill={entry.color} />
-                                                ))}
-                                            </Pie>
-                                            <Tooltip />
-                                            <Legend verticalAlign="bottom" iconType="circle" />
-                                        </PieChart>
-                                    </ResponsiveContainer>
+                    {groupedRankingRows.map((group) => {
+                        const pieData = buildPieData(group.rows);
+                        const heading = group.name ? `Catégorie : ${group.name}` : 'Répartition des voix';
+                        return (
+                            <div key={group.key} className="mb-8">
+                                {group.name && <h2 className="text-xl font-semibold text-gray-900 mb-4">{heading}</h2>}
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                    <div className="bg-white rounded-2xl p-8 shadow-sm border border-[var(--color-gray-light)]">
+                                        <h3 className="font-medium text-gray-700 mb-6">{group.name ? `VOIX — ${group.name.toUpperCase()}` : 'RÉPARTITION DES VOIX'}</h3>
+                                        {pieData.length > 0 ? (
+                                            <div className="h-80">
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <PieChart>
+                                                        <Pie data={pieData} cx="50%" cy="50%" innerRadius={90} outerRadius={130} dataKey="value">
+                                                            {pieData.map((entry, index) => <Cell key={index} fill={entry.color} />)}
+                                                        </Pie>
+                                                        <Tooltip />
+                                                        <Legend verticalAlign="bottom" iconType="circle" />
+                                                    </PieChart>
+                                                </ResponsiveContainer>
+                                            </div>
+                                        ) : <p className="text-gray-500 text-sm">Aucun vote pour le moment.</p>}
+                                    </div>
+                                    <RankingTable data={group.rows} title={group.name ? `Classement — ${group.name}` : 'Classement'} />
                                 </div>
-                            ) : (
-                                <p className="text-gray-500 text-sm">Aucun vote pour le moment.</p>
-                            )}
-                        </div>
-
-                        <RankingTable data={rankingRows} />
-                    </div>
+                            </div>
+                        );
+                    })}
 
                     {isClosed && finalResults?.irv && (
                         <IrvRoundsDetail rounds={finalResults.irv.rounds} candidatesById={candidatesById} />
                     )}
+                    {isClosed && finalResults?.irv_by_category?.map((category) => (
+                        <IrvRoundsDetail key={category.category_uuid ?? 'uncategorized'} rounds={category.rounds} candidatesById={candidatesById} title={category.category_name} />
+                    ))}
                 </>
             )}
         </div>

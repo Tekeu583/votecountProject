@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 
-export const useLiveResults = (electionId, enabled, initialData = null) => {
+export const useLiveResults = (electionId, enabled, initialData = null, isPrivate = false) => {
     const [liveScores, setLiveScores] = useState(initialData);
     const [connected, setConnected] = useState(false);
     const channelRef = useRef(null);
@@ -17,12 +17,16 @@ export const useLiveResults = (electionId, enabled, initialData = null) => {
 
     useEffect(() => {
         if (!enabled || !electionId || typeof window.Echo === 'undefined') {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setConnected(false);
             return undefined;
         }
 
         const channelName = `election.${electionId}.live`;
 
-        channelRef.current = window.Echo.channel(channelName);
+        channelRef.current = isPrivate
+            ? window.Echo.private(channelName)
+            : window.Echo.channel(channelName);
         channelRef.current
 
             .listen('.results.live', (data) => {
@@ -35,10 +39,10 @@ export const useLiveResults = (electionId, enabled, initialData = null) => {
 
         return () => {
             if (channelRef.current) {
-                window.Echo.leaveChannel(channelName);
+                window.Echo.leave(channelName);
             }
         };
-    }, [electionId, enabled]);
+    }, [electionId, enabled, isPrivate]);
 
     return { liveScores, connected };
 };

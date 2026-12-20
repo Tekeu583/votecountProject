@@ -80,8 +80,22 @@ export default function ResultatsMember() {
     const totalVotes = summary?.total_votes ?? results.reduce((total, row) => total + Number(row.votes), 0);
     const winner = results[0];
 
-    return <div className="space-y-6"><header><p className="text-sm font-semibold uppercase tracking-widest text-[var(--color-primary)]">Espace membre</p><h1 className="mt-2 text-3xl font-bold text-gray-900">Résultats</h1><p className="mt-1 text-gray-500">Consultez les résultats publiés de vos organisations.</p></header>
-        {elections.length === 0 ? <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-12 text-center text-gray-500">Aucun scrutin disponible.</div> : <><select value={selectedUuid} onChange={(event) => setSelectedUuid(event.target.value)} className="input w-full max-w-lg">{elections.map((election) => <option key={election.uuid} value={election.uuid}>{election.title}</option>)}</select>{loadingResults ? <div className="rounded-2xl bg-white p-12 text-center text-gray-500">Chargement des résultats...</div> : notReady ? <div className="rounded-2xl bg-white p-12 text-center text-gray-500">Les résultats de ce scrutin ne sont pas encore publiés.</div> : <><div className="grid gap-4 md:grid-cols-3"><StatCard icon={BarChart3} title="Total des voix" value={totalVotes} color="bg-blue-50" /><StatCard icon={Trophy} title="Premier candidat" value={winner?.name ?? '—'} color="bg-amber-50" /><StatCard icon={Percent} title="Part du premier" value={winner ? `${winner.percent}%` : '—'} color="bg-green-50" /></div><RankingTable data={results} /></>}</>}
+    return <div className="space-y-6">
+        <header>
+            <p className="text-sm font-semibold uppercase tracking-widest text-[var(--color-primary)]">Espace membre</p>
+            <h1 className="mt-2 text-3xl font-bold text-gray-900">Résultats</h1>
+            <p className="mt-1 text-gray-500">Consultez les résultats publiés de vos organisations.</p>
+        </header>
+        {elections.length === 0 ? <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-12 text-center text-gray-500">Aucun scrutin disponible.</div> : <>
+            <select value={selectedUuid} onChange={(event) => setSelectedUuid(event.target.value)} className="input w-full max-w-lg">
+                {elections.map((election) => <option key={election.uuid} value={election.uuid}>{election.title}</option>)}
+            </select>{loadingResults ? <div className="rounded-2xl bg-white p-12 text-center text-gray-500">Chargement des résultats...</div> : notReady ? <div className="rounded-2xl bg-white p-12 text-center text-gray-500">Les résultats de ce scrutin ne sont pas encore publiés.</div> : <>
+                <div className="grid gap-4 md:grid-cols-3">
+                    <StatCard icon={BarChart3} title="Total des voix" value={totalVotes} color="bg-blue-50" />
+                    <StatCard icon={Trophy} title="Premier candidat" value={winner?.name ?? '—'} color="bg-amber-50" />
+                    <StatCard icon={Percent} title="Part du premier" value={winner ? `${winner.percent}%` : '—'} color="bg-green-50" />
+                </div>
+                <RankingTable data={results} /></>}</>}
         {selectedElection && !notReady && !loadingResults && results.length === 0 && <p className="text-sm text-gray-500">Aucun résultat détaillé pour {selectedElection.title}.</p>}
     </div>;
 }

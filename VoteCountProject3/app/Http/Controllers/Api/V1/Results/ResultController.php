@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Results;
 
+use App\Events\LiveResultsUpdated;
 use App\Http\Controllers\Api\V1\BaseApiController;
 use App\Jobs\CalculateElectionResults;
 use App\Jobs\ExportResultsJob;
@@ -43,9 +44,12 @@ class ResultController extends BaseApiController
      */
     public function live(Election $election): JsonResponse
     {
-        $this->authorize('viewResults', $election);
+        $this->authorize('viewLiveResults', $election);
 
-        $results = $this->resultService->getLiveResults($election);
+        // Les résultats temps réel sont une agrégation provisoire des votes
+        // complétés. Ils ne doivent pas dépendre de la table `results`, qui
+        // contient les calculs définitifs produits après la clôture.
+        $results = LiveResultsUpdated::computeScores($election);
 
         return $this->success($results);
     }
@@ -86,6 +90,16 @@ class ResultController extends BaseApiController
 
         $snapshot = $latestSnapshot->snapshot;
         $results = $snapshot['results'] ?? $snapshot;
+        $candidateUuidsById = Candidate::where('election_id', $election->id)->pluck('uuid', 'id');
+        $irv = isset($snapshot['irv']) && is_array($snapshot['irv'])
+            ? $this->withCandidateUuidsInIrv($snapshot['irv'], $candidateUuidsById->all())
+            : null;
+        $irvByCategory = collect($snapshot['irv_by_category'] ?? [])->map(function (array $categoryIrv) use ($candidateUuidsById) {
+            return [
+                ...$categoryIrv,
+                ...$this->withCandidateUuidsInIrv($categoryIrv, $candidateUuidsById->all()),
+            ];
+        })->all();
 
         return $this->success([
             'election_uuid' => $election->uuid,
@@ -94,7 +108,8 @@ class ResultController extends BaseApiController
             'total_votes' => $election->total_votes,
             'participation_rate' => $election->getParticipationRate(),
             'results' => $this->withCandidateUuids($results),
-            'irv' => $snapshot['irv'] ?? null,
+            'irv' => $irv,
+            'irv_by_category' => $irvByCategory,
             'calculated_at' => $latestSnapshot->created_at->toIso8601String(),
         ]);
     }
@@ -123,6 +138,61 @@ class ResultController extends BaseApiController
 
             return $r;
         })->all();
+    }
+
+    private function withCandidateUuidsInIrv(array $irv, array $candidateUuidsById): array
+    {
+        $mapCandidateId = fn ($candidateId) => $candidateUuidsById[$candidateId] ?? $candidateId;
+
+        if (isset($irv['winner_candidate_id'])) {
+            $irv['winner_candidate_uuid'] = $mapCandidateId($irv['winner_candidate_id']);
+        }
+
+        if (isset($irv['first_choice_counts'])) {
+            $irv['first_choice_counts_by_candidate_uuid'] = collect($irv['first_choice_counts'])
+                ->mapWithKeys(fn ($count, $candidateId) => [$mapCandidateId($candidateId) => $count])
+                ->all();
+        }
+
+        foreach ($irv['rounds'] ?? [] as &$round) {
+            if (isset($round['counts'])) {
+                $round['counts_by_candidate_uuid'] = collect($round['counts'])
+                    ->mapWithKeys(fn ($count, $candidateId) => [$mapCandidateId($candidateId) => $count])
+                    ->all();
+            }
+
+            foreach (['eliminated', 'majority_reached_by'] as $field) {
+                if (! empty($round[$field])) {
+                    $round[$field.'_uuid'] = $mapCandidateId($round[$field]);
+                }
+            }
+
+            if (isset($round['tie_break'])) {
+                $round['tie_break'] = $this->withCandidateUuidsInTieBreak($round['tie_break'], $mapCandidateId);
+            }
+        }
+        unset($round);
+
+        if (isset($irv['final_tie_break'])) {
+            $irv['final_tie_break'] = $this->withCandidateUuidsInTieBreak($irv['final_tie_break'], $mapCandidateId);
+        }
+
+        return $irv;
+    }
+
+    private function withCandidateUuidsInTieBreak(array $tieBreak, callable $mapCandidateId): array
+    {
+        if (isset($tieBreak['candidates_considered'])) {
+            $tieBreak['candidate_uuids_considered'] = array_map($mapCandidateId, $tieBreak['candidates_considered']);
+        }
+
+        foreach (['chosen', 'winner', 'loser'] as $field) {
+            if (isset($tieBreak[$field])) {
+                $tieBreak[$field.'_uuid'] = $mapCandidateId($tieBreak[$field]);
+            }
+        }
+
+        return $tieBreak;
     }
 
     /**

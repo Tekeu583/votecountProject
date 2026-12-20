@@ -72,6 +72,8 @@ const ResultatsManager = () => {
                 uuid: r.candidate_uuid,
                 name: candidatesByUuid[r.candidate_uuid]?.full_name ?? '—',
                 photo: candidatesByUuid[r.candidate_uuid]?.photo,
+                category: r.category_name ?? '',
+                rank: r.rank,
                 votes: r.total_votes ?? 0,
                 percentage: r.percentage ?? 0,
             }));
@@ -107,7 +109,7 @@ const ResultatsManager = () => {
     const filtered = useMemo(() => {
         return results
             .filter((c) => c.name.toLowerCase().includes(search.toLowerCase()))
-            .sort((a, b) => b.votes - a.votes);
+            .sort((a, b) => (a.category || '').localeCompare(b.category || '') || (a.rank ?? 0) - (b.rank ?? 0));
     }, [results, search]);
 
     const totalVotes = filtered.reduce((sum, r) => sum + r.votes, 0);
@@ -210,6 +212,7 @@ const ResultatsManager = () => {
                                 <thead className="bg-gray-50 text-[var(--color-dark)]">
                                     <tr>
                                         <th className="text-left px-3 py-2 font-medium">Candidat</th>
+                                        <th className="text-left px-3 py-2 font-medium">Catégorie</th>
                                         <th className="text-left px-3 py-2 font-medium">Voix</th>
                                         <th className="text-left px-3 py-2 font-medium">Pourcentage</th>
                                         <th className="text-right px-3 py-2 font-medium">Position</th>
@@ -228,6 +231,7 @@ const ResultatsManager = () => {
                                                     <span className="font-medium">{candidate.name}</span>
                                                 </div>
                                             </td>
+                                            <td className="px-3 py-2 text-gray-600">{candidate.category || '—'}</td>
                                             <td className="px-3 py-2 text-gray-600">{candidate.votes}</td>
                                             <td className="px-3 py-2">
                                                 <div className="flex items-center gap-2">
@@ -238,10 +242,10 @@ const ResultatsManager = () => {
                                                 </div>
                                             </td>
                                             <td className="px-3 py-2 text-right">
-                                                {index === 0 && <span className="inline-flex items-center gap-1 text-yellow-500 font-semibold"><Trophy size={16} /> 1er</span>}
-                                                {index === 1 && <span className="inline-flex items-center gap-1 text-gray-400"><Medal size={16} /> 2e</span>}
-                                                {index === 2 && <span className="inline-flex items-center gap-1 text-orange-400"><Medal size={16} /> 3e</span>}
-                                                {index > 2 && <span className="text-gray-500">{index + 1}e</span>}
+                                                {candidate.rank === 1 && <span className="inline-flex items-center gap-1 text-yellow-500 font-semibold"><Trophy size={16} /> 1er</span>}
+                                                {candidate.rank === 2 && <span className="inline-flex items-center gap-1 text-gray-400"><Medal size={16} /> 2e</span>}
+                                                {candidate.rank === 3 && <span className="inline-flex items-center gap-1 text-orange-400"><Medal size={16} /> 3e</span>}
+                                                {(candidate.rank ?? index + 1) > 3 && <span className="text-gray-500">{candidate.rank ?? index + 1}e</span>}
                                             </td>
                                         </tr>
                                     ))}

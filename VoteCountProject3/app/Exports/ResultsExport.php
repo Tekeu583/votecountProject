@@ -21,9 +21,10 @@ class ResultsExport implements FromCollection, WithHeadings, WithMapping, WithSt
     public function collection()
     {
         return $this->election->results()
-            ->with('candidate')
-            ->orderBy('rank')
-            ->get();
+            ->with('candidate.category')
+            ->get()
+            ->sortBy(fn ($result) => ($result->candidate?->category?->name ?? '').'|'.str_pad((string) $result->rank, 5, '0', STR_PAD_LEFT))
+            ->values();
     }
 
     public function headings(): array
@@ -31,6 +32,7 @@ class ResultsExport implements FromCollection, WithHeadings, WithMapping, WithSt
         return [
             'Rang',
             'Candidat',
+            'Catégorie',
             'Nombre de votes',
             'Pourcentage',
             'Score final',
@@ -42,6 +44,7 @@ class ResultsExport implements FromCollection, WithHeadings, WithMapping, WithSt
         return [
             $result->rank,
             $result->candidate->full_name,
+            $result->candidate->category?->name,
             $result->total_votes,
             round($result->percentage, 2).'%',
             round($result->final_score, 2),
