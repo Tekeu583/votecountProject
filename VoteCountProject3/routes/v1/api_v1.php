@@ -1,10 +1,7 @@
 <?php
 
-
 use App\Http\Controllers\Api\V1\Analytics\AnalyticsController;
 use App\Http\Controllers\Api\V1\Audit\AuditController;
-use App\Http\Controllers\Api\V1\Notifications\NotificationController;
-use App\Http\Controllers\Api\V1\Security\SecurityController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\CandidateApplications\CandidateApplicationController;
 use App\Http\Controllers\Api\V1\CandidateDocuments\CandidateDocumentController;
@@ -13,19 +10,24 @@ use App\Http\Controllers\Api\V1\Candidates\FinalistController;
 use App\Http\Controllers\Api\V1\Categories\CategoryController;
 use App\Http\Controllers\Api\V1\Elections\ElectionCategoryController;
 use App\Http\Controllers\Api\V1\Elections\ElectionController;
+use App\Http\Controllers\Api\V1\Elections\ElectionRoundController;
 use App\Http\Controllers\Api\V1\Elections\ElectionStaffController;
 use App\Http\Controllers\Api\V1\Elections\JuryController;
 use App\Http\Controllers\Api\V1\Elections\JuryCriteriaController;
 use App\Http\Controllers\Api\V1\Elections\JuryScoreController;
 use App\Http\Controllers\Api\V1\Electors\ElectorController;
+use App\Http\Controllers\Api\V1\Notifications\NotificationController;
 use App\Http\Controllers\Api\V1\Organizations\OrganizationController;
 use App\Http\Controllers\Api\V1\Organizations\OrganizationKycController;
 use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Payments\RevenueController;
 use App\Http\Controllers\Api\V1\Payments\WithdrawalController;
+use App\Http\Controllers\Api\V1\Results\LiveResultsChannelController;
 use App\Http\Controllers\Api\V1\Results\ResultController;
+use App\Http\Controllers\Api\V1\Security\SecurityController;
 use App\Http\Controllers\Api\V1\Settings\SettingController;
 use App\Http\Controllers\Api\V1\Share\CandidateShareController;
+use App\Http\Controllers\Api\V1\SubscriptionPlans\EnterpriseSubscriptionController;
 use App\Http\Controllers\Api\V1\SubscriptionPlans\SubscriptionPlanController;
 use App\Http\Controllers\Api\V1\Trash\TrashController;
 use App\Http\Controllers\Api\V1\Users\UserController;
@@ -39,6 +41,9 @@ use Illuminate\Support\Facades\Route;
 */
 // ========== ROUTES TRÈS PUBLIQUES ==========
 Route::post('payments/webhook/{provider}', [PaymentController::class, 'webhook']);
+// Signature d'un canal Reverb privé : session utilisateur ou session OTP.
+Route::post('live-results/auth', [LiveResultsChannelController::class, 'authenticate'])
+    ->middleware('throttle:30,1');
 // ========== ROUTES PUBLIQUES (vote sans authentification) ==========
 Route::prefix('elections/{election}')->group(function () {
 
@@ -62,8 +67,14 @@ Route::prefix('elections/{election}')->group(function () {
 
     // Soumettre une candidature - publiques
     Route::post('/candidate-applications', [CandidateApplicationController::class, 'store']);
-    // Vérifier le statut d'une candidature (public)
-    Route::get('/candidate-applications/status', [CandidateApplicationController::class, 'checkStatus']);
+    // Vérifier le statut d'une candidature après validation de l'email par OTP.
+    Route::post('/candidate-applications/status/request-code', [CandidateApplicationController::class, 'requestStatusCode'])
+        ->middleware('throttle:5,1');
+    Route::post('/candidate-applications/status/verify-code', [CandidateApplicationController::class, 'verifyStatusCode'])
+        ->middleware('throttle:10,1');
+    Route::get('/candidate-applications/{candidateApplication}/category-proposal', [CandidateApplicationController::class, 'showCategoryProposal']);
+    Route::post('/candidate-applications/{candidateApplication}/category-proposal', [CandidateApplicationController::class, 'respondToCategoryProposal'])
+        ->middleware('throttle:10,1');
 
     Route::get('/categories', [ElectionCategoryController::class, 'index']);
 
@@ -140,8 +151,7 @@ Route::get('share/elections/{election}/candidates/{candidate}', [CandidateShareC
 
 // Plans actifs (public)
 Route::get('subscription-plans/active', [SubscriptionPlanController::class, 'getActivePlans']);
-Route::get('subscription-plans', [SubscriptionPlanController::class, 'index']);
-Route::get('subscription-plans/{subscriptionPlan}', [SubscriptionPlanController::class, 'show']);
+Route::get('enterprise-subscription-options', [EnterpriseSubscriptionController::class, 'configuration']);
 
 // ========== ROUTES PROTÉGÉES (SESSION REQUISE) ==========
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
@@ -157,6 +167,16 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     });
 
     // Subscription Plans (CRUD)
+    Route::get('organizations/{organizationUuid}/subscription-plans', [SubscriptionPlanController::class, 'getAvailablePlansForOrganization']);
+    Route::post('organizations/{organizationUuid}/enterprise-subscription/quote', [EnterpriseSubscriptionController::class, 'quote']);
+    Route::post('organizations/{organizationUuid}/enterprise-subscription/plan', [EnterpriseSubscriptionController::class, 'createPlan']);
+    Route::get('enterprise-subscription-options/manage', [EnterpriseSubscriptionController::class, 'manageOptions']);
+    Route::post('enterprise-subscription-options', [EnterpriseSubscriptionController::class, 'storeOption']);
+    Route::put('enterprise-subscription-options/{option}', [EnterpriseSubscriptionController::class, 'updateOption']);
+    Route::patch('enterprise-subscription-options/{option}', [EnterpriseSubscriptionController::class, 'updateOption']);
+    Route::delete('enterprise-subscription-options/{option}', [EnterpriseSubscriptionController::class, 'destroyOption']);
+    Route::get('subscription-plans', [SubscriptionPlanController::class, 'index']);
+    Route::get('subscription-plans/{subscriptionPlan}', [SubscriptionPlanController::class, 'show']);
     Route::apiResource('subscription-plans', SubscriptionPlanController::class)->except(['index', 'show']);
     Route::post('subscription-plans/{subscriptionPlan}/toggle-status', [SubscriptionPlanController::class, 'toggleStatus']);
 
@@ -200,7 +220,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     // Elections Management
     Route::get('elections/stats', [ElectionController::class, 'stats']);
-    //route pour les elections drafts
+    // route pour les elections drafts
     Route::post('elections/draft', [ElectionController::class, 'storeDraft']);
     Route::patch('elections/{election}/draft', [ElectionController::class, 'updateDraft']);
 
@@ -215,6 +235,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/statistics', [ElectionController::class, 'statistics']);
         Route::post('/managers', [ElectionController::class, 'addManager']);
         Route::delete('/managers/{user}', [ElectionController::class, 'removeManager']);
+        Route::get('/rounds', [ElectionRoundController::class, 'index']);
+        Route::patch('/rounds/{round}', [ElectionRoundController::class, 'update']);
+        Route::post('/rounds/{round}/start', [ElectionRoundController::class, 'start']);
+        Route::post('/rounds/{round}/resolve-tie', [ElectionRoundController::class, 'resolveTie']);
     });
 
     // Jury (vote_type = weighted)
@@ -241,7 +265,6 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/staff', [ElectionStaffController::class, 'store']);
         Route::delete('/staff/{user}', [ElectionStaffController::class, 'destroy']);
     });
-
 
     Route::get('candidates/mine', [CandidateController::class, 'mine']);
 
@@ -278,6 +301,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/candidate-applications/{candidateApplication}', [CandidateApplicationController::class, 'show']);
 
         Route::post('/candidate-applications/{candidateApplication}/approve', [CandidateApplicationController::class, 'approve']);
+        Route::post('/candidate-applications/{candidateApplication}/propose-category', [CandidateApplicationController::class, 'proposeCategory']);
 
         Route::post('/candidate-applications/{candidateApplication}/reject', [CandidateApplicationController::class, 'reject']);
         // Importer des candidatures depuis un fichier Excel/CSV

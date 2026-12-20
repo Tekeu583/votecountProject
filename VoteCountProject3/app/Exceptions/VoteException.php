@@ -28,6 +28,11 @@ class VoteException extends CustomException
         return new self('Type de vote invalide', 400);
     }
 
+    public static function candidateNotEligibleForRound(): self
+    {
+        return new self('Ce candidat ne participe pas au tour de vote actif.', 422);
+    }
+
     public static function maxVotesExceeded(int $max): self
     {
         return new self("Vous ne pouvez voter que {$max} fois maximum", 400);

@@ -40,6 +40,23 @@ class ElectionResource extends JsonResource
             'payment_type' => $this->payment_type,
             'verification_mode' => $this->verification_mode,
             'has_categories' => $this->has_categories,
+            'auto_advance_rounds' => $this->auto_advance_rounds,
+            'rounds' => $this->whenLoaded('rounds', fn () => $this->rounds->map(fn ($round) => [
+                'uuid' => $round->uuid,
+                'round_number' => $round->round_number,
+                'candidates_to_advance' => $round->candidates_to_advance,
+                'starts_at' => $round->starts_at?->toIso8601String(),
+                'ends_at' => $round->ends_at?->toIso8601String(),
+                'status' => $round->status,
+                'results_calculated_at' => $round->results_calculated_at?->toIso8601String(),
+            ])),
+            'current_round' => $this->whenLoaded('activeRound', fn () => $this->activeRound ? [
+                'uuid' => $this->activeRound->uuid,
+                'round_number' => $this->activeRound->round_number,
+                'starts_at' => $this->activeRound->starts_at?->toIso8601String(),
+                'ends_at' => $this->activeRound->ends_at?->toIso8601String(),
+                'status' => $this->activeRound->status,
+            ] : null),
 
             'status' => $this->status->value,
             'status_label' => $this->status->label(),

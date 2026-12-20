@@ -99,6 +99,25 @@ class VotingServiceTest extends TestCase
         $this->assertEquals(1, $candidate->fresh()->vote_count);
     }
 
+    public function test_un_electeur_ne_peut_pas_voter_pour_un_candidat_non_qualifie_du_tour_actif(): void
+    {
+        $election = Election::factory()->ongoing()->create(['max_votes_per_user' => 1]);
+        $round = \App\Models\ElectionRound::create([
+            'uuid' => (string) Str::uuid(), 'election_id' => $election->id, 'round_number' => 2,
+            'candidates_to_advance' => null, 'starts_at' => now()->subMinute(),
+            'ends_at' => now()->addHour(), 'status' => 'active',
+        ]);
+        $qualified = Candidate::factory()->approved()->create(['election_id' => $election->id]);
+        $eliminated = Candidate::factory()->approved()->create(['election_id' => $election->id]);
+        $round->candidates()->attach($qualified->id, ['status' => 'eligible']);
+        $round->candidates()->attach($eliminated->id, ['status' => 'eliminated']);
+        $elector = Elector::factory()->create(['election_id' => $election->id]);
+        $session = $this->makeSession($election, $elector);
+
+        $this->expectException(VoteException::class);
+        $this->votingService->submitVote($elector, $election, $session, $this->makeDto([['candidate_id' => $eliminated->uuid]]));
+    }
+
     public function test_un_montant_multiple_exact_du_prix_calcule_la_bonne_quantite_de_voix(): void
     {
         // Régression : vérifie le calcul quantity = amount / vote_price,

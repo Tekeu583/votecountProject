@@ -16,6 +16,7 @@ class ResultSnapshot extends Model
     protected $fillable = [
         'uuid',
         'election_id',
+        'election_round_id',
         'snapshot',
         'created_at',
     ];
@@ -30,5 +31,10 @@ class ResultSnapshot extends Model
     public function election(): BelongsTo
     {
         return $this->belongsTo(Election::class);
+    }
+
+    public function round(): BelongsTo
+    {
+        return $this->belongsTo(ElectionRound::class, 'election_round_id');
     }
 }

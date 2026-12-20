@@ -3,6 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\Election;
+use App\Models\ElectionRound;
+use App\Services\RoundProgressionService;
 use App\Services\ResultService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -19,16 +21,22 @@ class CalculateElectionResults implements ShouldQueue
     public string $queue = 'high';
 
     protected Election $election;
+    protected ?ElectionRound $round;
 
-    public function __construct(Election $election)
+    public function __construct(Election $election, ?ElectionRound $round = null)
     {
         $this->election = $election;
+        $this->round = $round;
     }
 
-    public function handle(ResultService $resultService): void
+    public function handle(ResultService $resultService, RoundProgressionService $roundProgressionService): void
     {
-        Cache::lock("results_calculation_{$this->election->id}", 60)->get(function () use ($resultService) {
-            $resultService->calculateResults($this->election);
+        $lockKey = "results_calculation_{$this->election->id}_".($this->round?->id ?? 'legacy');
+        Cache::lock($lockKey, 60)->get(function () use ($resultService, $roundProgressionService) {
+            $resultService->calculateResults($this->election, $this->round);
+            if ($this->round) {
+                $roundProgressionService->afterResultsCalculated($this->round);
+            }
         });
     }
 }

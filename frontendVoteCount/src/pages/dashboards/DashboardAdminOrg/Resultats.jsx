@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import { FadeLoader } from 'react-spinners';
 import { useOrg } from '@hooks/useOrg';
 import { electionsApi, resultsApi } from '@services/api';
+import ElectionRoundsPanel from '@components/dashboard/ElectionRoundsPanel';
 
 const COLORS = ['#3B82F6', '#1F2937', '#9CA3AF', '#059669', '#DC2626', '#F59E0B'];
 const TOP_LIMIT = 5;
@@ -99,10 +100,9 @@ const Resultats = () => {
       const candidatesByUuid = Object.fromEntries((election.candidates ?? []).map((c) => [c.uuid, c]));
       setRows(
         results
-          .slice()
-          .sort((a, b) => (b.percentage ?? 0) - (a.percentage ?? 0))
-          .map((r, idx) => ({
-            rang: idx + 1,
+          .map((r) => ({
+            rang: r.rank,
+            categorie: r.category_name ?? '',
             candidat: candidatesByUuid[r.candidate_uuid]?.full_name ?? '—',
             voix: r.total_votes ?? 0,
             pourcentage: Math.round((r.percentage ?? 0) * 10) / 10,
@@ -156,8 +156,8 @@ const Resultats = () => {
 
     if (format === 'csv') {
       const csvContent =
-        "Rang,Candidat,Voix,Pourcentage\n" +
-        rows.map(r => `${r.rang},"${r.candidat}",${r.voix},${r.pourcentage}%`).join('\n');
+        "Catégorie,Rang,Candidat,Voix,Pourcentage\n" +
+        rows.map(r => `"${r.categorie}",${r.rang},"${r.candidat}",${r.voix},${r.pourcentage}%`).join('\n');
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       saveAs(blob, `${filename}.csv`);
@@ -165,6 +165,7 @@ const Resultats = () => {
     else if (format === 'excel') {
       const ws = XLSX.utils.json_to_sheet(rows.map(r => ({
         Rang: r.rang,
+        Catégorie: r.categorie,
         Candidat: r.candidat,
         Voix: r.voix,
         Pourcentage: `${r.pourcentage}%`,
@@ -181,8 +182,8 @@ const Resultats = () => {
 
       autoTable(doc, {
         startY: 30,
-        head: [['Rang', 'Candidat', 'Voix', 'Pourcentage']],
-        body: rows.map(r => [r.rang, r.candidat, r.voix, `${r.pourcentage}%`]),
+        head: [['Catégorie', 'Rang', 'Candidat', 'Voix', 'Pourcentage']],
+        body: rows.map(r => [r.categorie, r.rang, r.candidat, r.voix, `${r.pourcentage}%`]),
         theme: 'grid',
       });
 
@@ -272,6 +273,7 @@ const Resultats = () => {
               )}
             </div>
           </div>
+          {selectedElectionUuid && <ElectionRoundsPanel electionUuid={selectedElectionUuid} />}
         </div>
       </div>
 
@@ -354,6 +356,7 @@ const Resultats = () => {
                 <thead>
                   <tr className="bg-gray-50 border-b border-b-[var(--color-gray-light)]">
                     <th className="text-left py-2 px-2 font-medium text-gray-600 w-16">RANG</th>
+                    <th className="text-left py-2 px-2 font-medium text-gray-600">CATÉGORIE</th>
                     <th className="text-left py-2 px-2 font-medium text-gray-600">CANDIDAT</th>
                     <th className="text-left py-2 px-2 font-medium text-gray-600">VOIX</th>
                     <th className="text-left py-2 px-2 font-medium text-gray-600">POURCENTAGE</th>
@@ -361,12 +364,13 @@ const Resultats = () => {
                 </thead>
                 <tbody className="divide-y divide-[var(--color-gray-light)]">
                   {paginatedRows.map((item) => (
-                    <tr key={item.rang} className="hover:bg-gray-50">
+                    <tr key={`${item.categorie}-${item.candidat}`} className="hover:bg-gray-50">
                       <td className="px-2 py-2">
                         <div className="flex items-center justify-center w-9 h-9 rounded-full bg-[var(--color-gray-light)] text-gray-700 font-semibold text-lg">
                           {item.rang}
                         </div>
                       </td>
+                      <td className="px-2 py-2">{item.categorie || '—'}</td>
                       <td className="px-2 py-2 font-medium">{item.candidat}</td>
                       <td className="px-2 py-2 font-semibold">{item.voix}</td>
                       <td className="px-2 py-2">

@@ -33,8 +33,8 @@ class VotingService
     public function startSession(Election $election, Elector $elector, string $ip, array $deviceInfo): VoterSession
     {
         // Check if elector can vote
-
-        if (! $elector->canVote()) {
+        $round = $election->activeRound;
+        if (! $elector->canVote($round?->id)) {
             throw VoteException::maxVotesExceeded($elector->election->max_votes_per_user);
         }
 
@@ -65,10 +65,12 @@ class VotingService
     public function submitVote(Elector $elector, Election $election, VoterSession $session, VoteDTO $dto): Vote
     {
         return DB::transaction(function () use ($elector, $election, $session, $dto) {
+            $round = $election->activeRound;
 
             // Check max votes per user
             $userVotes = $elector->votes()
                 ->where('election_id', $election->id)
+                ->when($round, fn ($query) => $query->where('election_round_id', $round->id))
                 ->where('status', 'completed')
                 ->count();
 
@@ -119,7 +121,9 @@ class VotingService
             }
             // Create vote
             $vote = $this->voteRepository->create([
+                'uuid' => (string) Str::uuid(),
                 'election_id' => $election->id,
+                'election_round_id' => $round?->id,
                 'elector_id' => $elector->id,
                 'voter_session_id' => $session->id,
                 'ip_address' => $dto->ipAddress,
@@ -140,6 +144,13 @@ class VotingService
                 $candidate = Candidate::where('uuid', $item['candidate_uuid'] ?? $item['candidate_id'])
                     ->where('election_id', $election->id)
                     ->firstOrFail();
+
+                if ($round && ! $round->candidates()
+                    ->where('candidates.id', $candidate->id)
+                    ->wherePivot('status', 'eligible')
+                    ->exists()) {
+                    throw VoteException::candidateNotEligibleForRound();
+                }
 
                 VoteItem::create([
                     'vote_id' => $vote->id,

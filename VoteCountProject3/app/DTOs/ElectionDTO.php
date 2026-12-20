@@ -43,6 +43,8 @@ class ElectionDTO extends BaseDTO
         // ElectionService ne doit pas écraser une valeur existante avec null.
         public ?float $publicWeight = null,
         public ?float $juryWeight = null,
+        public array $rounds = [],
+        public ?bool $autoAdvanceRounds = null,
 
     ) {}
 
@@ -86,6 +88,8 @@ class ElectionDTO extends BaseDTO
 
             publicWeight: $request->has('public_weight') ? (float) $request->input('public_weight') : null,
             juryWeight: $request->has('jury_weight') ? (float) $request->input('jury_weight') : null,
+            rounds: $request->input('rounds', []),
+            autoAdvanceRounds: $request->has('auto_advance_rounds') ? $request->boolean('auto_advance_rounds') : null,
         );
     }
 }

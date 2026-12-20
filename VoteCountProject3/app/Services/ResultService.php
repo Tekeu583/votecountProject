@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Events\ResultsCalculated;
 use App\Models\Candidate;
 use App\Models\Election;
+use App\Models\ElectionRound;
 use App\Models\Result;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -13,55 +14,100 @@ class ResultService
 {
     public function __construct(protected IrvTabulationService $irvTabulationService) {}
 
-    public function calculateResults(Election $election): void
+    public function calculateResults(Election $election, ?ElectionRound $round = null): void
     {
-        DB::transaction(function () use ($election) {
+        $round ??= $election->rounds()->where('status', 'closed')->latest('round_number')->first()
+            ?? $election->rounds()->latest('round_number')->first();
+
+        DB::transaction(function () use ($election, $round) {
             // Clear previous results
-            Result::where('election_id', $election->id)->delete();
+            Result::where('election_id', $election->id)->when($round, fn ($query) => $query->where('election_round_id', $round->id))->delete();
 
-            $candidates = $election->candidates()->approved()->get();
-            $irv = null;
+            $candidates = $round
+                ? $round->candidates()->wherePivot('status', 'eligible')->approved()->with('category')->get()
+                : $election->candidates()->approved()->with('category')->get();
+            $irvByCategory = [];
 
-            if ($election->vote_type->value === 'ranked') {
-                $irv = $this->irvTabulationService->tabulate($election, $candidates);
-                $results = $this->buildRankedResults($irv, $candidates);
+            if ($election->has_categories) {
+                $candidateGroups = $candidates->groupBy(fn (Candidate $candidate) => $candidate->category_id ?? 'uncategorized');
             } else {
+                $candidateGroups = collect(['all' => $candidates]);
+            }
+
+            if ($election->vote_type->value !== 'ranked') {
                 // Agrégats précalculés une seule fois pour TOUTE l'élection
                 // (au lieu de re-requêter, à l'identique, pour chaque candidat
                 // dans la boucle ci-dessous — le nombre de requêtes ne dépend
                 // plus du nombre de candidats).
-                $voteAggregates = $this->voteAggregatesByCandidate($election);
+                $voteAggregates = $this->voteAggregatesByCandidate($election, $round);
                 $totalValidVotes = (int) ($voteAggregates->sum('total_quantity'));
                 $criteria = $election->vote_type->value === 'weighted'
                     ? $election->juryCriteria()->get(['id', 'weight', 'max_score'])
                     : collect();
                 $juryAverages = $criteria->isNotEmpty()
-                    ? $this->juryScoreAveragesByCandidateAndCriteria($election)
+                    ? $this->juryScoreAveragesByCandidateAndCriteria($election, $round)
                     : collect();
 
-                $results = [];
-                foreach ($candidates as $candidate) {
-                    $results[] = $this->calculateCandidateResult(
-                        $election,
-                        $candidate,
-                        $voteAggregates->get($candidate->id),
-                        $totalValidVotes,
-                        $criteria,
-                        $juryAverages->get($candidate->id, collect())
-                    );
-                }
+                $allResults = [];
+                foreach ($candidateGroups as $groupCandidates) {
+                    $groupTotalVotes = $election->has_categories
+                        ? (int) $groupCandidates->sum(fn (Candidate $candidate) => (int) ($voteAggregates->get($candidate->id)->total_quantity ?? 0))
+                        : $totalValidVotes;
+                    $groupResults = [];
 
-                // Calculate rankings
-                usort($results, function ($a, $b) {
-                    return $b['final_score'] <=> $a['final_score'];
-                });
+                    foreach ($groupCandidates as $candidate) {
+                        $groupResults[] = $this->withCategoryData($this->calculateCandidateResult(
+                            $election,
+                            $candidate,
+                            $voteAggregates->get($candidate->id),
+                            $groupTotalVotes,
+                            $criteria,
+                            $juryAverages->get($candidate->id, collect())
+                        ), $candidate);
+                    }
+
+                    usort($groupResults, fn ($a, $b) => $b['final_score'] <=> $a['final_score']);
+                    foreach ($groupResults as $index => &$resultData) {
+                        $resultData['rank'] = $index + 1;
+                    }
+                    unset($resultData);
+                    $allResults = array_merge($allResults, $groupResults);
+                }
             }
 
-            foreach ($results as $index => $resultData) {
-                $rank = $index + 1;
+            if ($election->vote_type->value === 'ranked') {
+                $allResults = [];
+                foreach ($candidateGroups as $groupCandidates) {
+                    $irv = $this->irvTabulationService->tabulate($election, $groupCandidates, $round);
+                    $groupResults = $this->buildRankedResults($irv, $groupCandidates);
+                    foreach ($groupResults as $index => &$resultData) {
+                        $resultData = $this->withCategoryData($resultData, $groupCandidates->firstWhere('id', $resultData['candidate_id']));
+                        $resultData['rank'] = $index + 1;
+                    }
+                    unset($resultData);
+                    $allResults = array_merge($allResults, $groupResults);
+
+                    if ($election->has_categories) {
+                        $category = $groupCandidates->first()?->category;
+                        $irvByCategory[] = [
+                            'category_uuid' => $category?->uuid,
+                            'category_name' => $category?->name ?? 'Sans catégorie',
+                            ...$irv,
+                        ];
+                    } else {
+                        $irvByCategory = $irv;
+                    }
+                }
+            }
+
+            $results = $allResults;
+
+            foreach ($results as $resultData) {
+                $rank = $resultData['rank'];
 
                 Result::create([
                     'election_id' => $election->id,
+                    'election_round_id' => $round?->id,
                     'candidate_id' => $resultData['candidate_id'],
                     'total_votes' => $resultData['total_votes'],
                     'public_votes' => $resultData['public_votes'],
@@ -85,20 +131,22 @@ class ResultService
 
             // Create snapshot - pour ranked, on enveloppe avec la trace d'audit
             // IRV (rounds, départages) sans changer le format des autres types.
-            $snapshotPayload = $irv !== null
+            $snapshotPayload = $election->vote_type->value === 'ranked'
                 ? [
                     'results' => $results,
-                    'irv' => [
-                        'rounds' => $irv['rounds'],
-                        'final_tie_break' => $irv['final_tie_break'],
-                        'first_choice_counts' => $irv['first_choice_counts'],
-                        'total_ballots' => $irv['total_ballots'],
-                        'winner_candidate_id' => $irv['winner_candidate_id'],
+                    'irv' => $election->has_categories ? null : [
+                        'rounds' => $irvByCategory['rounds'],
+                        'final_tie_break' => $irvByCategory['final_tie_break'],
+                        'first_choice_counts' => $irvByCategory['first_choice_counts'],
+                        'total_ballots' => $irvByCategory['total_ballots'],
+                        'winner_candidate_id' => $irvByCategory['winner_candidate_id'],
                     ],
+                    'irv_by_category' => $election->has_categories ? $irvByCategory : null,
                 ]
                 : $results;
 
             $election->resultSnapshots()->create([
+                'election_round_id' => $round?->id,
                 'snapshot' => $snapshotPayload,
                 'created_at' => now(),
             ]);
@@ -107,16 +155,25 @@ class ResultService
         });
     }
 
+    private function withCategoryData(array $result, Candidate $candidate): array
+    {
+        $result['category_uuid'] = $candidate->category?->uuid;
+        $result['category_name'] = $candidate->category?->name;
+
+        return $result;
+    }
+
     /**
      * SUM(quantity) et AVG(score) des vote_items complétés, groupés par
      * candidat, en une seule requête pour toute l'élection.
      */
-    protected function voteAggregatesByCandidate(Election $election): Collection
+    protected function voteAggregatesByCandidate(Election $election, ?ElectionRound $round = null): Collection
     {
         return DB::table('vote_items')
             ->join('votes', 'vote_items.vote_id', '=', 'votes.id')
             ->where('votes.election_id', $election->id)
             ->where('votes.status', 'completed')
+            ->when($round, fn ($query) => $query->where('votes.election_round_id', $round->id))
             ->select('vote_items.candidate_id')
             ->selectRaw('SUM(vote_items.quantity) as total_quantity')
             ->selectRaw('AVG(vote_items.score) as avg_score')
@@ -131,10 +188,11 @@ class ResultService
      *
      * @return Collection<int, Collection<int, float>>
      */
-    protected function juryScoreAveragesByCandidateAndCriteria(Election $election): Collection
+    protected function juryScoreAveragesByCandidateAndCriteria(Election $election, ?ElectionRound $round = null): Collection
     {
         return DB::table('jury_scores')
             ->where('election_id', $election->id)
+            ->when($round, fn ($query) => $query->where('election_round_id', $round->id))
             ->select('candidate_id', 'criteria_id')
             ->selectRaw('AVG(score) as avg_score')
             ->groupBy('candidate_id', 'criteria_id')

@@ -145,10 +145,11 @@ class Elector extends Model
 
     // ========== HELPERS ==========
 
-    public function markAsVoted(): void
+    public function markAsVoted(?int $roundId = null): void
     {
         $votesUsed = $this->votes()
             ->where('election_id', $this->election_id)
+            ->when($roundId, fn ($query) => $query->where('election_round_id', $roundId))
             ->where('status', 'completed')
             ->count();
 
@@ -172,10 +173,11 @@ class Elector extends Model
         $this->save();
     }
 
-    public function canVote(): bool
+    public function canVote(?int $roundId = null): bool
     {
         $votesUsed = $this->votes()
             ->where('election_id', $this->election_id)
+            ->when($roundId, fn ($query) => $query->where('election_round_id', $roundId))
             ->where('status', 'completed')
             ->count();
 

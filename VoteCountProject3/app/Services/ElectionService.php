@@ -10,12 +10,14 @@ use App\Events\ElectionStarted;
 use App\Exceptions\ElectionException;
 use App\Jobs\CalculateElectionResults;
 use App\Models\Election;
+use App\Models\ElectionRound;
 use App\Models\Organization;
 use App\Models\User;
 use App\Repositories\Contracts\ElectionRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ElectionService
@@ -73,7 +75,7 @@ class ElectionService
         // Généré une seule fois, à la création — jamais régénéré après.
         $voterCode = $dto->electionMode === 'private' ? generate_voter_code() : null;
 
-        return $this->electionRepository->create([
+        $election = $this->electionRepository->create([
             'organization_id'        => $organization->id,
             'created_by'             => $creator->id,
             'uuid'                   => Str::uuid()->toString(),
@@ -107,7 +109,12 @@ class ElectionService
             'status'                 => ElectionStatus::DRAFT->value,
             'public_weight'          => $dto->publicWeight ?? 1.0,
             'jury_weight'            => $dto->juryWeight ?? 0.0,
+            'auto_advance_rounds'    => $dto->autoAdvanceRounds ?? false,
         ]);
+
+        $this->replaceRoundConfiguration($election, $dto);
+
+        return $election;
     }
 
     public function create(Organization $organization, User $creator, ElectionDTO $dto): Election
@@ -180,7 +187,10 @@ class ElectionService
             'has_categories'     => $dto->hasCategories,
             'public_weight'      => $dto->publicWeight ?? 1.0,
             'jury_weight'        => $dto->juryWeight ?? 0.0,
+            'auto_advance_rounds' => $dto->autoAdvanceRounds ?? false,
         ]);
+
+        $this->replaceRoundConfiguration($election, $dto);
 
         // Create settings
         if ($dto->settings) {
@@ -244,6 +254,7 @@ class ElectionService
             'allow_guest_vote'    => $dto->allowGuestVote     ?? $election->allow_guest_vote,
             'otp_required'        => $dto->otpRequired        ?? $election->otp_required,
             'has_categories'      => $dto->hasCategories      ?? $election->has_categories,
+            'auto_advance_rounds' => $dto->autoAdvanceRounds ?? ($election->auto_advance_rounds ?? false),
 
             // Phase de candidature
             'accepts_candidates'  => $dto->acceptsCandidates  ?? $election->accepts_candidates,
@@ -256,6 +267,10 @@ class ElectionService
 
         $election->save();
 
+        if ($election->status->value === 'draft' && $dto->rounds !== []) {
+            $this->replaceRoundConfiguration($election, $dto);
+        }
+
         return $election;
     }
 
@@ -266,6 +281,48 @@ class ElectionService
     public function updateDraft(Election $election, ElectionDTO $dto): Election
     {
         return $this->update($election, $dto);
+    }
+
+    private function replaceRoundConfiguration(Election $election, ElectionDTO $dto): void
+    {
+        $rounds = $dto->rounds;
+        if ($rounds === []) {
+            $rounds = [[
+                'starts_at' => $dto->startAt,
+                'ends_at' => $dto->endAt,
+                'candidates_to_advance' => null,
+            ]];
+        }
+
+        DB::transaction(function () use ($election, $rounds): void {
+            $election->rounds()->delete();
+            foreach (array_values($rounds) as $index => $roundData) {
+                $election->rounds()->create([
+                    'uuid' => Str::uuid()->toString(),
+                    'round_number' => $index + 1,
+                    'candidates_to_advance' => $roundData['candidates_to_advance'] ?? null,
+                    'starts_at' => $roundData['starts_at'],
+                    'ends_at' => $roundData['ends_at'],
+                    'status' => 'scheduled',
+                ]);
+            }
+
+            $election->update([
+                'start_at' => $rounds[0]['starts_at'],
+                'end_at' => $rounds[array_key_last($rounds)]['ends_at'],
+            ]);
+        });
+    }
+
+    private function syncInitialRoundCandidates(Election $election, ?ElectionRound $round = null): void
+    {
+        $round ??= $election->rounds()->where('round_number', 1)->first();
+        if (! $round) {
+            return;
+        }
+
+        $candidateIds = $election->candidates()->approved()->pluck('candidates.id')->all();
+        $round->candidates()->sync(collect($candidateIds)->mapWithKeys(fn ($id) => [$id => ['status' => 'eligible']])->all());
     }
 
     public function publish(Election $election): void
@@ -302,6 +359,7 @@ class ElectionService
             }
         }
         if ($election->accepts_candidates) {
+            $this->syncInitialRoundCandidates($election);
             $election->publish();
             event(new ElectionPublished($election));
             return;
@@ -317,6 +375,7 @@ class ElectionService
                     . 'Ajoutez des candidats, ou activez les candidatures publiques depuis les paramètres de l\'élection.'
             );
         }
+        $this->syncInitialRoundCandidates($election);
         $election->publish();
 
         event(new ElectionPublished($election));
@@ -334,7 +393,44 @@ class ElectionService
 
         $election->start();
 
+        $firstRound = $election->rounds()->where('round_number', 1)->first();
+        if ($firstRound) {
+            $firstRound->update(['status' => 'active']);
+            $this->syncInitialRoundCandidates($election, $firstRound);
+        }
+
         event(new ElectionStarted($election));
+    }
+
+    public function startRound(ElectionRound $round): void
+    {
+        if ($round->status !== 'scheduled') {
+            throw new \DomainException('Ce tour n’est pas en attente de démarrage.');
+        }
+        if ($round->starts_at > now() || $round->ends_at <= now()) {
+            throw new \DomainException('La période configurée de ce tour n’est pas ouverte.');
+        }
+        if ($round->round_number > 1 && $round->previousRound()?->status !== 'completed') {
+            throw new \DomainException('Le tour précédent doit être calculé et ses qualifications résolues.');
+        }
+        if ($round->candidates()->wherePivot('status', 'eligible')->count() < 2) {
+            throw new \DomainException('Au moins deux candidats qualifiés sont requis pour démarrer ce tour.');
+        }
+
+        $round->update(['status' => 'active']);
+        if ($round->election->status->value !== 'ongoing') {
+            $round->election->start();
+        }
+    }
+
+    public function closeRound(ElectionRound $round): void
+    {
+        if ($round->status !== 'active') {
+            throw new \DomainException('Seul un tour actif peut être clôturé.');
+        }
+
+        $round->update(['status' => 'closed']);
+        dispatch(new CalculateElectionResults($round->election, $round));
     }
 
     public function end(Election $election): void
@@ -343,10 +439,13 @@ class ElectionService
             throw ElectionException::invalidStatus();
         }
 
-        $election->close();
-
-        // Dispatch result calculation job
-        dispatch(new CalculateElectionResults($election));
+        $activeRound = $election->activeRound;
+        if ($activeRound) {
+            $this->closeRound($activeRound);
+        } else {
+            $election->close();
+            dispatch(new CalculateElectionResults($election));
+        }
 
         event(new ElectionEnded($election));
     }

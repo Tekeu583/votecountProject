@@ -127,6 +127,8 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
 
         public_weight_pct: initialData.public_weight != null ? Math.round(initialData.public_weight * 100) : 100,
         jury_weight_pct: initialData.jury_weight != null ? Math.round(initialData.jury_weight * 100) : 0,
+        rounds: initialData.rounds ?? [],
+        auto_advance_rounds: initialData.auto_advance_rounds ?? false,
     });
 
     const [errors, setErrors] = useState({});
@@ -259,6 +261,15 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
         dataToSend.end_at = toUtcIso(dataToSend.end_at);
         dataToSend.candidacy_start_at = toUtcIso(dataToSend.candidacy_start_at);
         dataToSend.candidacy_end_at = toUtcIso(dataToSend.candidacy_end_at);
+        if (dataToSend.rounds.length > 0) {
+            dataToSend.rounds = dataToSend.rounds.map((round) => ({
+                ...round,
+                starts_at: toUtcIso(round.starts_at),
+                ends_at: toUtcIso(round.ends_at),
+                candidates_to_advance: Number(round.candidates_to_advance),
+            }));
+            dataToSend.rounds[dataToSend.rounds.length - 1].candidates_to_advance = null;
+        }
 
         // Le backend attend des fractions 0-1, pas des pourcentages.
         delete dataToSend.public_weight_pct;
@@ -604,6 +615,34 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
                         </div>
                     </div>
                 </div>
+
+                <section className="border border-gray-light rounded-md p-6 space-y-4">
+                    <div>
+                        <h2 className="font-semibold text-dark">Tours de l’élection</h2>
+                        <p className="text-sm text-gray mt-1">Un seul tour conserve la période de vote ci-dessus. Pour plusieurs tours, définissez leurs dates et le nombre de candidats qualifiés.</p>
+                    </div>
+                    <label className="block max-w-xs text-sm font-medium text-dark">Nombre de tours
+                        <input type="number" min="1" max="10" value={Math.max(1, (form.rounds?.length ?? 0) || 1)} onChange={(event) => {
+                            const count = Math.max(1, Math.min(10, Number(event.target.value) || 1));
+                            setForm((current) => ({ ...current, rounds: count === 1 ? [] : Array.from({ length: count }, (_, index) => current.rounds[index] ?? ({ starts_at: '', ends_at: '', candidates_to_advance: '' })) }));
+                        }} className="mt-1 w-full px-4 py-3 border border-gray-light rounded-md" />
+                    </label>
+                    {(form.rounds?.length ?? 0) > 0 && <>
+                        {form.rounds.map((round, index) => <div key={index} className="grid md:grid-cols-3 gap-3 border-t border-gray-light pt-4">
+                            <div className="md:col-span-3 font-medium text-sm">Tour {index + 1}</div>
+                            <label className="text-xs text-gray">Début
+                                <input type="datetime-local" required value={round.starts_at} onChange={(event) => setForm((current) => ({ ...current, rounds: current.rounds.map((item, i) => i === index ? { ...item, starts_at: event.target.value } : item) }))} className="mt-1 w-full px-3 py-2 border border-gray-light rounded-md" />
+                            </label>
+                            <label className="text-xs text-gray">Fin
+                                <input type="datetime-local" required value={round.ends_at} onChange={(event) => setForm((current) => ({ ...current, rounds: current.rounds.map((item, i) => i === index ? { ...item, ends_at: event.target.value } : item) }))} className="mt-1 w-full px-3 py-2 border border-gray-light rounded-md" />
+                            </label>
+                            {index < form.rounds.length - 1 && <label className="text-xs text-gray">Qualifiés pour le tour suivant
+                                <input type="number" min="1" required value={round.candidates_to_advance} onChange={(event) => setForm((current) => ({ ...current, rounds: current.rounds.map((item, i) => i === index ? { ...item, candidates_to_advance: event.target.value } : item) }))} className="mt-1 w-full px-3 py-2 border border-gray-light rounded-md" />
+                            </label>}
+                        </div>)}
+                        <label className="flex items-center gap-3 text-sm text-dark"><input type="checkbox" checked={form.auto_advance_rounds} onChange={(event) => setForm((current) => ({ ...current, auto_advance_rounds: event.target.checked }))} />Démarrer automatiquement les tours suivants à leur date prévue</label>
+                    </>}
+                </section>
 
                 {/* Candidatures publiques */}
                 {isPublic && (

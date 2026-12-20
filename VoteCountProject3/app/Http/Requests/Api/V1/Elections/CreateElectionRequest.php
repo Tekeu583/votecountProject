@@ -56,6 +56,11 @@ class CreateElectionRequest extends FormRequest
             ],
             'max_candidates'     => ['sometimes', 'integer', 'min:0'],
             'has_categories'     => ['sometimes', 'boolean'],
+            'auto_advance_rounds' => ['sometimes', 'boolean'],
+            'rounds' => ['sometimes', 'array', 'min:1', 'max:10'],
+            'rounds.*.starts_at' => ['required_with:rounds', 'date', 'after:now'],
+            'rounds.*.ends_at' => ['required_with:rounds', 'date'],
+            'rounds.*.candidates_to_advance' => ['nullable', 'integer', 'min:1', 'max:500'],
 
             'public_weight' => ['sometimes', 'numeric', 'min:0', 'max:1'],
             'jury_weight'   => ['sometimes', 'numeric', 'min:0', 'max:1'],
@@ -84,6 +89,36 @@ class CreateElectionRequest extends FormRequest
                 $juryWeight = (float) ($this->input('jury_weight') ?? 0);
                 if (abs(($publicWeight + $juryWeight) - 1.0) > 0.001) {
                     $validator->errors()->add('jury_weight', 'La somme de public_weight et jury_weight doit être égale à 1.');
+                }
+            }
+
+            $rounds = $this->input('rounds', []);
+            if (! is_array($rounds) || count($rounds) < 2) {
+                return;
+            }
+
+            foreach (array_values($rounds) as $index => $round) {
+                if (! is_array($round) || empty($round['starts_at']) || empty($round['ends_at'])) {
+                    continue;
+                }
+
+                if (\Carbon\Carbon::parse($round['ends_at'])->lte(\Carbon\Carbon::parse($round['starts_at']))) {
+                    $validator->errors()->add("rounds.{$index}.ends_at", 'La fin du tour doit être après son début.');
+                }
+
+                $isLastRound = $index === count($rounds) - 1;
+                if (! $isLastRound && empty($round['candidates_to_advance'])) {
+                    $validator->errors()->add("rounds.{$index}.candidates_to_advance", 'Indiquez le nombre de candidats qualifiés pour le tour suivant.');
+                }
+                if ($isLastRound && ! empty($round['candidates_to_advance'])) {
+                    $validator->errors()->add("rounds.{$index}.candidates_to_advance", 'Le dernier tour ne qualifie pas de candidats pour un tour suivant.');
+                }
+
+                if ($index > 0) {
+                    $previous = $rounds[$index - 1];
+                    if (! empty($previous['ends_at']) && \Carbon\Carbon::parse($round['starts_at'])->lte(\Carbon\Carbon::parse($previous['ends_at']))) {
+                        $validator->errors()->add("rounds.{$index}.starts_at", 'Un tour doit commencer après la fin du tour précédent.');
+                    }
                 }
             }
         });

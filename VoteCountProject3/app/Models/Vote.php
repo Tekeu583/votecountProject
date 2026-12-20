@@ -26,6 +26,7 @@ class Vote extends Model
     protected $fillable = [
         'uuid',
         'election_id',
+        'election_round_id',
         'elector_id',
         'voter_session_id',
         'ip_address',
@@ -77,6 +78,11 @@ class Vote extends Model
     public function election(): BelongsTo
     {
         return $this->belongsTo(Election::class);
+    }
+
+    public function round(): BelongsTo
+    {
+        return $this->belongsTo(ElectionRound::class, 'election_round_id');
     }
 
     public function elector(): BelongsTo
@@ -160,7 +166,7 @@ class Vote extends Model
         $this->save();
 
         // Update elector
-        $this->elector->markAsVoted();
+        $this->elector->markAsVoted($this->election_round_id);
 
         // Update election stats
         $this->election->increment('total_votes');

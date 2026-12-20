@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Election;
+use App\Models\ElectionRound;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -19,11 +20,11 @@ use Illuminate\Support\Facades\DB;
  */
 class IrvTabulationService
 {
-    public function tabulate(Election $election, Collection $candidates): array
+    public function tabulate(Election $election, Collection $candidates, ?ElectionRound $round = null): array
     {
         $candidateIds = $candidates->pluck('id')->all();
 
-        $ballots = $this->loadBallots($election, $candidateIds);
+        $ballots = $this->loadBallots($election, $candidateIds, $round);
 
         if (count($candidateIds) <= 1) {
             return $this->trivialResult($candidateIds, $ballots);
@@ -143,12 +144,13 @@ class IrvTabulationService
         ];
     }
 
-    private function loadBallots(Election $election, array $candidateIds): Collection
+    private function loadBallots(Election $election, array $candidateIds, ?ElectionRound $round = null): Collection
     {
         $rows = DB::table('vote_items')
             ->join('votes', 'vote_items.vote_id', '=', 'votes.id')
             ->where('votes.election_id', $election->id)
             ->where('votes.status', 'completed')
+            ->when($round, fn ($query) => $query->where('votes.election_round_id', $round->id))
             ->whereIn('vote_items.candidate_id', $candidateIds)
             ->orderBy('vote_items.vote_id')
             ->orderBy('vote_items.rank_position')

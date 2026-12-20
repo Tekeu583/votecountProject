@@ -75,6 +75,11 @@ export const electionsApi = {
     // Reprendre (relance une élection suspendue)
     resume: (uuid) => api.post(`${V1}/elections/${uuid}/resume`),
 
+    getRounds: (uuid) => api.get(`${V1}/elections/${uuid}/rounds`),
+    updateRound: (uuid, roundUuid, data) => api.patch(`${V1}/elections/${uuid}/rounds/${roundUuid}`, data),
+    startRound: (uuid, roundUuid) => api.post(`${V1}/elections/${uuid}/rounds/${roundUuid}/start`),
+    resolveRoundTie: (uuid, roundUuid, selectedCandidateUuids) => api.post(`${V1}/elections/${uuid}/rounds/${roundUuid}/resolve-tie`, { selected_candidate_uuids: selectedCandidateUuids }),
+
     // Statistiques
     statistics: (uuid) => api.get(`${V1}/elections/${uuid}/statistics`),
     /**

@@ -16,6 +16,7 @@ class Result extends Model
     protected $fillable = [
         'uuid',
         'election_id',
+        'election_round_id',
         'candidate_id',
         'total_votes',
         'public_votes',
@@ -51,6 +52,11 @@ class Result extends Model
     public function election(): BelongsTo
     {
         return $this->belongsTo(Election::class);
+    }
+
+    public function round(): BelongsTo
+    {
+        return $this->belongsTo(ElectionRound::class, 'election_round_id');
     }
 
     public function candidate(): BelongsTo

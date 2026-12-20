@@ -58,7 +58,7 @@ const PortailVote = () => {
     const canShowResults = electionData?.public_results === true;
 
     const { liveScores, connected } = useLiveResults(
-        electionData?.id,
+        electionData?.uuid,
         liveEnabled,
         electionData?.live_scores
     );
@@ -290,6 +290,7 @@ const PortailVote = () => {
                     <div>
                         <h2 className="text-3xl font-bold text-gray-900">Candidates en Compétition</h2>
                         <p className="text-gray-600 mt-1">
+                            {electionData?.current_round?.round_number && <span className="inline-flex mr-2 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Tour {electionData.current_round.round_number}</span>}
                             {filteredCandidates.length} candidat{filteredCandidates.length > 1 ? 's' : ''}
                             {liveEnabled && liveScores ? ' — classement en temps réel' : ''}
                             {isClosed && finalScores ? ' — résultats définitifs' : ''}

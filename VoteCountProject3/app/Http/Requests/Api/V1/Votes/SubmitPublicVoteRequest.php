@@ -15,12 +15,15 @@ class SubmitPublicVoteRequest extends FormRequest
     public function rules(): array
     {
         $election = $this->route('election');
+        $eligibleCandidates = $election?->getCandidatesForCurrentRound();
+        $eligibleCandidateUuids = $eligibleCandidates?->pluck('uuid')->all() ?? [];
+        $eligibleCandidateCount = count($eligibleCandidateUuids);
         // Nombre d'items autorisés selon le vote_type
         $maxItems = match ($election?->vote_type?->value ?? 'single') {
             'single'   => 1,
             'multiple' => $election->max_choices ?? 50,
-            'ranked'   => $election->candidates()->approved()->count(),
-            'score'    => $election->candidates()->approved()->count(),
+            'ranked'   => $eligibleCandidateCount,
+            'score'    => $eligibleCandidateCount,
             'weighted' => 1,
             default    => 1,
         };
@@ -42,9 +45,10 @@ class SubmitPublicVoteRequest extends FormRequest
             'items.*.candidate_id' => [
                 'required',
                 'string',
-                Rule::exists('candidates', 'uuid')->where(function ($query) use ($election) {
+                Rule::exists('candidates', 'uuid')->where(function ($query) use ($election, $eligibleCandidateUuids) {
                     $query->where('election_id', $election?->id)
-                        ->where('status', 'approved');
+                        ->where('status', 'approved')
+                        ->whereIn('uuid', $eligibleCandidateUuids);
                 }),
             ],
 

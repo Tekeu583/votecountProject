@@ -60,9 +60,10 @@ class VoterFingerprintService
      * Double vérification : Cache (fast path) + DB (source de vérité).
      *
      */
-    public function getVoteCount(string $fingerprint, int $electionId): int
+    public function getVoteCount(string $fingerprint, int $electionId, ?int $roundId = null): int
     {
-        $cacheKey = "vote_count_fp_{$electionId}_{$fingerprint}";
+        $roundCacheKey = $roundId ?? 'all';
+        $cacheKey = "vote_count_fp_{$electionId}_{$roundCacheKey}_{$fingerprint}";
 
         // Fast path Redis — on cache le compteur
         if (Cache::has($cacheKey)) {
@@ -81,6 +82,7 @@ class VoterFingerprintService
 
         $count = $elector->votes()
             ->where('election_id', $electionId)
+            ->when($roundId, fn ($query) => $query->where('election_round_id', $roundId))
             ->where('status', 'completed')
             ->count();
 
@@ -93,17 +95,18 @@ class VoterFingerprintService
      * Vérifie si ce fingerprint a déjà voté dans cette élection.
      * Double vérification : Cache (fast path) + DB (source de vérité).
      */
-    public function hasAlreadyVoted(string $fingerprint, int $electionId, int $max = 1): bool
+    public function hasAlreadyVoted(string $fingerprint, int $electionId, int $max = 1, ?int $roundId = null): bool
     {
-        return $this->getVoteCount($fingerprint, $electionId) >= $max;
+        return $this->getVoteCount($fingerprint, $electionId, $roundId) >= $max;
     }
 
     /**
      * Invalide le cache après un vote réussi.
      */
-    public function markAsVoted(string $fingerprint, int $electionId): void
+    public function markAsVoted(string $fingerprint, int $electionId, ?int $roundId = null): void
     {
-        $cacheKey = "vote_count_fp_{$electionId}_{$fingerprint}";
+        $roundCacheKey = $roundId ?? 'all';
+        $cacheKey = "vote_count_fp_{$electionId}_{$roundCacheKey}_{$fingerprint}";
         $current = (int) Cache::get($cacheKey, 0);
         Cache::put($cacheKey, $current + 1, now()->addMinutes(5));
     }

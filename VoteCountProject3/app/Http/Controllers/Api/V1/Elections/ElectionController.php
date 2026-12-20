@@ -82,8 +82,19 @@ class ElectionController extends BaseApiController
      */
     public function getCategoryDetails(Election $election, Category $category): JsonResponse
     {
-        $category->load(['candidates' => function ($query) use ($election) {
+        if (! $election->has_categories
+            || $category->election_id !== $election->id
+            || $category->status !== 'active') {
+            return $this->notFound('Cette catégorie n’est pas disponible pour cette élection.');
+        }
+
+        $currentRound = $election->activeRound;
+        $eligibleIds = $currentRound?->candidates()->wherePivot('status', 'eligible')->pluck('candidates.id')->all();
+        $category->load(['candidates' => function ($query) use ($election, $eligibleIds) {
             $query->where('election_id', $election->id)->approved();
+            if ($eligibleIds !== null) {
+                $query->whereIn('candidates.id', $eligibleIds);
+            }
         }]);
 
         return response()->json([
@@ -111,9 +122,19 @@ class ElectionController extends BaseApiController
      */
     public function getElectionWithCategories(Election $election): JsonResponse
     {
+        if (! $election->has_categories) {
+            return $this->error('Cette élection ne possède pas de catégories.', null, 422);
+        }
+
+        $currentRound = $election->activeRound;
+        $eligibleIds = $currentRound?->candidates()->wherePivot('status', 'eligible')->pluck('candidates.id')->all();
         $categories = $election->categories()
-            ->with(['candidates' => function ($query) use ($election) {
+            ->where('status', 'active')
+            ->with(['candidates' => function ($query) use ($election, $eligibleIds) {
                 $query->where('election_id', $election->id)->approved();
+                if ($eligibleIds !== null) {
+                    $query->whereIn('candidates.id', $eligibleIds);
+                }
             }])
             ->get()
             ->map(function ($category) {
@@ -188,9 +209,12 @@ class ElectionController extends BaseApiController
             return $this->error("Cette élection n'est pas encore disponible", null, 403);
         }
         // Choisir le tri selon que le dépouillement a eu lieu
+        $currentRound = $election->activeRound;
+        $eligibleIds = $currentRound?->candidates()->wherePivot('status', 'eligible')->pluck('candidates.id')->all();
         $candidatesQuery = $election->candidates()
             ->approved()
             ->with('category')
+            ->when($eligibleIds !== null, fn ($query) => $query->whereIn('candidates.id', $eligibleIds))
             ->orderByRaw('
             CASE
                 WHEN rank IS NOT NULL THEN rank
@@ -199,6 +223,7 @@ class ElectionController extends BaseApiController
         ');
 
         $election->setRelation('candidates', $candidatesQuery->get());
+        $election->loadMissing(['rounds', 'activeRound']);
 
         $election->load([
             'organization' => fn ($q) => $q->with(['subscriptionPlan', 'owner', 'subscriptions'])->withCount(['elections', 'users']),
@@ -393,6 +418,7 @@ class ElectionController extends BaseApiController
         ');
 
         $election->setRelation('candidates', $candidatesQuery->get());
+        $election->loadMissing(['rounds', 'activeRound']);
 
         $election->load([
             'organization' => fn ($q) => $q->with(['subscriptionPlan', 'owner', 'subscriptions'])->withCount(['elections', 'users']),

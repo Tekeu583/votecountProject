@@ -43,11 +43,63 @@ class ProcessElectionLifecycle extends Command
         }
 
         $this->startDueElections($electionService, $isDryRun);
+        $this->startDueRounds($electionService, $isDryRun);
+        $this->closeExpiredRounds($electionService, $isDryRun);
         $this->closeExpiredElections($electionService, $isDryRun);
 
         $this->info('Traitement du cycle de vie des élections terminé.');
 
         return self::SUCCESS;
+    }
+
+    protected function startDueRounds(ElectionService $electionService, bool $isDryRun): void
+    {
+        $rounds = \App\Models\ElectionRound::query()
+            ->where('round_number', '>', 1)
+            ->where('status', 'scheduled')
+            ->where('starts_at', '<=', now())
+            ->where('ends_at', '>', now())
+            ->whereHas('election', fn ($query) => $query->where('status', 'ongoing')->where('auto_advance_rounds', true))
+            ->get()
+            ->filter(fn ($round) => $round->previousRound()?->status === 'completed');
+
+        foreach ($rounds as $round) {
+            if ($isDryRun) {
+                continue;
+            }
+
+            try {
+                $electionService->startRound($round);
+            } catch (\Throwable $e) {
+                Log::error('Failed to auto-start election round', [
+                    'round_uuid' => $round->uuid,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+    }
+
+    protected function closeExpiredRounds(ElectionService $electionService, bool $isDryRun): void
+    {
+        $rounds = \App\Models\ElectionRound::query()
+            ->where('status', 'active')
+            ->where('ends_at', '<=', now())
+            ->get();
+
+        foreach ($rounds as $round) {
+            if ($isDryRun) {
+                continue;
+            }
+
+            try {
+                $electionService->closeRound($round);
+            } catch (\Throwable $e) {
+                Log::error('Failed to close election round', [
+                    'round_uuid' => $round->uuid,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
     }
 
     /**
@@ -99,6 +151,7 @@ class ProcessElectionLifecycle extends Command
     {
         $toClose = Election::whereIn('status', ['published', 'ongoing'])
             ->where('end_at', '<', now())
+            ->whereDoesntHave('rounds')
             ->get();
 
         $this->line("Élections à clôturer : {$toClose->count()}");

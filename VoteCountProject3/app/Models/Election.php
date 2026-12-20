@@ -4,24 +4,6 @@ namespace App\Models;
 
 use App\Enums\ElectionStatus;
 use App\Enums\VoteType;
-use App\Models\Candidate;
-use App\Models\CandidateApplication;
-use App\Models\Category;
-use App\Models\ElectionAnalytics;
-use App\Models\ElectionSetting;
-use App\Models\Elector;
-use App\Models\FraudReport;
-use App\Models\JuryCriteria;
-use App\Models\JuryScore;
-use App\Models\Organization;
-use App\Models\PaymentTransaction;
-use App\Models\Result;
-use App\Models\ResultSnapshot;
-use App\Models\SecurityAlert;
-use App\Models\User;
-use App\Models\Vote;
-use App\Models\VoteDraft;
-use App\Models\VoterSession;
 use App\Traits\HasAudit;
 use App\Traits\HasSoftDeletesWithUser;
 use App\Traits\HasUuid;
@@ -33,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class Election extends Model
 {
@@ -73,6 +56,7 @@ class Election extends Model
         'candidacy_end_at',
         'max_candidates',
         'has_categories',
+        'auto_advance_rounds',
         'currency',
         'vote_price',
         'public_weight',
@@ -96,6 +80,7 @@ class Election extends Model
         'accepts_candidates' => 'boolean',
         'max_candidates' => 'integer',
         'has_categories' => 'boolean',
+        'auto_advance_rounds' => 'boolean',
         'ranking_enabled' => 'boolean',
         'otp_required' => 'boolean',
         'public_results' => 'boolean',
@@ -115,6 +100,7 @@ class Election extends Model
 
     protected $attributes = [
         'max_votes_per_user' => 1,
+        'auto_advance_rounds' => false,
         'fraud_detection_enabled' => true,
         'public_results' => true,
         'vote_price' => 0,
@@ -142,12 +128,11 @@ class Election extends Model
             ->withTimestamps();
     }
 
-    //categories
+    // categories
     public function categories(): HasMany
     {
         return $this->hasMany(Category::class);
     }
-
 
     public function settings(): HasOne
     {
@@ -177,6 +162,26 @@ class Election extends Model
     public function resultSnapshots(): HasMany
     {
         return $this->hasMany(ResultSnapshot::class);
+    }
+
+    public function rounds(): HasMany
+    {
+        return $this->hasMany(ElectionRound::class)->orderBy('round_number');
+    }
+
+    public function activeRound(): HasOne
+    {
+        return $this->hasOne(ElectionRound::class)->where('status', 'active')->latestOfMany('round_number');
+    }
+
+    public function getCandidatesForCurrentRound(): Relation
+    {
+        $round = $this->activeRound;
+        if (! $round) {
+            return $this->candidates()->approved();
+        }
+
+        return $round->candidates()->wherePivot('status', 'eligible')->approved();
     }
 
     public function juryCriteria(): HasMany
@@ -278,7 +283,7 @@ class Election extends Model
     public function electWinner(Candidate $candidate): void
     {
         // Vérifier que le candidat est bien un finaliste
-        if (!$candidate->is_finalist) {
+        if (! $candidate->is_finalist) {
             throw new \Exception('Ce candidat n\'est pas finaliste');
         }
 
@@ -354,6 +359,13 @@ class Election extends Model
             // Règle 3 : candidatures activées par l'admin
             ->where('accepts_candidates', true)
 
+            // Une élection catégorisée doit avoir au moins une catégorie
+            // active pour qu'un candidat puisse déposer son dossier.
+            ->where(function (Builder $q) {
+                $q->where('has_categories', false)
+                    ->orWhereHas('categories', fn (Builder $categoryQuery) => $categoryQuery->where('status', 'active'));
+            })
+
             // Règle 4a : fenêtre d'ouverture respectée
             ->where(function (Builder $q) {
                 $q->whereNull('candidacy_start_at')
@@ -379,9 +391,7 @@ class Election extends Model
             });
     }
 
-
     // ========== ACCESSORS ==========
-
 
     public function getIsOngoingAttribute(): bool
     {
@@ -395,9 +405,17 @@ class Election extends Model
 
     public function getIsVotableAttribute(): bool
     {
-        return  $this->status === ElectionStatus::ONGOING
-            && $this->start_at <= now()
-            && $this->end_at >= now();
+        if ($this->status !== ElectionStatus::ONGOING) {
+            return false;
+        }
+
+        $round = $this->activeRound;
+
+        if (! $round) {
+            return $this->start_at <= now() && $this->end_at >= now();
+        }
+
+        return $round->starts_at <= now() && $round->ends_at >= now();
     }
 
     public function getIsEditableAttribute(): bool
@@ -472,6 +490,7 @@ class Election extends Model
 
         return true;
     }
+
     public function getRemainingTimeAttribute(): ?string
     {
         if (! $this->end_at) {
@@ -485,14 +504,14 @@ class Election extends Model
         $diff = now()->diff($this->end_at);
 
         if ($diff->days > 0) {
-            return $diff->days . ' jour(s) restant(s)';
+            return $diff->days.' jour(s) restant(s)';
         }
 
         if ($diff->h > 0) {
-            return $diff->h . ' heure(s) restante(s)';
+            return $diff->h.' heure(s) restante(s)';
         }
 
-        return $diff->i . ' minute(s) restante(s)';
+        return $diff->i.' minute(s) restante(s)';
     }
 
     // ========== HELPERS ==========

@@ -127,12 +127,12 @@ class Candidate extends Model
 
     public function scopeApproved($query)
     {
-        return $query->where('status', 'approved');
+        return $query->where('candidates.status', 'approved');
     }
 
     public function scopePending($query)
     {
-        return $query->where('status', 'pending');
+        return $query->where('candidates.status', 'pending');
     }
 
     public function scopeByElection($query, int $electionId)
