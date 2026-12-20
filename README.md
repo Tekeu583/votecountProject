@@ -288,6 +288,7 @@ php artisan test
 
 ---
 
+
 ## Paiement CamPay (Mobile Money)
 
 Le vote payant utilise [CamPay](https://www.campay.net) comme agrégateur MTN Mobile Money / Orange Money.

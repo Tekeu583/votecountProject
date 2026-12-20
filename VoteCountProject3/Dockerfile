@@ -116,7 +116,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 # Créer le dossier PID de nginx s'il n'existe pas
 RUN mkdir -p /var/run/nginx && chown -R www-data:www-data /var/run/nginx
 
-EXPOSE 8000 8080
+EXPOSE 8000 8082
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
