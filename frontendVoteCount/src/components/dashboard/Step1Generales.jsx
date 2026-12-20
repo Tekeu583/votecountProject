@@ -229,6 +229,10 @@ const Step1Generales = ({ onNext, initialData = {}, totalSteps = 4, }) => {
             if (!form.candidacy_start_at) e.candidacy_start_at = 'Date d’ouverture requise';
             if (!form.candidacy_end_at) e.candidacy_end_at = 'Date de clôture requise';
             if (form.candidacy_start_at && form.candidacy_end_at &&
+                new Date(form.candidacy_end_at) <= new Date(form.candidacy_start_at)) {
+                e.candidacy_end_at = 'La clôture doit être après l’ouverture des candidatures';
+            }
+            if (form.candidacy_start_at && form.candidacy_end_at &&
                 new Date(form.candidacy_end_at) >= new Date(form.start_at)) {
                 e.candidacy_end_at = 'Les candidatures doivent se terminer avant le vote';
             }

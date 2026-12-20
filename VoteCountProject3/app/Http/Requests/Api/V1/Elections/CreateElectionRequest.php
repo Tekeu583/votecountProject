@@ -52,6 +52,7 @@ class CreateElectionRequest extends FormRequest
                 'nullable',
                 'date',
                 'required_if:accepts_candidates,true',
+                'after:candidacy_start_at',
                 'before:start_at',
             ],
             'max_candidates'     => ['sometimes', 'integer', 'min:0'],
@@ -150,6 +151,7 @@ class CreateElectionRequest extends FormRequest
             'currency.size'               => 'La devise doit être un code ISO 3 lettres (ex: XAF, EUR).',
             'candidacy_start_at.required_if' => 'La date de début des candidatures est requise.',
             'candidacy_end_at.required_if'   => 'La date de fin des candidatures est requise.',
+            'candidacy_end_at.after'          => 'La date de fin des candidatures doit être après leur date d’ouverture.',
             'candidacy_end_at.before'        => 'La phase de candidature doit se terminer avant le début du vote.',
         ];
     }
