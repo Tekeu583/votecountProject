@@ -11,6 +11,7 @@ use App\Services\RoleService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -71,11 +72,15 @@ class CandidateApplicationFlowTest extends TestCase
     public function test_admin_voit_la_candidature_dans_endpoint_org(): void
     {
         [$owner, $org, $election] = $this->ownerWithOpenElection();
+        Storage::fake('public');
+        $identityPath = 'candidate-applications/identities/identity.pdf';
+        Storage::disk('public')->put($identityPath, 'document-content');
         CandidateApplication::create([
             'uuid' => (string) Str::uuid(),
             'election_id' => $election->id,
             'first_name' => 'Awa', 'last_name' => 'Nkeng',
             'email' => 'awa@example.com', 'phone' => '600000000',
+            'identity_document' => $identityPath,
             'application_status' => 'pending',
         ]);
 
@@ -87,6 +92,32 @@ class CandidateApplicationFlowTest extends TestCase
         $this->assertSame(1, $data->count());
         $this->assertSame('awa@example.com', $data->first()['email']);
         $this->assertSame($election->uuid, $data->first()['election']['uuid']);
+        $this->assertTrue($data->first()['has_identity_document']);
+
+        $this->get("/api/v1/elections/{$election->uuid}/candidate-applications/{$data->first()['uuid']}/documents/identity")
+            ->assertOk()
+            ->assertHeader('content-disposition', 'inline; filename="identity.pdf"');
+    }
+
+    public function test_unrelated_user_cannot_preview_candidate_application_document(): void
+    {
+        [, , $election] = $this->ownerWithOpenElection();
+        Storage::fake('public');
+        $identityPath = 'candidate-applications/identities/private.pdf';
+        Storage::disk('public')->put($identityPath, 'private-document');
+        $application = CandidateApplication::create([
+            'uuid' => (string) Str::uuid(),
+            'election_id' => $election->id,
+            'first_name' => 'Awa',
+            'last_name' => 'Nkeng',
+            'email' => 'awa@example.com',
+            'phone' => '600000000',
+            'identity_document' => $identityPath,
+        ]);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson("/api/v1/elections/{$election->uuid}/candidate-applications/{$application->uuid}/documents/identity")
+            ->assertForbidden();
     }
 
     public function test_owner_approuve_et_un_candidat_est_cree(): void

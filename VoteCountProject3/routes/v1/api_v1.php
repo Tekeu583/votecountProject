@@ -300,6 +300,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/votes/{vote}', [VoteController::class, 'show']);
         Route::get('/candidate-applications', [CandidateApplicationController::class, 'index']);
         Route::get('/candidate-applications/{candidateApplication}', [CandidateApplicationController::class, 'show']);
+        Route::get('/candidate-applications/{candidateApplication}/documents/{type}', [CandidateApplicationController::class, 'document']);
 
         Route::post('/candidate-applications/{candidateApplication}/approve', [CandidateApplicationController::class, 'approve']);
         Route::post('/candidate-applications/{candidateApplication}/propose-category', [CandidateApplicationController::class, 'proposeCategory']);

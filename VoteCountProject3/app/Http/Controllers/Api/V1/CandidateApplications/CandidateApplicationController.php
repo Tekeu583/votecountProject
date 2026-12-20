@@ -20,7 +20,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CandidateApplicationController extends BaseApiController
 {
@@ -149,6 +151,30 @@ class CandidateApplicationController extends BaseApiController
         $this->authorize('view', $candidateApplication);
 
         return $this->success(new CandidateApplicationResource($candidateApplication));
+    }
+
+    /** Preview an application file for an authorized election organizer. */
+    public function document(Election $election, CandidateApplication $candidateApplication, string $type): BinaryFileResponse|JsonResponse
+    {
+        $this->authorize('view', $candidateApplication);
+
+        if ($candidateApplication->election_id !== $election->id) {
+            return $this->notFound('Candidature non trouvée.');
+        }
+
+        $path = match ($type) {
+            'photo' => $candidateApplication->photo,
+            'identity' => $candidateApplication->identity_document,
+            default => null,
+        };
+
+        if (! $path || ! Storage::disk('public')->exists($path)) {
+            return $this->notFound('Document non disponible.');
+        }
+
+        return response()->file(Storage::disk('public')->path($path), [
+            'Content-Disposition' => 'inline; filename="'.basename($path).'"',
+        ]);
     }
 
     /**

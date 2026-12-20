@@ -1,6 +1,6 @@
 // pages/dashboards/DashboardAdminOrg/Candidats.jsx
 import {
-  Search, Plus, Trash2, User, ChevronLeft, ChevronRight,
+  Search, Plus, Trash2, User, Eye, ChevronLeft, ChevronRight,
   Upload, CheckCircle, XCircle, Clock, RefreshCw, Inbox, Users as UsersIcon,
 } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
@@ -13,6 +13,7 @@ import { candidatesApi, candidateApplicationsApi, electionsApi, organizationsApi
 import { useOrg } from '@hooks/useOrg';
 import { FadeLoader } from 'react-spinners';
 import CandidacyWindowEditor from '@components/dashboard/CandidacyWindowEditor';
+import CandidateApplicationDetailsModal from '@components/dashboard/CandidateApplicationDetailsModal';
 
 // Badge statut (candidat.status ET candidature.application_status : mêmes clés)
 const StatusBadge = ({ status }) => {
@@ -69,6 +70,7 @@ export default function Candidats() {
   // -- États ----------------------------------------------------
   const [candidates, setCandidates] = useState([]);
   const [applications, setApplications] = useState([]);
+  const [applicationDetails, setApplicationDetails] = useState(null);
   const [elections, setElections] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingElec, setLoadingElec] = useState(true);
@@ -443,6 +445,15 @@ export default function Candidats() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setApplicationDetails(a)}
+                            title="Voir le dossier et les documents"
+                            aria-label={`Voir le dossier de ${a.full_name}`}
+                            className="p-1.5 rounded text-primary hover:bg-blue-50 transition"
+                          >
+                            <Eye size={16} />
+                          </button>
                           {a.application_status === 'pending' ? (
                             <>
                               <CategoryApprovalAction
@@ -589,6 +600,13 @@ export default function Candidats() {
             setOpenModal(false);
             loadData(page);
           }}
+        />
+      )}
+
+      {applicationDetails && (
+        <CandidateApplicationDetailsModal
+          application={applicationDetails}
+          onClose={() => setApplicationDetails(null)}
         />
       )}
     </div>

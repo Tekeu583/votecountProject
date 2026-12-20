@@ -19,6 +19,7 @@ class CandidateApplicationResource extends JsonResource
             'phone' => $this->phone,
             'gender' => $this->gender,
             'photo' => $this->photo ? Storage::url($this->photo) : null,
+            'has_identity_document' => (bool) $this->identity_document,
             'manifesto' => $this->manifesto,
             'slogan' => $this->slogan,
             'bio' => $this->bio,

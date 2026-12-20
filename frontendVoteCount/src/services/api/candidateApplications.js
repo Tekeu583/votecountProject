@@ -60,6 +60,9 @@ export const candidateApplicationsApi = {
     get: (electionUuid, applicationUuid) =>
         api.get(`${V1}/elections/${electionUuid}/candidate-applications/${applicationUuid}`),
 
+    getDocument: (electionUuid, applicationUuid, type) =>
+        api.get(`${V1}/elections/${electionUuid}/candidate-applications/${applicationUuid}/documents/${type}`, { responseType: 'blob' }),
+
     /**
      * POST /api/v1/elections/{election}/candidate-applications/{candidateApplication}/approve
      * Approuve une candidature.
