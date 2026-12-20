@@ -71,7 +71,7 @@ services:
       - ./VoteCountProject3/bootstrap/cache:/var/www/html/bootstrap/cache
     ports:
       - "127.0.0.1:8000:8000"
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8080:8082"
     networks:
       - votecount
 

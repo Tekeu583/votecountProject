@@ -36,7 +36,7 @@ Installez ces outils **avant** de commencer :
 | ---------- | ---------------- | ----------------------- |
 | PHP        | 8.3              | `php -v`              |
 | Composer   | 2.x              | `composer -V`         |
-| Node.js    | 20+              | `node -v`             |
+| Node.js    | 20.19+ ou 22.12+ | `node -v`             |
 | npm        | 10+              | `npm -v`              |
 | PostgreSQL | 14+              | `psql --version`      |
 | Redis      | 6+               | `redis-cli --version` |
@@ -84,9 +84,9 @@ développement raisonnables. Éditez au minimum :
 - `DB_PASSWORD` — le mot de passe de votre PostgreSQL local
 - `MAIL_USERNAME` / `MAIL_PASSWORD` — un compte SMTP de test (Gmail avec mot
   de passe d'application, Mailtrap...) pour recevoir les OTP par email
-- `REVERB_APP_ID` / `REVERB_APP_KEY` / `REVERB_APP_SECRET` — n'importe
-  quelles valeurs, elles doivent juste être **identiques** côté frontend
-  (voir plus bas)
+- `REVERB_APP_ID` / `REVERB_APP_KEY` / `REVERB_APP_SECRET` — valeurs serveur
+  pour Reverb. Seule la clé publique `REVERB_APP_KEY` est aussi utilisée par
+  le frontend ; ne publiez jamais le secret côté navigateur.
 
 Variables à connaître :
 
@@ -98,8 +98,8 @@ DB_DATABASE=votecountproject3
 DB_USERNAME=postgres
 DB_PASSWORD=ton_password
 
-# Queue — "redis" nécessite un worker séparé (voir étape 3), "sync" exécute
-# les jobs immédiatement sans worker (plus simple pour un premier essai)
+# Queue — Horizon traite les jobs Redis (voir étape 3). "sync" exécute les
+# jobs immédiatement dans la requête, utile pour un premier essai local.
 QUEUE_CONNECTION=redis
 
 # ⚠️ IMPORTANT — origine(s) autorisée(s) à se connecter au WebSocket.
@@ -160,8 +160,9 @@ cp .env.example .env
 ```
 
 Le fichier `.env.example` du frontend contient déjà la structure attendue.
-Éditez `VITE_REVERB_APP_ID`, `VITE_REVERB_APP_KEY` et `VITE_REVERB_APP_SECRET`
-pour qu'ils soient **identiques** aux valeurs `REVERB_*` du backend.
+Configurez `VITE_BACKEND_URL` pour l’API et `VITE_REVERB_APP_KEY` pour qu’elle
+corresponde à `REVERB_APP_KEY` du backend. N’exposez pas `REVERB_APP_SECRET`
+dans le frontend : les variables `VITE_*` sont visibles dans le navigateur.
 
 ⚠️ **Ce fichier `.env` n'est jamais dans le dépôt Git** (il est ignoré).
 Chaque membre de l'équipe doit le créer localement à partir de `.env.example`.
@@ -170,7 +171,8 @@ Chaque membre de l'équipe doit le créer localement à partir de `.env.example`
 
 ## 3. Lancer le projet (installation manuelle)
 
-Le projet nécessite **4 process en parallèle**, chacun dans un terminal séparé :
+En local, démarrez les quatre processus backend dans quatre terminaux, puis le
+frontend dans un cinquième terminal :
 
 ```bash
 # Terminal 1 — API Laravel
@@ -179,35 +181,40 @@ php artisan serve
 ```
 
 ```bash
-# Terminal 2 — Serveur WebSocket (résultats en temps réel)
+# Terminal 2 — Horizon : workers des files Redis et tableau de bord
+cd VoteCountProject3
+php artisan horizon
+```
+
+```bash
+# Terminal 3 — Scheduler (élections et tours automatiques)
+cd VoteCountProject3
+php artisan schedule:work
+```
+
+```bash
+# Terminal 4 — WebSocket Reverb (résultats en temps réel)
 cd VoteCountProject3
 php artisan reverb:start
 ```
 
 ```bash
-# Terminal 3 — Worker de queue + scheduler (imports, calcul des résultats, OTP...)
-cd VoteCountProject3
-php artisan queue:work
-php artisan schedule:work
-```
-
-```bash
-# Terminal 4 — Frontend React
+# Terminal 5 — Frontend React
 cd frontendVoteCount
 npm run dev
 ```
 
 Ouvrez ensuite **http://localhost:5173**.
 
-> Le serveur WebSocket (Terminal 2) et le worker de queue (Terminal 3) sont
-> indispensables — sans eux, l'application fonctionne mais aucun résultat ne
-> se met à jour en direct, et les imports d'électeurs restent bloqués sur
-> "import en cours".
+> Horizon traite les jobs, Reverb diffuse les événements temps réel et le
+> scheduler déclenche les transitions datées des élections et des tours. Ces
+> processus ont chacun leur terminal. Horizon remplace `queue:work` pour les
+> files qu’il supervise.
 >
-> Pour éviter de lancer un worker séparé pendant le développement, vous
-> pouvez mettre `QUEUE_CONNECTION=sync` dans le `.env` backend — les jobs
-> s'exécutent alors immédiatement dans la requête qui les déclenche (Terminal
-> 3 devient inutile, mais un import volumineux ralentira la requête HTTP).
+> Pour éviter de lancer Horizon pendant le développement, vous pouvez mettre
+> `QUEUE_CONNECTION=sync` dans le `.env` backend — les jobs
+> s'exécutent alors immédiatement dans la requête qui les déclenche et Horizon
+> devient inutile pour les jobs. Le scheduler et Reverb restent indépendants.
 
 ---
 
@@ -218,10 +225,11 @@ backend avec queue/scheduler/Reverb via supervisord, frontend buildé et servi
 par nginx) sans rien installer en local à part Docker.
 
 ```bash
-# .env backend requis AVANT de lancer Docker (mêmes clés qu'en installation manuelle)
-cd VoteCountProject3 && cp .env.example .env && cd ..
+# Le fichier backend fournit les variables interpolées par Compose et celles
+# du conteneur backend.
+cp VoteCountProject3/.env.example VoteCountProject3/.env
 
-docker compose up -d --build
+docker compose --env-file VoteCountProject3/.env up -d --build
 ```
 
 Puis, dans le conteneur backend :
@@ -237,7 +245,7 @@ Les services écoutent en local uniquement (`127.0.0.1`) :
 
 | Service  | Port(s)                           |
 | -------- | --------------------------------- |
-| Backend  | `8000` (API), `8080` (Reverb) |
+| Backend  | `8000` (API), `8080` sur l’hôte → `8082` dans le conteneur (Reverb) |
 | Frontend | `3000`                          |
 | Postgres | `5432`                          |
 | Redis    | `6379`                          |
@@ -339,10 +347,10 @@ Si le comportement reste incohérent avec le code que vous voyez dans vos fichie
 
 ### Un import (électeurs...) reste bloqué sur "import en cours"
 
-Le worker de queue (Terminal 3, `php artisan queue:work`) n'est pas lancé, ou
-a planté. Vérifiez qu'il tourne toujours ; relancez-le si besoin. En dernier
+Horizon (Terminal 2, `php artisan horizon`) n'est pas lancé, ou a planté.
+Vérifiez son état et les files dans le tableau de bord Horizon. En dernier
 recours pour du développement local, passez `QUEUE_CONNECTION=sync` dans le
-`.env` (les jobs s'exécutent alors de façon synchrone, sans worker).
+`.env` (les jobs s'exécutent alors de façon synchrone, sans Horizon).
 
 ### CamPay renvoie `ER201 — Maximum amount is 25.00 XAF`
 
