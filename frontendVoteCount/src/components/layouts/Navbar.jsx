@@ -42,18 +42,18 @@ export default function Navbar() {
     const profileLink = hasDashboard ? `${dashboardLink}/settings` : null;
 
     const linkClass = (isActive) => `
-        flex items-center gap-3 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium transition-all duration-200
+        flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200
         border-transparent
         ${isActive
-            ? 'border-b-4 border-b-[var(--color-primary)] text-[var(--color-primary)]'
-            : 'text-[var(--color-dark)] hover:border-b-[var(--color-primary)] hover:bg-[var(--color-gray)]/40 hover:text-[var(--color-primary)] hover:border-b-4'
+            ? 'border-b-4 border-b-primary text-primary'
+            : 'text-dark hover:border-b-primary hover:bg-gray/40 hover:text-primary hover:border-b-4'
         }
     `;
 
     //Écran de chargement minimal
     if (loading) {
         return (
-            <header className="border-b bg-[var(--color-white)] border-[var(--color-gray-light)] fixed w-full z-50">
+            <header className="border-b bg-white border-gray-light fixed w-full z-50">
                 <div className="relative mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <Logo size="md" />
                     <div className="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
@@ -62,7 +62,7 @@ export default function Navbar() {
         );
     }
     return (
-        <header className="border-b bg-[var(--color-white)] border-[var(--color-gray-light)] fixed w-full z-50">
+        <header className="border-b bg-white border-gray-light fixed w-full z-50">
             <div className="relative mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
 
                 {/* LOGO */}
@@ -73,8 +73,8 @@ export default function Navbar() {
                 {/* MENU CENTRÉ  */}
                 <nav className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-8 whitespace-nowrap">
                     <NavLink to="/" className={({ isActive }) => linkClass(isActive)}>Accueil</NavLink>
-                    <a href="#how-it-works" className="flex items-center gap-3 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium transition-all duration-200
-                        border-transparent 'text-[var(--color-dark)] hover:border-b-[var(--color-primary)] hover:bg-[var(--color-gray)]/40 hover:text-[var(--color-primary)] hover:border-b-4">
+                    <a href="#how-it-works" className="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200
+                        border-transparent 'text-dark hover:border-b-primary hover:bg-gray/40 hover:text-primary hover:border-b-4">
                         Comment ça marche
                     </a>
                     <NavLink to="/elections" className={({ isActive }) => linkClass(isActive)}>Élections</NavLink>
@@ -85,7 +85,7 @@ export default function Navbar() {
                 {/* ACTIONS */}
                 <div className="flex items-center gap-4">
                     {hasActiveSession() && (
-                        <div className="hidden lg:flex items-center gap-2 bg-blue-50 text-blue-700 text-sm font-medium px-3 py-1.5 rounded-[var(--radius-md)]">
+                        <div className="hidden lg:flex items-center gap-2 bg-blue-50 text-blue-700 text-sm font-medium px-3 py-1.5 rounded-md">
                             <Vote size={14} />
                             <span>{voterSession.electorName}</span>
                             <button
@@ -104,7 +104,7 @@ export default function Navbar() {
                                 <NavLink to="/auth/login" className={({ isActive }) => linkClass(isActive)}>
                                     Connexion
                                 </NavLink>
-                                <NavLink to="/auth/register" className="bg-[var(--color-primary)] text-white px-4 py-2 rounded-[var(--radius-md)] transition-all duration-200 max-h-12 hover:bg-[var(--color-gray-light)] hover:text-[var(--color-dark)]">
+                                <NavLink to="/auth/register" className="bg-primary text-white px-4 py-2 rounded-md transition-all duration-200 max-h-12 hover:bg-gray-light hover:text-dark">
                                     S'inscrire
                                 </NavLink>
                             </>
@@ -123,9 +123,9 @@ export default function Navbar() {
                                 </button>
 
                                 {dropdownOpen && (
-                                    <div className="absolute right-0 mt-2 w-48 bg-[var(--color-white)] shadow-lg rounded-[var(--radius-md)] border border-[var(--color-gray-light)]">
-                                        <div className="px-4 py-2 border-b border-b-[var(--color-gray-light)]">
-                                            <p className="text-sm font-semibold">{user?.first_name} {user?.last_name}</p>
+                                    <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-md border border-gray-light">
+                                        <div className="px-4 py-2 border-b border-b-gray-light">
+                                            <p className="text-sm font-sans">{user?.first_name} {user?.last_name}</p>
                                             <p className="text-xs text-gray-500">{user?.email}</p>
                                         </div>
 
@@ -165,7 +165,7 @@ export default function Navbar() {
 
             {/* MENU */}
             {isOpen && (
-                <div className="lg:hidden bg-[var(--color-white)] border-t border-t-[var(--color-gray-light)]">
+                <div className="lg:hidden bg-white border-t border-t-gray-light">
                     <nav className="flex flex-col px-4 py-2 gap-2">
                         <NavLink to="/" onClick={() => setIsOpen(false)} className={({ isActive }) => linkClass(isActive)}>Accueil</NavLink>
                         <NavLink to="/how-it-works" onClick={() => setIsOpen(false)} className={({ isActive }) => linkClass(isActive)}>Comment ça marche</NavLink>
@@ -173,7 +173,7 @@ export default function Navbar() {
                         <NavLink to="/contact" onClick={() => setIsOpen(false)} className={({ isActive }) => linkClass(isActive)}>Contact</NavLink>
                         <NavLink to={voteLink} onClick={() => setIsOpen(false)} className={({ isActive }) => linkClass(isActive)}>Voter</NavLink>
                         {hasActiveSession() && (
-                            <div className="flex items-center justify-between gap-2 bg-blue-50 text-blue-700 text-sm font-medium px-3 py-2 rounded-[var(--radius-md)]">
+                            <div className="flex items-center justify-between gap-2 bg-blue-50 text-blue-700 text-sm font-medium px-3 py-2 rounded-md">
                                 <span className="flex items-center gap-2"><Vote size={14} /> {voterSession.electorName}</span>
                                 <button
                                     onClick={() => { setIsOpen(false); handleVoterLogout(); }}
@@ -198,9 +198,9 @@ export default function Navbar() {
                                         <ChevronDown size={16} />
                                     </button>
                                     {dropdownOpen && (
-                                        <div className="absolute right-0 mt-2 w-48 bg-[var(--color-white)] shadow-lg rounded-[var(--radius-md)] border border-[var(--color-gray-light)]">
-                                            <div className="px-4 py-2 border-b border-b-[var(--color-gray-light)] ">
-                                                <p className="text-sm font-semibold">{user.first_name} {user.last_name}</p>
+                                        <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-md border border-gray-light">
+                                            <div className="px-4 py-2 border-b border-b-gray-light ">
+                                                <p className="text-sm font-sans">{user.first_name} {user.last_name}</p>
                                                 <p className="text-xs text-gray-500">{user.email}</p>
                                             </div>
                                             {hasDashboard && (
@@ -225,7 +225,7 @@ export default function Navbar() {
                             ) : (
                                 <>
                                     <NavLink to="/auth/login" onClick={() => setIsOpen(false)} className={({ isActive }) => linkClass(isActive)}>Connexion</NavLink>
-                                    <NavLink to="/auth/register" className="bg-[var(--color-primary)] text-white px-4 py-2 rounded-[var(--radius-md)] transition-all duration-200 max-h-12 hover:bg-[var(--color-gray-light)] hover:text-[var(--color-dark)] " onClick={() => setIsOpen(false)}>
+                                    <NavLink to="/auth/register" className="bg-primary text-white px-4 py-2 rounded-md transition-all duration-200 max-h-12 hover:bg-gray-light hover:text-dark " onClick={() => setIsOpen(false)}>
                                         S'inscrire
                                     </NavLink>
                                 </>

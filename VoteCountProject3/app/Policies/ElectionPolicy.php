@@ -23,6 +23,7 @@ class ElectionPolicy
     {
         return $user->can('view elections');
     }
+
     public function view(User $user, Election $election): bool
     {
         return $user->canAccessElection($election);
@@ -147,6 +148,23 @@ class ElectionPolicy
         // que les résultats des scrutins auxquels ils sont effectivement inscrits.
         return $this->view($user, $election)
             || $election->electors()->where('user_id', $user->id)->exists();
+    }
+
+    /**
+     * Les scores live ne sont disponibles que pendant le scrutin et lorsque
+     * l'organisateur a explicitement activé cette option.
+     */
+    public function viewLiveResults(?User $user, Election $election): bool
+    {
+        if (! $election->real_time_results || $election->status->value !== 'ongoing') {
+            return false;
+        }
+
+        // Une élection qui publie ses résultats peut diffuser son classement
+        // provisoire publiquement. Sinon, l'accès reste limité aux personnes
+        // qui peuvent voir les résultats de CE scrutin.
+        return $election->public_results
+            || ($user && $this->viewResults($user, $election));
     }
 
     public function vote(User $user, ?Election $election): bool

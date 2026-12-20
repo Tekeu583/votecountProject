@@ -32,4 +32,16 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
             return $user->isSuperAdmin();
         });
     }
+
+    /**
+     * autorize the Horizon dashboard for admin or superadmin.
+     */
+    protected function authorization(): void
+    {
+        $this->gate();
+
+        Horizon::auth(function ($request) {
+            return Gate::check('viewHorizon', [$request->user()]);
+        });
+    }
 }

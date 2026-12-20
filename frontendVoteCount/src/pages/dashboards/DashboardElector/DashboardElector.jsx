@@ -39,7 +39,7 @@ export default function DashboardElector() {
 
             <section className="grid gap-4 md:grid-cols-3">
                 <StatCard title="Scrutins inscrits" value={stats.total} icon={Vote} delay={0} />
-                <StatCard title="À traiter" value={stats.pending} icon={Clock3} delay={100} />
+                <StatCard title="En cours" value={stats.pending} icon={Clock3} delay={100} />
                 <StatCard title="Votes enregistrés" value={stats.completed} icon={CheckCircle2} delay={200} />
             </section>
 
@@ -47,8 +47,24 @@ export default function DashboardElector() {
                 <div className="flex items-center justify-between gap-4"><div><h2 className="text-lg font-semibold text-gray-900">Prochaine participation</h2><p className="mt-1 text-sm text-gray-500">Accédez rapidement à un scrutin en cours.</p></div><button type="button" onClick={() => navigate('/voter/scrutins')} className="text-sm font-semibold text-[var(--color-primary)] hover:underline">Tout voir</button></div>
                 <div className="mt-5 overflow-x-auto">
                     <table className="w-full min-w-[620px] text-sm">
-                        <thead className="text-left text-[var(--color-dark)]"><tr><th className="pb-3">Élection</th><th>Statut</th><th>Date</th><th className="text-right">Action</th></tr></thead>
-                        <tbody>{items.filter((item) => !item.elector?.has_voted).slice(0, 3).map((item) => <tr key={item.election.uuid} className="border-t border-[var(--color-gray-light)]"><td className="py-3 font-medium">{item.election.title}</td><td><span className="rounded px-2 py-1 text-xs bg-blue-100 text-blue-700">À traiter</span></td><td className="text-gray-500">{item.election.start_at ? new Date(item.election.start_at).toLocaleDateString('fr-FR') : 'À venir'}</td><td className="text-right"><button type="button" onClick={() => navigate('/voter/scrutins')} className="font-semibold text-[var(--color-primary)]">Détails</button></td></tr>)}</tbody>
+                        <thead className="text-left text-[var(--color-dark)]">
+                            <tr>
+                                <th className="pb-3">Élection</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th className="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {items.filter((item) => !item.elector?.has_voted).slice(0, 3).map((item) => <tr key={item.election.uuid} className="border-t border-[var(--color-gray-light)]">
+                                <td className="py-3 font-medium">{item.election.title}</td>
+                                <td><span className="rounded px-2 py-1 text-xs bg-blue-100 text-blue-700">{item.election.status}</span></td>
+                                <td className="text-gray-500">{item.election.start_at ? new Date(item.election.start_at).toLocaleDateString('fr-FR') : 'À venir'}</td>
+                                <td className="text-right">
+                                    <button type="button" onClick={() => navigate('/voter/scrutins')} className="font-semibold text-[var(--color-primary)]">Détails</button>
+                                </td>
+                            </tr>)}
+                        </tbody>
                     </table>
                     {items.filter((item) => !item.elector?.has_voted).length === 0 && <p className="py-4 text-sm text-gray-500">Aucune participation en attente.</p>}
                 </div>

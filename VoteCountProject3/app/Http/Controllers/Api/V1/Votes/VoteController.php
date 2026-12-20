@@ -33,13 +33,14 @@ class VoteController extends BaseApiController
     protected CreateVoteAction $createVoteAction;
 
     protected VotingService $votingService;
+
     protected VoterFingerprintService $fingerprintService;
 
     public function __construct(CreateVoteAction $createVoteAction, VotingService $votingService, VoterFingerprintService $fingerprintService)
     {
         $this->createVoteAction = $createVoteAction;
         $this->votingService = $votingService;
-        $this->fingerprintService  = $fingerprintService;
+        $this->fingerprintService = $fingerprintService;
     }
 
     /**
@@ -69,9 +70,10 @@ class VoteController extends BaseApiController
 
             // Fingerprint résistant (HMAC-SHA256 + cookie)
             $fingerprint = $this->fingerprintService->resolve($request);
+            $roundId = $election->activeRound?->id;
 
             // Vérification anti-bourrage : cache Redis + base
-            if ($this->fingerprintService->hasAlreadyVoted($fingerprint, $election->id, $election->max_votes_per_user)) {
+            if ($this->fingerprintService->hasAlreadyVoted($fingerprint, $election->id, $election->max_votes_per_user, $roundId)) {
                 return $this->error('You have already voted in this election ', null, 400);
             }
 
@@ -79,7 +81,7 @@ class VoteController extends BaseApiController
             $elector = $this->getOrCreateAnonymousElector($election, $fingerprint);
 
             $max = $election->max_votes_per_user ?? 1;
-            if ($this->fingerprintService->hasAlreadyVoted($fingerprint, $election->id, $max)) {
+            if ($this->fingerprintService->hasAlreadyVoted($fingerprint, $election->id, $max, $roundId)) {
                 return $this->error(
                     "Vous avez atteint le nombre maximum de votes autorisés ({$max}).",
                     null,
@@ -91,7 +93,7 @@ class VoteController extends BaseApiController
             $vote = $this->createVoteAction->execute($elector, $election, $dto);
 
             // Marquer le fingerprint comme ayant voté
-            $this->fingerprintService->markAsVoted($fingerprint, $election->id);
+            $this->fingerprintService->markAsVoted($fingerprint, $election->id, $roundId);
 
             $response = $this->created(new VoteResource($vote), 'Vote submitted successfully');
 
@@ -100,11 +102,11 @@ class VoteController extends BaseApiController
                 $this->fingerprintService->buildCookie($fingerprint)
             );
         } catch (VoteException $e) {
-            Log::warning('Public vote submission rejected: ' . $e->getMessage());
+            Log::warning('Public vote submission rejected: '.$e->getMessage());
 
             return $e->render();
         } catch (\Exception $e) {
-            Log::error('Public vote submission failed: ' . $e->getMessage());
+            Log::error('Public vote submission failed: '.$e->getMessage());
 
             return $this->error('Vote submission failed', null, 500);
         }
@@ -123,10 +125,10 @@ class VoteController extends BaseApiController
      */
     public function verifyAccess(VerifyAccessRequest $request): JsonResponse
     {
-        $election = Election::where("voter_code", $request->voter_code)
+        $election = Election::where('voter_code', $request->voter_code)
             ->first();
 
-        if (!$election || $election->election_mode !== 'private') {
+        if (! $election || $election->election_mode !== 'private') {
             return $this->error('Code d\'accès invalide.', null, 404);
         }
 
@@ -187,12 +189,14 @@ class VoteController extends BaseApiController
 
         if ($accessData['attempts'] >= 5) {
             Cache::forget($cacheKey);
+
             return $this->error('Too many attempts. Please start over.', null, 429);
         }
 
         if (empty($accessData['elector_id']) || empty($accessData['otp']) || ! Hash::check($request->otp, $accessData['otp'])) {
             $accessData['attempts']++;
             Cache::put($cacheKey, $accessData, now()->addMinutes(10));
+
             return $this->error('Invalid OTP code', null, 401);
         }
 
@@ -212,10 +216,11 @@ class VoteController extends BaseApiController
             'election_title' => $election->title,
             'election_id' => $election->id,
             'real_time_results' => $election->real_time_results,
+            'public_results' => $election->public_results,
             'live_scores' => $election->real_time_results
                 ? LiveResultsUpdated::computeScores($election)
                 : null,
-            'election_banner' => $election->banner ? asset('storage/' . $election->banner) : null,
+            'election_banner' => $election->banner ? asset('storage/'.$election->banner) : null,
             'election_description' => $election->description,
             'candidates' => CandidateResource::collection(
                 $election->candidates()->approved()->with('category')->get()
@@ -367,6 +372,7 @@ class VoteController extends BaseApiController
             if ($remainingVotes === 0) {
                 Cache::forget("voter_session_{$request->session_token}");
             }
+
             return $this->success(
                 new VoteResource($vote),
                 $remainingVotes > 0
@@ -382,10 +388,11 @@ class VoteController extends BaseApiController
                 201
             );
         } catch (VoteException $e) {
-            Log::error('Private vote submission failed: ' . $e->getMessage());
+            Log::error('Private vote submission failed: '.$e->getMessage());
+
             return $e->render();
         } catch (\Exception $e) {
-            Log::error('Private vote submission failed: ' . $e->getMessage());
+            Log::error('Private vote submission failed: '.$e->getMessage());
 
             return $this->error('Vote submission failed', null, 500);
         }
@@ -486,13 +493,14 @@ class VoteController extends BaseApiController
         // Vérification d'appartenance à l'élection
         if ($electionId !== null && (int) $session['election_id'] !== $electionId) {
             Log::channel('security')->warning('Session token used on wrong election', [
-                'token_election_id'     => $session['election_id'],
+                'token_election_id' => $session['election_id'],
                 'requested_election_id' => $electionId,
-                'ip'                    => request()->ip(),
+                'ip' => request()->ip(),
             ]);
 
             return null;
         }
+
         return Elector::find($session['elector_id']);
     }
 
@@ -516,9 +524,9 @@ class VoteController extends BaseApiController
             voteType: $request->input('vote_type', 'standard'),
             otpCode: $request->input('otp_code'),
             deviceInfo: [
-                'device'   => $request->header('User-Agent'),
-                'browser'  => $request->header('X-Browser'),
-                'os'       => $request->header('X-OS'),
+                'device' => $request->header('User-Agent'),
+                'browser' => $request->header('X-Browser'),
+                'os' => $request->header('X-OS'),
                 'location' => $request->input('location'),
             ]
         );

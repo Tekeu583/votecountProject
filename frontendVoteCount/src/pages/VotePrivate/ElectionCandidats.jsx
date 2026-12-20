@@ -18,15 +18,19 @@ const ElectionCandidats = () => {
     const electorName = stateData.electorName ?? voterSession?.electorName;
     const electionTitle = stateData.electionTitle ?? voterSession?.electionTitle;
     const realTimeResults = stateData.realTimeResults ?? voterSession?.realTimeResults;
+    const publicResults = stateData.publicResults ?? voterSession?.publicResults ?? false;
     const candidates = stateData.candidates ?? voterSession?.candidates;
     const electionBanner = stateData.electionBanner ?? voterSession?.electionBanner;
     const electionDescription = stateData.electionDescription ?? voterSession?.electionDescription;
 
-    const electionId = stateData.electionId ?? voterSession?.electionId;
-
     const liveScoresInitial = stateData.liveScoresInitial ?? voterSession?.liveScoresInitial;
     const showResults = realTimeResults === true;
-    const { liveScores } = useLiveResults(electionId, showResults, liveScoresInitial);
+    const { liveScores } = useLiveResults(
+        electionUuid,
+        showResults,
+        liveScoresInitial,
+        !publicResults
+    );
 
     const displayedCandidates = useMemo(() => {
         if (!candidates) return [];

@@ -34,7 +34,6 @@ class AuthController extends BaseApiController
     /**
      * Charge les rôles ET leurs permissions pour qu'UserResource::getPermissionsArray()
      * puisse accéder à $role->relationLoaded('permissions').
-     *
      */
     private function loadUserWithPermissions(mixed $user): void
     {
@@ -58,8 +57,8 @@ class AuthController extends BaseApiController
         // Récupérer la photo
         $photoPath = null;
         if ($request->hasFile('photo')) {
-            $file      = $request->file('photo');
-            $filename  = Str::uuid() . '.' . $file->getClientOriginalExtension();
+            $file = $request->file('photo');
+            $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
             $photoPath = $file->storeAs('users/photos', $filename, 'public');
         }
 
@@ -105,7 +104,7 @@ class AuthController extends BaseApiController
 
         $user = Auth::user();
 
-        //verifier si l'email est verifier
+        // verifier si l'email est verifier
 
         if (! $user->email_verified_at) {
             Auth::logout();
@@ -153,7 +152,8 @@ class AuthController extends BaseApiController
             'user' => new UserResource($user),
         ], 'Login successful');
     }
-// loadUserWithPermissions
+
+    // loadUserWithPermissions
     /**
      * @OA\Post(
      *     path="/api/v1/auth/logout",
@@ -321,7 +321,7 @@ class AuthController extends BaseApiController
             'timestamp' => now(),
         ]);
 
-        $sent = $this->authService->sendPasswordResetLink($request->email);
+        $this->authService->sendPasswordResetLink($request->email);
 
         return $this->success(null, 'Password reset link sent if email exists');
     }
@@ -437,7 +437,7 @@ class AuthController extends BaseApiController
         $user = $request->user();
 
         // Vérifier le mot de passe avant de désactiver
-        if (! \Illuminate\Support\Facades\Hash::check($request->password, $user->password)) {
+        if (! Hash::check($request->password, $user->password)) {
             return $this->error('Mot de passe incorrect', null, 403);
         }
 
@@ -448,12 +448,12 @@ class AuthController extends BaseApiController
         $this->authService->disableTwoFactor($user);
 
         Log::channel('security')->info('2FA disabled', [
-            'user_id'    => $user->id,
-            'user_uuid'  => $user->uuid,
-            'email'      => $user->email,
-            'ip'         => $this->getClientIp($request),
+            'user_id' => $user->id,
+            'user_uuid' => $user->uuid,
+            'email' => $user->email,
+            'ip' => $this->getClientIp($request),
             'user_agent' => $request->userAgent(),
-            'timestamp'  => now(),
+            'timestamp' => now(),
         ]);
 
         return $this->success(null, '2FA désactivé avec succès');
@@ -542,7 +542,7 @@ class AuthController extends BaseApiController
     {
         $request->validate([
             'email' => ['required', 'email'],
-            'otp'   => ['required', 'string', 'digits:6'],
+            'otp' => ['required', 'string', 'digits:6'],
         ]);
 
         $user = User::where('email', $request->email)->first();
@@ -589,11 +589,10 @@ class AuthController extends BaseApiController
         // Marquer l'email comme vérifié
         $user->forceFill(['email_verified_at' => now()])->save();
 
-        //marquer le statut de l'utilisateur comme actif avec enum UserStatus
+        // marquer le statut de l'utilisateur comme actif avec enum UserStatus
         $user->forceFill(['status' => UserStatus::ACTIVE])->save();
 
         ElectorAccountLinkService::linkExistingElectorsToUser($user);
-
 
         // Auto-login
         Auth::login($user);
@@ -604,8 +603,8 @@ class AuthController extends BaseApiController
 
         Log::channel('security')->info('Email verified via OTP', [
             'user_id' => $user->id,
-            'email'   => $user->email,
-            'ip'      => $this->getClientIp($request),
+            'email' => $user->email,
+            'ip' => $this->getClientIp($request),
         ]);
 
         return $this->success([
@@ -652,7 +651,7 @@ class AuthController extends BaseApiController
         // Marquer l'email comme vérifié
         $user->forceFill(['email_verified_at' => now()])->save();
 
-        //marquer le statut de l'utilisateur comme actif avec enum UserStatus
+        // marquer le statut de l'utilisateur comme actif avec enum UserStatus
         $user->forceFill(['status' => UserStatus::ACTIVE])->save();
 
         ElectorAccountLinkService::linkExistingElectorsToUser($user);
@@ -666,8 +665,8 @@ class AuthController extends BaseApiController
 
         Log::channel('security')->info('Email verified via link', [
             'user_id' => $user->id,
-            'email'   => $user->email,
-            'ip'      => $this->getClientIp($request),
+            'email' => $user->email,
+            'ip' => $this->getClientIp($request),
         ]);
 
         return $this->success([
@@ -698,7 +697,7 @@ class AuthController extends BaseApiController
         }
 
         // Rate limiting : max 3 renvois par heure
-        $countKey    = "email_verify_resend_{$user->id}";
+        $countKey = "email_verify_resend_{$user->id}";
         $cooldownKey = "email_verify_cooldown_{$user->id}";
 
         if (Cache::has($cooldownKey)) {
@@ -730,7 +729,7 @@ class AuthController extends BaseApiController
     {
         $request->validate([
             'email' => ['required', 'email'],
-            'otp'   => ['required', 'string', 'digits:6'],
+            'otp' => ['required', 'string', 'digits:6'],
         ]);
 
         $user = User::where('email', $request->email)->first();
@@ -760,9 +759,9 @@ class AuthController extends BaseApiController
             $remaining = 5 - $otpRecord->attempts;
 
             Log::channel('security')->warning('Password reset OTP invalid attempt', [
-                'user_id'   => $user->id,
+                'user_id' => $user->id,
                 'remaining' => $remaining,
-                'ip'        => $this->getClientIp($request),
+                'ip' => $this->getClientIp($request),
             ]);
 
             return $this->error(
@@ -781,12 +780,12 @@ class AuthController extends BaseApiController
 
         Log::channel('security')->info('Password reset OTP verified', [
             'user_id' => $user->id,
-            'ip'      => $this->getClientIp($request),
+            'ip' => $this->getClientIp($request),
         ]);
 
         return $this->success([
             'reset_token' => $resetToken,
-            'expires_in'  => 900, // 15 minutes en secondes
+            'expires_in' => 900, // 15 minutes en secondes
         ], 'Code vérifié. Vous pouvez maintenant réinitialiser votre mot de passe.');
     }
 }

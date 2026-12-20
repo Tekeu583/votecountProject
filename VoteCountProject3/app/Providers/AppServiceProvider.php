@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\PaymentGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -12,8 +13,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Horizon\Horizon;
+use Laravel\Pulse\Facades\Pulse;
+use Laravel\Telescope\TelescopeServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,10 +28,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         if ($this->app->environment('local')) {
-            if (class_exists(\Laravel\Telescope\TelescopeServiceProvider::class)) {
-                $this->app->register(\Laravel\Telescope\TelescopeServiceProvider::class);
+            if (class_exists(TelescopeServiceProvider::class)) {
+                $this->app->register(TelescopeServiceProvider::class);
             }
-            $this->app->singleton(\App\Services\PaymentGateway::class);
+            $this->app->singleton(PaymentGateway::class);
         }
     }
 
@@ -56,6 +61,16 @@ class AppServiceProvider extends ServiceProvider
             return $user->isAdmin();
         });
 
+        Pulse::user(fn ($user) => [
+            'name' => trim("{$user->first_name} {$user->last_name}") ?: $user->email,
+            'extra' => $user->email,
+            'avatar' => $user->photo ? Storage::url($user->photo) : null,
+        ]);
+
+        Horizon::auth(function ($request) {
+            return $request->user()?->isSuperAdmin();
+        });
+
         // Prévenir les N+1 queries en développement
         if ($this->app->environment('local')) {
             Model::preventLazyLoading();
@@ -64,7 +79,7 @@ class AppServiceProvider extends ServiceProvider
                     logger()->warning('Slow query detected', [
                         'sql' => $query->sql,
                         'bindings' => $query->bindings,
-                        'time' => $query->time
+                        'time' => $query->time,
                     ]);
                 }
             });

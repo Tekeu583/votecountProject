@@ -27,7 +27,7 @@ const Logo = ({
             </div>
             {/* Texte */}
             {showText && (
-                <span className="font-bold tracking-tight text-[var(--color-primary)] text-xl">
+                <span className="font-sans tracking-tight text-primary text-xl">
                     VoteCount
                 </span>
             )}

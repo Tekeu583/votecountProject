@@ -17,12 +17,12 @@ export default function ProgressCard({ electionsByStatus = {} }) {
     const total = entries.reduce((sum, [, count]) => sum + count, 0);
 
     return (
-        <div className="bg-[var(--color-white)] p-4 rounded-[var(--radius-md)] shadow-[var(--shadow-md)]">
+        <div className="bg-white p-4 rounded-md shadow-md">
 
             <h2 className="font-semibold mb-4">Répartition des scrutins</h2>
 
             {entries.length === 0 ? (
-                <p className="text-sm text-[var(--color-gray)]">Aucun scrutin pour le moment.</p>
+                <p className="text-sm text-gray">Aucun scrutin pour le moment.</p>
             ) : (
                 <div className="space-y-4">
                     {entries.map(([status, count]) => {
@@ -33,8 +33,8 @@ export default function ProgressCard({ electionsByStatus = {} }) {
                                     <span>{STATUS_LABELS[status] ?? status}</span>
                                     <span>{count} ({pct}%)</span>
                                 </div>
-                                <div className="h-2 bg-[var(--color-gray-light)] rounded mt-1">
-                                    <div className="h-2 bg-[var(--color-primary)] rounded" style={{ width: `${pct}%` }} />
+                                <div className="h-2 bg-gray-light rounded mt-1">
+                                    <div className="h-2 bg-primary rounded" style={{ width: `${pct}%` }} />
                                 </div>
                             </div>
                         );

@@ -3,7 +3,7 @@
 // use Illuminate\Cookie\Middleware\EncryptCookies;
 // use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use App\Http\Middleware\EncryptCookies;           // ← App, pas Illuminate
-use App\Http\Middleware\VerifyCsrfToken;  
+use App\Http\Middleware\VerifyCsrfToken;
 use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
 use Laravel\Sanctum\Sanctum;
 

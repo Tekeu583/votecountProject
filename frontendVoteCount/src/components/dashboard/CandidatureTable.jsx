@@ -23,7 +23,7 @@ export default function CandidatureTable({ data }) {
             </div>
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                    <thead className="text-[var(--color-dark)] text-left">
+                    <thead className="text-dark text-left">
                         <tr>
                             <th className="pb-3">Élection</th>
                             <th>Statut</th>
@@ -34,7 +34,7 @@ export default function CandidatureTable({ data }) {
                         {paginatedCandidature.map((item) => (
                             <tr
                                 key={item.id}
-                                className="border-t border-t-[var(--color-gray-light)] hover:bg-[var(--color-gray-light)] transition"
+                                className="border-t border-t-gray-light hover:bg-gray-light transition"
                             >
                                 <td className="py-3 font-medium text-gray-800">
                                     {item.election}
@@ -61,7 +61,7 @@ export default function CandidatureTable({ data }) {
                 </table>
             </div>
             <div className="flex flex-col lg:flex-row justify-between items-center p-4 text-sm gap-3">
-                <span className="text-[var(--color-gray)]">
+                <span className="text-gray">
                     Affichage de {(currentPage - 1) * itemsPerPage + 1} à{" "}
                     {Math.min(currentPage * itemsPerPage, data.length)} sur{" "}
                     {data.length}
@@ -71,7 +71,7 @@ export default function CandidatureTable({ data }) {
                         disabled={currentPage === 1}
                         onClick={() => setCurrentPage((p) => p - 1)}
                         className="px-3 py-1 border rounded"><ChevronLeft size={16} /></button>
-                    <span className="px-3 py-1 bg-[var(--color-primary)] text-white rounded">
+                    <span className="px-3 py-1 bg-primary text-white rounded">
                         {currentPage} / {totalPages}
                     </span>
                     <button

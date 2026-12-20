@@ -5,7 +5,7 @@
  * {
  *   voterSession: {
  *     electionUuid, sessionToken, electorName, electionTitle,
- *     candidates, realTimeResults, expiresAt
+ *     candidates, realTimeResults, publicResults, expiresAt
  *   } | null
  *   hasActiveSession: (electionUuid?: string) => boolean
  *   startSession: (data) => void

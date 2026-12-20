@@ -151,7 +151,7 @@ export default function LoginPage() {
             Connexion
           </h1>
           <p className="text-sm text-[var(--color-gray)]">
-            Accédez à votre espace professionnel VoteCount
+            Accédez à votre espace  VoteCount
           </p>
         </div>
 
@@ -212,7 +212,7 @@ export default function LoginPage() {
                 className="w-4 h-4"
               />
               <span className="text-[var(--color-gray)]">
-                Se souvenir
+                Se souvenir de moi
               </span>
             </label>
 

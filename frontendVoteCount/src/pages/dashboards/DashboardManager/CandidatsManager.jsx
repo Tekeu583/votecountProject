@@ -5,6 +5,7 @@ import TextInput from '@components/ui/TextInput';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { staffApi, candidatesApi, candidateApplicationsApi } from '@services/api';
 import CandidatModal from '../DashboardAdminOrg/CandidatModal';
+import CategoryApprovalAction from '@components/dashboard/CategoryApprovalAction';
 import { FadeLoader } from 'react-spinners';
 
 const MAX_ELECTIONS_FETCHED = 20;
@@ -273,6 +274,7 @@ const CandidatsManager = () => {
                             <tr>
                                 <th className="px-4 py-3">{activeTab === 'applications' ? 'Candidat' : 'Candidat'}</th>
                                 <th className="px-4 py-3">Élection</th>
+                                {activeTab === 'applications' && <th className="px-4 py-3">Catégorie</th>}
                                 <th className="px-4 py-3">Statut</th>
                                 <th className="px-4 py-3 text-right">Action</th>
                             </tr>
@@ -284,18 +286,24 @@ const CandidatsManager = () => {
                                 const application = activeTab === 'applications';
                                 const itemStatus = application ? candidate.application_status : candidate.status;
                                 const cfg = STATUS_CONFIG[itemStatus] ?? STATUS_CONFIG.pending;
+                                const election = elections.find(item => item.uuid === candidate.electionUuid);
                                 return (
                                     <tr key={`${candidate.electionUuid}-${candidate.uuid}`} className="border-t border-t-[var(--color-gray-light)] hover:bg-[var(--color-gray-light)]">
                                         <td className="px-4 py-3">
                                             <p className="font-medium">{candidate.full_name}</p>
                                         </td>
                                         <td className="px-4 py-3">{getElectionTitle(candidate.electionUuid)}</td>
+                                        {application && (
+                                            <td className="px-4 py-3 text-sm text-gray-600">
+                                                {candidate.category?.name ?? (candidate.proposed_category ? `${candidate.proposed_category.name} (à valider)` : '—')}
+                                            </td>
+                                        )}
                                         <td className="px-4 py-3">
                                             <span className={`px-2 py-1 rounded text-xs font-medium ${cfg.cls}`}>{cfg.label}</span>
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             {application ? (
-                                                itemStatus === 'pending' ? <div className="flex justify-end gap-2"><button type="button" onClick={() => handleApproveApplication(candidate)} className="p-1.5 text-green-600" title="Approuver"><Check size={18} /></button><button type="button" onClick={() => handleRejectApplication(candidate)} className="p-1.5 text-red-600" title="Rejeter"><X size={18} /></button></div> : <span className="text-sm text-gray-400">Traitée</span>
+                                                itemStatus === 'pending' ? <div className="flex items-center justify-end gap-2"><CategoryApprovalAction application={candidate} election={election} onApprove={() => handleApproveApplication(candidate)} onRefresh={loadApplications} /><button type="button" onClick={() => handleRejectApplication(candidate)} className="p-1.5 text-red-600" title="Rejeter"><X size={18} /></button></div> : <span className="text-sm text-gray-400">Traitée</span>
                                             ) : candidate.status === 'pending' ? (
                                                 <div className="flex justify-end gap-2">
                                                     <button

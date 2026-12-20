@@ -55,6 +55,7 @@ export default function VoterSessionProvider({ children }) {
             electionTitle: data.electionTitle,
             candidates: data.candidates,
             realTimeResults: data.realTimeResults,
+            publicResults: data.publicResults,
             electionBanner: data.electionBanner,
             electionDescription: data.electionDescription,
             liveScoresInitial: data.liveScoresInitial,

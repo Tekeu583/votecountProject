@@ -1,12 +1,12 @@
 /* src/assets/css/theme.css */
 @theme {
     /* 🔹 Couleurs principales */
-    --color-primary: #0C56D0;
+    --color-primary: #0A4174;
     --color-primary-hover: #1D4ED8;
     --color-primary-light: #EFF6FF;
 
     /* 🔹 Neutres */
-    --color-dark: #0F172A;
+    --color-dark: #001D39;
     --color-gray-dark: #334155;
     --color-gray: #64748B;
     --color-gray-light: #CBD5E1;
@@ -34,7 +34,7 @@
     --radius-lg: 14px;
 
     /* 🔹 Typography */
-    --font-sans: "Poppins", system-ui, sans-serif;
+    --font-sans: "Poppins", system-ui;
 
     --text-xs: 12px;
     --text-sm: 14px;

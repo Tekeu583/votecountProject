@@ -156,7 +156,7 @@ class OrganizationController extends BaseApiController
 
         $query = CandidateApplication::query()
             ->whereHas('election', fn ($q) => $q->where('organization_id', $organization->id))
-            ->with(['election:id,uuid,title']);
+            ->with(['election:id,uuid,title,has_categories', 'category', 'proposedCategory']);
 
         if ($request->filled('status')) {
             $query->where('application_status', $request->status);
@@ -246,6 +246,7 @@ class OrganizationController extends BaseApiController
      *         description="List of my organizations"
      *     )
      * )
+     *
      * @return JsonResponse
      * @throws \Illuminate\Auth\Access\AuthorizationException
      * @throws \Throwable

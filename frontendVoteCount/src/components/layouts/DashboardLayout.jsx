@@ -29,8 +29,8 @@ function DashboardLayoutInner({ role, userName, orgUuid }) {
                 orgUuid={orgUuid}
                 onSwitchOrg={switchOrg}
             />
-            <div className="flex-1 flex flex-col min-w-0 lg:pl-[256px]">
-                <main className="p-4 lg:p-6 bg-[var(--color-background-white)] flex-1 min-w-0">
+            <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+                <main className="p-4 lg:p-6 bg-background-white flex-1 min-w-0">
                     <Outlet />
                 </main>
             </div>

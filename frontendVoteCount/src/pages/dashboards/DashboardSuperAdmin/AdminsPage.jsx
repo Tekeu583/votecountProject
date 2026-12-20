@@ -88,7 +88,7 @@ export default function AdminsPage() {
       {/* HEADER */}
       <div className="flex flex-col lg:flex-row justify-between gap-4">
         <div>
-          <h1 className="text-xl lg:text-2xl font-bold">
+          <h1 className="text-xl lg:text-2xl font-sans">
             Gestion des administrateurs
           </h1>
           <p className="text-sm text-gray-500">
@@ -117,7 +117,7 @@ export default function AdminsPage() {
 
       {/* SEARCH */}
       <div className="flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between">
-        <div className="relative flex-1">
+        <div className="relative w-full lg:w-2/3">
           <TextInput
             className="w-full pl-9"
             value={search}

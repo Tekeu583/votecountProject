@@ -63,17 +63,17 @@ export default function OrganizationSettingsForm() {
 
     if (loading) {
         return (
-            <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-md)] p-8 flex justify-center">
+            <div className="bg-white rounded-md shadow-md p-8 flex justify-center">
                 <FadeLoader color="#1e40af" cssOverride={{ display: 'block' }} />
             </div>
         );
     }
 
     return (
-        <div className="bg-[var(--color-white)] rounded-[var(--radius-md)] shadow-[var(--shadow-md)] p-6">
+        <div className="bg-white rounded-md shadow-md p-6">
             <div className="flex items-center gap-2 mb-6">
-                <Building2 size={20} className="text-[var(--color-primary)]" />
-                <h2 className="text-lg font-semibold text-[var(--color-dark)]">Paramètres de l'organisation</h2>
+                <Building2 size={20} className="text-primary" />
+                <h2 className="text-lg font-semibold text-dark">Paramètres de l'organisation</h2>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -87,13 +87,13 @@ export default function OrganizationSettingsForm() {
                 />
 
                 <div>
-                    <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">Description</label>
+                    <label className="block text-sm font-medium text-dark mb-1">Description</label>
                     <textarea
                         name="description"
                         value={form.description}
                         onChange={handleChange}
                         rows={3}
-                        className="w-full px-4 py-3 border border-[var(--color-gray-light)] rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--color-primary)] resize-y"
+                        className="w-full px-4 py-3 border border-gray-light rounded-md focus:outline-none focus:border-primary resize-y"
                     />
                 </div>
 

@@ -72,14 +72,14 @@ function OrgSwitcher({ org, orgs, onSwitch }) {
         <div ref={ref} className="relative mb-5">
             <button
                 onClick={() => setOpen(o => !o)}
-                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-[var(--radius-md)]
-                           bg-[var(--color-gray-dark)] hover:bg-white/10 transition-colors text-left"
+                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-md
+                           bg-gray-dark hover:bg-white/10 transition-colors text-left"
             >
-                <div className="w-7 h-7 rounded-md bg-[var(--color-primary)]/20 flex items-center justify-center shrink-0">
-                    <Building2 size={14} className="text-[var(--color-primary)]" />
+                <div className="w-7 h-7 rounded-md bg-primary/20 flex items-center justify-center shrink-0">
+                    <Building2 size={14} className="text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                    <p className="text-xs text-[var(--color-gray-light)] leading-none mb-0.5">
+                    <p className="text-xs text-gray-light leading-none mb-0.5">
                         Organisation
                     </p>
                     <p className="text-sm text-white font-medium truncate leading-tight">
@@ -89,15 +89,15 @@ function OrgSwitcher({ org, orgs, onSwitch }) {
                 {orgs.length > 1 && (
                     <ChevronDown
                         size={14}
-                        className={`text-[var(--color-gray-light)] shrink-0 transition-transform
+                        className={`text-gray-light shrink-0 transition-transform
                             ${open ? 'rotate-180' : ''}`}
                     />
                 )}
             </button>
 
             {open && orgs.length > 1 && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--color-dark)]
-                                border border-white/10 rounded-[var(--radius-md)] shadow-xl z-[60]
+                <div className="absolute top-full left-0 right-0 mt-1 bg-dark
+                                border border-white/10 rounded-md shadow-xl z-[60]
                                 max-h-48 overflow-y-auto">
                     {orgs.map(o => (
                         <button
@@ -106,12 +106,12 @@ function OrgSwitcher({ org, orgs, onSwitch }) {
                             className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10
                                        transition-colors text-left border-b border-white/5 last:border-0"
                         >
-                            <div className="w-6 h-6 rounded bg-[var(--color-primary)]/20 flex items-center justify-center shrink-0">
-                                <Building2 size={12} className="text-[var(--color-primary)]" />
+                            <div className="w-6 h-6 rounded bg-primary/20 flex items-center justify-center shrink-0">
+                                <Building2 size={12} className="text-primary" />
                             </div>
                             <span className="text-sm text-white truncate flex-1">{o.name}</span>
                             {o.uuid === org.uuid && (
-                                <Check size={14} className="text-[var(--color-primary)] shrink-0" />
+                                <Check size={14} className="text-primary shrink-0" />
                             )}
                         </button>
                     ))}
@@ -151,14 +151,14 @@ function RoleSwitcher({ currentRole, roles, onSwitch }) {
         <div ref={ref} className="relative mb-3">
             <button
                 onClick={() => setOpen(o => !o)}
-                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-[var(--radius-md)]
-                           bg-[var(--color-gray-dark)] hover:bg-white/10 transition-colors text-left"
+                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-md
+                           bg-gray-dark hover:bg-white/10 transition-colors text-left"
             >
-                <div className="w-7 h-7 rounded-md bg-[var(--color-primary)]/20 flex items-center justify-center shrink-0">
-                    <LayoutGrid size={14} className="text-[var(--color-primary)]" />
+                <div className="w-7 h-7 rounded-md bg-primary/20 flex items-center justify-center shrink-0">
+                    <LayoutGrid size={14} className="text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                    <p className="text-xs text-[var(--color-gray-light)] leading-none mb-0.5">
+                    <p className="text-xs text-gray-light leading-none mb-0.5">
                         Espace de travail
                     </p>
                     <p className="text-sm text-white font-medium truncate leading-tight">
@@ -167,14 +167,14 @@ function RoleSwitcher({ currentRole, roles, onSwitch }) {
                 </div>
                 <ChevronDown
                     size={14}
-                    className={`text-[var(--color-gray-light)] shrink-0 transition-transform
+                    className={`text-gray-light shrink-0 transition-transform
                         ${open ? 'rotate-180' : ''}`}
                 />
             </button>
 
             {open && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--color-dark)]
-                                border border-white/10 rounded-[var(--radius-md)] shadow-xl z-[60]">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-dark
+                                border border-white/10 rounded-md shadow-xl z-[60]">
                     {roles.map(r => (
                         <button
                             key={r}
@@ -182,12 +182,12 @@ function RoleSwitcher({ currentRole, roles, onSwitch }) {
                             className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10
                                        transition-colors text-left border-b border-white/5 last:border-0"
                         >
-                            <div className="w-6 h-6 rounded bg-[var(--color-primary)]/20 flex items-center justify-center shrink-0">
-                                <LayoutGrid size={12} className="text-[var(--color-primary)]" />
+                            <div className="w-6 h-6 rounded bg-primary/20 flex items-center justify-center shrink-0">
+                                <LayoutGrid size={12} className="text-primary" />
                             </div>
                             <span className="text-sm text-white truncate flex-1">{ROLE_LABELS[r] ?? r}</span>
                             {r === currentRole && (
-                                <Check size={14} className="text-[var(--color-primary)] shrink-0" />
+                                <Check size={14} className="text-primary shrink-0" />
                             )}
                         </button>
                     ))}
@@ -244,11 +244,11 @@ export default function Sidebar({
     };
 
     const linkClass = (isActive) => `
-        flex items-center gap-3 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium
+        flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium
         transition-all duration-200 border-l-4 border-transparent
         ${isActive
-            ? 'border-l-[var(--color-primary)] bg-[var(--color-gray)] text-[var(--color-white)] font-bold'
-            : 'text-[var(--color-gray-light)] hover:border-l-[var(--color-primary)] hover:bg-[var(--color-gray-dark)] hover:text-[var(--color-primary)]'
+            ? 'border-l-primary bg-gray text-white font-bold'
+            : 'text-gray-light hover:border-l-primary hover:bg-gray-dark hover:text-primary'
         }
     `;
 
@@ -260,7 +260,7 @@ export default function Sidebar({
             {!isOpen && (
                 <button
                     onClick={() => setIsOpen(true)}
-                    className="fixed top-4 left-4 z-[60] lg:hidden bg-white shadow p-2 rounded-md text-[var(--color-primary)]"
+                    className="fixed top-4 left-4 z-[60] lg:hidden bg-white shadow p-2 rounded-md text-primary"
                 >
                     <Menu size={20} />
                 </button>
@@ -270,14 +270,14 @@ export default function Sidebar({
             {isOpen && (
                 <button
                     onClick={closeSidebar}
-                    className="fixed inset-0 bg-[var(--color-dark)] opacity-50 z-[40] lg:hidden"
+                    className="fixed inset-0 bg-dark opacity-50 z-[40] lg:hidden"
                 />
             )}
 
             {/* Sidebar */}
             <aside
                 className={`
-                    fixed top-0 left-0 h-full w-[256px] bg-[var(--color-dark)]
+                    fixed top-0 left-0 h-full w-[256px] bg-dark
                     z-[50] flex flex-col justify-between p-4
                     transform transition-transform duration-300 ease-in-out
                     ${isOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -285,7 +285,7 @@ export default function Sidebar({
                 `}
             >
                 {/* TOP */}
-                <div className="flex flex-col flex-1 overflow-y-auto">
+                <div className="sidebar-scroll flex flex-col flex-1 overflow-y-auto">
 
                     {/* Logo mobile */}
                     <div className="flex items-center justify-between mb-6 lg:hidden">
@@ -318,7 +318,7 @@ export default function Sidebar({
                         />
                     ) : (
                         // Label espace pour les autres dashboards
-                        <p className="text-sm text-[var(--color-gray-light)] mb-4 capitalize font-semibold">
+                        <p className="text-sm text-gray-light mb-4 capitalize font-semibold">
                             Dashboard {base.replace('/', '').replace(/_/g, ' ')}
                         </p>
                     )}
@@ -348,7 +348,7 @@ export default function Sidebar({
                 </div>
 
                 {/* BOTTOM */}
-                <div className="border-t border-[var(--color-gray-dark)] pt-4">
+                <div className="border-t border-gray-dark pt-4">
                     <div className="flex items-center gap-3 mb-3">
                         {authUser?.photo ? (
                             <img
@@ -357,13 +357,13 @@ export default function Sidebar({
                                 className="w-8 h-8 rounded-full object-cover shrink-0"
                             />
                         ) : (
-                            <div className="w-8 h-8 rounded-full bg-[var(--color-gray)] flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-gray flex items-center justify-center shrink-0">
                                 <CircleUser size={30} />
                             </div>
                         )}
                         <div className="min-w-0">
                             <p className="text-sm text-white capitalize truncate">{user}</p>
-                            <p className="text-xs text-[var(--color-gray-light)] capitalize">
+                            <p className="text-xs text-gray-light capitalize">
                                 {role.replace(/_/g, ' ')}
                             </p>
                         </div>
@@ -371,11 +371,11 @@ export default function Sidebar({
 
                     <button
                         onClick={handleLogout}
-                        className="flex items-center gap-2 text-sm bg-[var(--color-danger)]/10
-                                   text-[var(--color-danger)] hover:border-l-4
-                                   hover:text-[var(--color-white)] transition-all duration-200 px-3 py-2
-                                   rounded-md hover:bg-[var(--color-danger)]/50
-                                   border-l-[var(--color-danger)] w-full"
+                        className="flex items-center gap-2 text-sm bg-danger/10
+                                   text-danger hover:border-l-4
+                                   hover:text-white transition-all duration-200 px-3 py-2
+                                   rounded-md hover:bg-danger/50
+                                   border-l-danger w-full"
                     >
                         <LogOut size={16} />
                         Déconnexion

@@ -329,7 +329,7 @@ export default function RegisterPage() {
             ) : (
               <UserPlus size={16} />
             )}
-            Créer mon compte professionnel
+            Créer mon compte
           </button>
 
         </form>

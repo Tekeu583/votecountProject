@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Eye } from 'lucide-react';
+import { Eye,Vote } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import {
   BarChart,
@@ -86,10 +86,10 @@ export default function DashboardSuperHome() {
   }, []);
 
   const stats = [
-    { id: 1, title: 'Organisations Actives', value: kpis.activeOrganizations.toLocaleString('fr-FR') },
-    { id: 2, title: 'Volume Total de Votes', value: kpis.totalVotes.toLocaleString('fr-FR') },
-    { id: 3, title: 'Revenus Totaux', value: `${Number(kpis.totalRevenue).toLocaleString('fr-FR')} CFA` },
-    { id: 4, title: 'Nouvelles Organisations (ce mois)', value: kpis.newOrganizations.toLocaleString('fr-FR') },
+    { id: 1, icon: Vote, title: 'Organisations Actives', value: kpis.activeOrganizations.toLocaleString('fr-FR') },
+    { id: 2, icon: Vote, title: 'Volume Total de Votes', value: kpis.totalVotes.toLocaleString('fr-FR') },
+    { id: 3, icon: Vote, title: 'Revenus Totaux', value: `${Number(kpis.totalRevenue).toLocaleString('fr-FR')} CFA` },
+    { id: 4, icon: Vote, title: 'Nouvelles Organisations (ce mois)', value: kpis.newOrganizations.toLocaleString('fr-FR') },
   ];
 
   const maxStatusCount = Math.max(1, ...electionsByStatus.map(s => s.count));
@@ -99,7 +99,7 @@ export default function DashboardSuperHome() {
 
       {/* HEADER */}
       <div className='w-full'>
-        <h1 className="text-2xl font-bold text-dark">
+        <h1 className="text-2xl font-sans text-dark">
           Vue d'ensemble du système
         </h1>
         <p className="text-sm text-gray">
@@ -110,7 +110,7 @@ export default function DashboardSuperHome() {
       {/* KPI */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 w-full">
         {stats.map((item) => (
-            <StatCard key={item.id} Icon='' title={item.title} value={loading ? '…' : item.value} delay={item.id * 100} />
+            <StatCard key={item.id} Icon={item.icon} title={item.title} value={loading ? '…' : item.value} delay={item.id * 100} />
         ))}
       </div>
 
