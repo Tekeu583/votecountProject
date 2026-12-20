@@ -85,6 +85,7 @@ class ElectionRepository extends BaseRepository implements ElectionRepositoryInt
 
         return $query
             ->with([
+                'activeRound',
                 'organization' => fn ($q) => $q->withCount(['elections', 'users']),
                 'organization.subscriptionPlan',
                 'organization.subscriptions',
@@ -192,6 +193,7 @@ class ElectionRepository extends BaseRepository implements ElectionRepositoryInt
 
         return $query
             ->with([
+                'activeRound',
                 'organization' => fn ($q) => $q->with(['subscriptionPlan', 'subscriptions', 'owner.roles.permissions'])->withCount(['elections', 'users']),
                 'creator.roles.permissions',
                 'candidates',
