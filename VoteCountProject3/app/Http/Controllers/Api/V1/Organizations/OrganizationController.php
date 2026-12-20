@@ -100,6 +100,7 @@ class OrganizationController extends BaseApiController
             })
             ->with([
                 'category',
+                'election.activeRound',
                 'election.creator',
                 // Toutes les élections retournées ici appartiennent à LA MÊME
                 // organisation (celle du path) — sans ce eager-load, chaque ligne

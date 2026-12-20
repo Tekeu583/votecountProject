@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Candidate;
 use App\Models\CandidateApplication;
 use App\Models\Election;
+use App\Models\ElectionRound;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\RoleService;
@@ -30,7 +31,7 @@ class CandidateApplicationFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function ownerWithOpenElection(): array
+    private function ownerWithOpenElection(array $electionAttributes = []): array
     {
         $this->seed(RolesAndPermissionsSeeder::class);
         $owner = User::factory()->create();
@@ -38,14 +39,14 @@ class CandidateApplicationFlowTest extends TestCase
         $org->users()->attach($owner->id, ['role_slug' => 'owner', 'status' => 'active', 'joined_at' => now()]);
         RoleService::assignRoleToUser($owner, 'organization_owner');
 
-        $election = Election::factory()->create([
+        $election = Election::factory()->create(array_merge([
             'organization_id' => $org->id,
             'created_by' => $owner->id,
             'election_mode' => 'public',
             'accepts_candidates' => true,
             'candidacy_start_at' => now()->subDay(),
             'candidacy_end_at' => now()->addWeek(),
-        ]);
+        ], $electionAttributes));
 
         return [$owner, $org, $election];
     }
@@ -118,6 +119,32 @@ class CandidateApplicationFlowTest extends TestCase
 
         $this->getJson("/api/v1/elections/{$election->uuid}/candidate-applications/{$application->uuid}/documents/identity")
             ->assertForbidden();
+    }
+
+    public function test_admin_peut_charger_les_candidats_dune_election_en_cours_avec_un_tour_actif(): void
+    {
+        [$owner, $org, $election] = $this->ownerWithOpenElection([
+            'status' => 'ongoing',
+            'start_at' => now()->subHour(),
+            'end_at' => now()->addHour(),
+            'accepts_candidates' => false,
+        ]);
+        $round = ElectionRound::create([
+            'uuid' => (string) Str::uuid(),
+            'election_id' => $election->id,
+            'round_number' => 1,
+            'starts_at' => now()->subHour(),
+            'ends_at' => now()->addHour(),
+            'status' => 'active',
+        ]);
+        Candidate::factory()->approved()->create(['election_id' => $election->id]);
+        Sanctum::actingAs($owner);
+
+        $response = $this->getJson("/api/v1/organizations/{$org->uuid}/candidates");
+
+        $response->assertOk();
+        $this->assertTrue($response->json('data.0.election.is_votable'));
+        $this->assertSame($round->round_number, $response->json('data.0.election.current_round.round_number'));
     }
 
     public function test_owner_approuve_et_un_candidat_est_cree(): void
