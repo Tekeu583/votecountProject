@@ -147,22 +147,18 @@ class PaymentController extends BaseApiController
         return response()->json(['status' => 'ok']);
     }
 
-
-     // ──VOTE PAYMENT (public, sans auth) ─────
+    // ──VOTE PAYMENT (public, sans auth) ─────
 
     /**
      * POST /api/v1/elections/{election}/vote/payment/initiate
      * Initie un paiement pour voter dans une élection payante.
      * Accessible sans authentification (l'électeur n'est pas forcément connecté).
-     *
-     * @param Request  $request
-     * @param Election $election
      */
     public function initiateForVote(Request $request, Election $election): JsonResponse
     {
         $request->validate([
-            'vote_uuid'    => 'required|exists:votes,uuid',
-            'provider'     => 'required|in:orange_money,mtn_money,stripe,campay',
+            'vote_uuid' => 'required|exists:votes,uuid',
+            'provider' => 'required|in:orange_money,mtn_money,stripe,campay',
             'phone_number' => 'required_if:provider,orange_money,mtn_money,campay|nullable|string|max:20',
         ]);
 
@@ -186,19 +182,16 @@ class PaymentController extends BaseApiController
 
         return $this->success([
             'transaction_uuid' => $transaction->uuid,
-            'reference'        => $transaction->transaction_reference,
-            'status'           => $transaction->status->value,
-            'amount'           => $transaction->amount,
-            'currency'         => $transaction->currency,
+            'reference' => $transaction->transaction_reference,
+            'status' => $transaction->status->value,
+            'amount' => $transaction->amount,
+            'currency' => $transaction->currency,
         ], 'Paiement initié');
     }
 
     /**
      * POST /api/v1/elections/{election}/vote/payment/verify
      * Vérifie le statut d'un paiement de vote.
-     *
-     * @param Request  $request
-     * @param Election $election
      */
     public function verifyVotePayment(Request $request, Election $election): JsonResponse
     {
@@ -214,8 +207,8 @@ class PaymentController extends BaseApiController
         $verified = $this->paymentService->verifyPayment($transaction);
 
         return $this->success([
-            'status'    => $transaction->status->value,
-            'verified'  => $verified,
+            'status' => $transaction->status->value,
+            'verified' => $verified,
             'vote_uuid' => $transaction->vote?->uuid,
         ], 'Statut du paiement');
     }
@@ -224,9 +217,6 @@ class PaymentController extends BaseApiController
      * GET /api/v1/elections/{election}/vote/payment/status/{transaction_uuid}
      * Retourne le statut courant d'une transaction de vote sans déclencher de vérification.
      * Utile pour le polling depuis le frontend.
-     *
-     * @param Election $election
-     * @param string   $transaction_uuid
      */
     public function getVotePaymentStatus(Election $election, string $transaction_uuid): JsonResponse
     {
@@ -251,12 +241,12 @@ class PaymentController extends BaseApiController
      * Payload :
      * {
      *   plan_uuid:    "uuid du plan",
-     *   provider:     "orange_money" | "mtn_money" | "stripe",
+     *   provider:     "orange_money" | "mtn_money" | "stripe" | "campay",
      *   phone_number: "string" (requis pour mobile money),
      *   organization_uuid: "uuid" (optionnel si user n'a qu'une org)
      * }
      */
-     // ──  SUBSCRIPTION PAYMENT (auth requise) ──
+    // ──  SUBSCRIPTION PAYMENT (auth requise) ──
 
     /**
      * POST /api/v1/subscriptions/initiate
@@ -274,9 +264,9 @@ class PaymentController extends BaseApiController
     public function initiateSubscription(Request $request): JsonResponse
     {
         $request->validate([
-            'plan_uuid'         => 'required|exists:subscription_plans,uuid',
-            'provider'          => 'required|in:free,orange_money,mtn_money,stripe',
-            'phone_number'      => 'required_if:provider,orange_money,mtn_money|nullable|string|max:20',
+            'plan_uuid' => 'required|exists:subscription_plans,uuid',
+            'provider' => 'required|in:free,orange_money,mtn_money,stripe,campay',
+            'phone_number' => 'required_if:provider,orange_money,mtn_money,campay|nullable|string|max:20',
             'organization_uuid' => 'nullable|exists:organizations,uuid',
         ]);
 
@@ -288,6 +278,10 @@ class PaymentController extends BaseApiController
         $plan = SubscriptionPlan::where('uuid', $request->plan_uuid)
             ->where('status', 'active')
             ->firstOrFail();
+
+        if ($plan->organization_id && $plan->organization_id !== $organization->id) {
+            return $this->forbidden('Cette offre est réservée à une autre organisation.');
+        }
 
         if ($request->provider === 'free' || (int) $plan->price === 0) {
             return $this->activateFreeSubscription($organization, $plan);
@@ -319,6 +313,7 @@ class PaymentController extends BaseApiController
 
         return $organization;
     }
+
     /**
      * Active immédiatement un plan gratuit (price = 0).
      * Pas de passage par un prestataire de paiement.
@@ -335,7 +330,7 @@ class PaymentController extends BaseApiController
         }
 
         $alreadyFree = $organization->subscriptions()
-            ->whereHas('plan', fn($q) => $q->where('price', 0))
+            ->whereHas('plan', fn ($q) => $q->where('price', 0))
             ->where('status', 'active')
             ->where('end_at', '>', now())
             ->exists();
@@ -351,45 +346,46 @@ class PaymentController extends BaseApiController
         DB::beginTransaction();
         try {
             $subscription = Subscription::create([
-                'organization_id'      => $organization->id,
+                'organization_id' => $organization->id,
                 'subscription_plan_id' => $plan->id,
-                'start_at'             => now(),
-                'end_at'               => now()->addDays($plan->duration_days),
-                'status'               => 'active',
-                'auto_renew'           => false,
+                'start_at' => now(),
+                'end_at' => now()->addDays($plan->duration_days),
+                'status' => 'active',
+                'auto_renew' => false,
             ]);
 
-            $reference   = 'FREE_' . strtoupper(uniqid()) . '_' . random_int(1000, 9999);
+            $reference = 'FREE_'.strtoupper(uniqid()).'_'.random_int(1000, 9999);
             $transaction = PaymentTransaction::create([
-                'subscription_id'       => $subscription->id,
-                'organization_id'       => $organization->id,
-                'type'                  => 'subscription',
-                'provider'              => 'free',
-                'phone_number'          => null,
-                'currency'              => $plan->currency,
-                'amount'                => 0,
-                'net_amount'            => 0,
-                'payment_method'        => 'free',
+                'subscription_id' => $subscription->id,
+                'organization_id' => $organization->id,
+                'type' => 'subscription',
+                'provider' => 'free',
+                'phone_number' => null,
+                'currency' => $plan->currency,
+                'amount' => 0,
+                'net_amount' => 0,
+                'payment_method' => 'free',
                 'transaction_reference' => $reference,
-                'provider_reference'    => 'free',
-                'status'                => 'completed',
+                'provider_reference' => 'free',
+                'status' => 'completed',
             ]);
 
             DB::commit();
 
             return $this->success([
                 'subscription_uuid' => $subscription->uuid,
-                'transaction_uuid'  => $transaction->uuid,
-                'reference'         => $reference,
-                'status'            => 'active',
-                'amount'            => 0,
-                'currency'          => $plan->currency,
-                'plan'              => ['name' => $plan->name, 'duration_days' => $plan->duration_days],
-                'activated'         => true,
+                'transaction_uuid' => $transaction->uuid,
+                'reference' => $reference,
+                'status' => 'active',
+                'amount' => 0,
+                'currency' => $plan->currency,
+                'plan' => ['name' => $plan->name, 'duration_days' => $plan->duration_days],
+                'activated' => true,
             ], 'Plan gratuit activé avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->error('Erreur lors de l\'activation du plan gratuit : ' . $e->getMessage(), null, 500);
+
+            return $this->error('Erreur lors de l\'activation du plan gratuit : '.$e->getMessage(), null, 500);
         }
     }
 
@@ -412,51 +408,51 @@ class PaymentController extends BaseApiController
         DB::beginTransaction();
         try {
             $subscription = Subscription::create([
-                'organization_id'      => $organization->id,
+                'organization_id' => $organization->id,
                 'subscription_plan_id' => $plan->id,
-                'start_at'             => now(),
-                'end_at'               => now()->addDays($plan->duration_days),
-                'status'               => 'pending',
-                'auto_renew'           => false,
+                'start_at' => now(),
+                'end_at' => now()->addDays($plan->duration_days),
+                'status' => 'pending',
+                'auto_renew' => false,
             ]);
 
-            $reference   = 'SUB_' . strtoupper(uniqid()) . '_' . random_int(1000, 9999);
+            $reference = 'SUB_'.strtoupper(uniqid()).'_'.random_int(1000, 9999);
             $transaction = PaymentTransaction::create([
-                'subscription_id'       => $subscription->id,
-                'organization_id'       => $organization->id,
-                'type'                  => 'subscription',
-                'provider'              => $request->provider,
-                'phone_number'          => $request->phone_number,
-                'currency'              => $plan->currency,
-                'amount'                => $plan->price,
-                'net_amount'            => $plan->price,
-                'payment_method'        => $request->provider,
+                'subscription_id' => $subscription->id,
+                'organization_id' => $organization->id,
+                'type' => 'subscription',
+                'provider' => $request->provider,
+                'phone_number' => $request->phone_number,
+                'currency' => $plan->currency,
+                'amount' => $plan->price,
+                'net_amount' => $plan->price,
+                'payment_method' => $request->provider,
                 'transaction_reference' => $reference,
-                'provider_reference'    => '',
-                'status'                => 'processing',
+                'provider_reference' => '',
+                'status' => 'processing',
             ]);
 
             // Initier le paiement — config résolue via PaymentGateway (.env first)
-            $gateway  = app(\App\Services\PaymentGateway::class);
+            $gateway = app(PaymentGateway::class);
             $provider = $gateway->provider($request->provider, $organization);
             $response = $provider->initiatePayment($transaction, $request->phone_number);
 
             $transaction->update([
                 'provider_reference' => $response['reference'],
-                'provider_response'  => $response,
+                'provider_response' => $response,
             ]);
 
             DB::commit();
 
             return $this->success([
-                'transaction_uuid'  => $transaction->uuid,
+                'transaction_uuid' => $transaction->uuid,
                 'subscription_uuid' => $subscription->uuid,
-                'reference'         => $transaction->transaction_reference,
-                'status'            => $transaction->status->value,
-                'amount'            => $transaction->amount,
-                'currency'          => $transaction->currency,
-                'plan'              => ['name' => $plan->name, 'duration_days' => $plan->duration_days],
-                'activated'         => false,
+                'reference' => $transaction->transaction_reference,
+                'status' => $transaction->status->value,
+                'amount' => $transaction->amount,
+                'currency' => $transaction->currency,
+                'plan' => ['name' => $plan->name, 'duration_days' => $plan->duration_days],
+                'activated' => false,
             ], 'Paiement d\'abonnement initié');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -482,8 +478,8 @@ class PaymentController extends BaseApiController
             ->where('type', 'subscription')
             ->whereHas('organization', function ($q) use ($user) {
                 // Sécurité : l'utilisateur doit appartenir à l'organisation
-                $q->whereHas('users', fn($u) => $u->where('users.id', $user->id))
-                    ->orWhereHas('owner', fn($o) => $o->where('users.id', $user->id));
+                $q->whereHas('users', fn ($u) => $u->where('users.id', $user->id))
+                    ->orWhereHas('owner', fn ($o) => $o->where('users.id', $user->id));
             })
             ->with('subscription')
             ->firstOrFail();
@@ -491,16 +487,16 @@ class PaymentController extends BaseApiController
         // Vérification déjà complétée
         if ($transaction->status->value === 'completed') {
             return $this->success([
-                'status'            => $transaction->status->value,
-                'verified'          => true,
+                'status' => $transaction->status->value,
+                'verified' => true,
                 'subscription_uuid' => $transaction->subscription?->uuid,
             ], 'Paiement déjà vérifié');
         }
 
         // Vérifier auprès du prestataire — config résolue via PaymentGateway (.env first)
-        $gateway  = app(\App\Services\PaymentGateway::class);
+        $gateway = app(PaymentGateway::class);
         $provider = $gateway->provider($transaction->provider, $transaction->organization);
-        $status   = $provider->checkStatus($transaction->provider_reference);
+        $status = $provider->checkStatus($transaction->provider_reference);
 
         DB::beginTransaction();
         try {
@@ -511,9 +507,9 @@ class PaymentController extends BaseApiController
                 // Activer la subscription
                 if ($transaction->subscription) {
                     $transaction->subscription->update([
-                        'status'   => 'active',
+                        'status' => 'active',
                         'start_at' => now(),
-                        'end_at'   => now()->addDays(
+                        'end_at' => now()->addDays(
                             $transaction->subscription->plan->duration_days
                         ),
                     ]);
@@ -522,8 +518,8 @@ class PaymentController extends BaseApiController
                 DB::commit();
 
                 return $this->success([
-                    'status'            => 'completed',
-                    'verified'          => true,
+                    'status' => 'completed',
+                    'verified' => true,
                     'subscription_uuid' => $transaction->subscription?->uuid,
                     'subscription_ends' => $transaction->subscription?->end_at?->toIso8601String(),
                 ], 'Abonnement activé');
@@ -540,7 +536,7 @@ class PaymentController extends BaseApiController
                 DB::commit();
 
                 return $this->success([
-                    'status'   => 'failed',
+                    'status' => 'failed',
                     'verified' => false,
                 ], 'Paiement échoué');
             }
@@ -549,7 +545,7 @@ class PaymentController extends BaseApiController
 
             // Toujours en cours
             return $this->success([
-                'status'   => $transaction->status->value,
+                'status' => $transaction->status->value,
                 'verified' => false,
             ], 'Paiement en cours de traitement');
         } catch (\Exception $e) {
@@ -557,6 +553,7 @@ class PaymentController extends BaseApiController
             throw $e;
         }
     }
+
     /**
      * GET /api/v1/subscriptions/status
      * Retourne le statut de l'abonnement actif de l'organisation courante.
@@ -577,7 +574,7 @@ class PaymentController extends BaseApiController
             if (! $organization) {
                 return $this->success([
                     'has_subscription' => false,
-                    'subscription'     => null,
+                    'subscription' => null,
                 ], 'Aucune organisation trouvée');
             }
         }
@@ -587,8 +584,8 @@ class PaymentController extends BaseApiController
         if (! $subscription) {
             return $this->success([
                 'has_subscription' => false,
-                'subscription'     => null,
-                'organization'     => [
+                'subscription' => null,
+                'organization' => [
                     'uuid' => $organization->uuid,
                     'name' => $organization->name,
                 ],
@@ -599,22 +596,25 @@ class PaymentController extends BaseApiController
 
         return $this->success([
             'has_subscription' => true,
-            'subscription'     => [
-                'uuid'           => $subscription->uuid,
-                'status'         => $subscription->status,
-                'start_at'       => $subscription->start_at?->toIso8601String(),
-                'end_at'         => $subscription->end_at?->toIso8601String(),
+            'subscription' => [
+                'uuid' => $subscription->uuid,
+                'status' => $subscription->status,
+                'start_at' => $subscription->start_at?->toIso8601String(),
+                'end_at' => $subscription->end_at?->toIso8601String(),
                 'days_remaining' => $subscription->days_remaining,
-                'auto_renew'     => $subscription->auto_renew,
-                'plan'           => [
-                    'uuid'          => $subscription->plan->uuid,
-                    'name'          => $subscription->plan->name,
-                    'price'         => $subscription->plan->price,
-                    'currency'      => $subscription->plan->currency,
+                'auto_renew' => $subscription->auto_renew,
+                'plan' => [
+                    'uuid' => $subscription->plan->uuid,
+                    'name' => $subscription->plan->name,
+                    'slug' => $subscription->plan->slug,
+                    'price' => $subscription->plan->price,
+                    'currency' => $subscription->plan->currency,
                     'duration_days' => $subscription->plan->duration_days,
                     'max_elections' => $subscription->plan->max_elections,
-                    'max_votes'     => $subscription->plan->max_votes,
-                    'features'      => $subscription->plan->features,
+                    'max_votes' => $subscription->plan->max_votes,
+                    'max_candidates' => $subscription->plan->max_candidates,
+                    'max_storage_gb' => $subscription->plan->max_storage_gb,
+                    'features' => $subscription->plan->features,
                 ],
             ],
             'organization' => [
@@ -623,7 +623,6 @@ class PaymentController extends BaseApiController
             ],
         ], 'Abonnement actif');
     }
-
 
     /**
      * PATCH /api/v1/subscriptions/{subscription}/auto-renew
@@ -659,9 +658,9 @@ class PaymentController extends BaseApiController
 
         return $this->success([
             'subscription_uuid' => $subscription->uuid,
-            'auto_renew'        => $subscription->auto_renew,
-            'end_at'            => $subscription->end_at?->toIso8601String(),
-            'message'           => $subscription->auto_renew
+            'auto_renew' => $subscription->auto_renew,
+            'end_at' => $subscription->end_at?->toIso8601String(),
+            'message' => $subscription->auto_renew
                 ? 'Renouvellement automatique activé. Votre abonnement sera renouvelé avant expiration.'
                 : 'Renouvellement automatique désactivé. Votre abonnement expirera à la date prévue.',
         ], 'Renouvellement automatique mis à jour');
@@ -689,16 +688,16 @@ class PaymentController extends BaseApiController
         }
 
         $subscription->update([
-            'status'     => 'cancelled',
+            'status' => 'cancelled',
             'auto_renew' => false,
         ]);
 
         return $this->success([
             'subscription_uuid' => $subscription->uuid,
-            'status'            => 'cancelled',
-            'end_at'            => $subscription->end_at?->toIso8601String(),
-            'message'           => 'Abonnement annulé. Vous gardez l\'accès jusqu\'au ' .
-                $subscription->end_at?->format('d/m/Y') . '.',
+            'status' => 'cancelled',
+            'end_at' => $subscription->end_at?->toIso8601String(),
+            'message' => 'Abonnement annulé. Vous gardez l\'accès jusqu\'au '.
+                $subscription->end_at?->format('d/m/Y').'.',
         ], 'Abonnement annulé');
     }
 

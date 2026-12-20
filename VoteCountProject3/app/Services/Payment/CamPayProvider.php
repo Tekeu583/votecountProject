@@ -64,14 +64,14 @@ class CamPayProvider implements PaymentProviderInterface
         $amountToSend = (string) (int) round((float) $transaction->amount);
 
         $response = Http::withHeaders([
-            'Authorization' => 'Token ' . $this->accessToken,
-            'Content-Type'  => 'application/json',
-        ])->post($this->baseUrl . '/collect/', [
+            'Authorization' => 'Token '.$this->accessToken,
+            'Content-Type' => 'application/json',
+        ])->post($this->baseUrl.'/collect/', [
             // CamPay attend un montant SANS décimales (ex: "100", pas "100.00").
-            'amount'             => $amountToSend,
+            'amount' => $amountToSend,
             // Numéro au format 237XXXXXXXXX (indicatif pays, sans "+").
-            'from'               => $this->normalizePhone($phoneNumber),
-            'description'        => 'Vote - ' . ($transaction->election?->title ?? 'Election'),
+            'from' => $this->normalizePhone($phoneNumber),
+            'description' => 'Vote - '.($transaction->election?->title ?? 'Election'),
             // external_reference = notre référence interne → permet de retrouver
             // la transaction lors du webhook / de la vérification.
             'external_reference' => $transaction->transaction_reference,
@@ -79,11 +79,11 @@ class CamPayProvider implements PaymentProviderInterface
 
         if (! $response->successful()) {
             Log::error('CamPay payment initiation failed', [
-                'status'      => $response->status(),
-                'response'    => $response->json(),
+                'status' => $response->status(),
+                'response' => $response->json(),
                 'transaction' => $transaction->id,
             ]);
-            throw new \Exception('CamPay payment failed: ' . $response->body());
+            throw new \RuntimeException($this->paymentErrorMessage($response->json() ?? []));
         }
 
         return $response->json();
@@ -99,8 +99,8 @@ class CamPayProvider implements PaymentProviderInterface
     public function checkStatus(string $reference): string
     {
         $response = Http::withHeaders([
-            'Authorization' => 'Token ' . $this->accessToken,
-        ])->get($this->baseUrl . '/transaction/' . $reference . '/');
+            'Authorization' => 'Token '.$this->accessToken,
+        ])->get($this->baseUrl.'/transaction/'.$reference.'/');
 
         if (! $response->successful()) {
             return 'pending';
@@ -117,8 +117,8 @@ class CamPayProvider implements PaymentProviderInterface
      * réussit ET que les données du token correspondent au payload reçu, le
      * webhook est authentique.
      *
-     * @param array  $payload   Les données du webhook (query params ou JSON).
-     * @param string $signature Le JWT du champ `signature`.
+     * @param  array  $payload  Les données du webhook (query params ou JSON).
+     * @param  string  $signature  Le JWT du champ `signature`.
      */
     public function verifyWebhook(array $payload, string $signature): bool
     {
@@ -138,12 +138,12 @@ class CamPayProvider implements PaymentProviderInterface
             // transaction annoncée dans le payload (évite qu'un JWT valide mais
             // d'une autre transaction soit rejoué).
             $payloadRef = $payload['reference'] ?? null;
-            $tokenRef   = $decoded['reference'] ?? null;
+            $tokenRef = $decoded['reference'] ?? null;
 
             if ($payloadRef && $tokenRef && ! hash_equals((string) $tokenRef, (string) $payloadRef)) {
                 Log::warning('CamPay webhook: reference mismatch entre JWT et payload', [
                     'payload_reference' => $payloadRef,
-                    'token_reference'   => $tokenRef,
+                    'token_reference' => $tokenRef,
                 ]);
 
                 return false;
@@ -165,9 +165,29 @@ class CamPayProvider implements PaymentProviderInterface
     {
         return match (strtoupper($campayStatus)) {
             'SUCCESSFUL' => 'completed',
-            'PENDING'    => 'pending',
-            default      => 'failed', // FAILED et tout statut inattendu
+            'PENDING' => 'pending',
+            default => 'failed', // FAILED et tout statut inattendu
         };
+    }
+
+    /** Convertit les erreurs du fournisseur en messages compréhensibles côté client. */
+    protected function paymentErrorMessage(array $payload): string
+    {
+        $errorCode = $payload['error_code'] ?? null;
+        $providerMessage = (string) ($payload['message'] ?? '');
+
+        if ($errorCode === 'ER201' && str_contains(strtolower($providerMessage), 'demo system')) {
+            if (preg_match('/Maximum amount is\s+([\d.,]+)\s+([A-Z]{3})/i', $providerMessage, $matches)) {
+                $limit = number_format((float) str_replace(',', '.', $matches[1]), 0, ',', ' ');
+                $currency = strtoupper($matches[2]);
+
+                return "Le mode démo CamPay accepte uniquement les paiements d’un montant maximal de {$limit} {$currency}. Utilisez un montant de test inférieur ou passez CamPay en mode production.";
+            }
+
+            return 'Le mode démo CamPay limite le montant des paiements. Utilisez un montant de test inférieur ou passez CamPay en mode production.';
+        }
+
+        return 'CamPay n’a pas pu initier ce paiement. Vérifiez le numéro et le montant, puis réessayez.';
     }
 
     /**
@@ -190,6 +210,6 @@ class CamPayProvider implements PaymentProviderInterface
         }
 
         // Sinon on préfixe (numéro local à 9 chiffres).
-        return '237' . $digits;
+        return '237'.$digits;
     }
 }

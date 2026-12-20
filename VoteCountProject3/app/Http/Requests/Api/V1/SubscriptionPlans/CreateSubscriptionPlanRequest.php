@@ -16,6 +16,7 @@ class CreateSubscriptionPlanRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100', 'unique:subscription_plans,name'],
+            'organization_uuid' => ['nullable', 'exists:organizations,uuid'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
             'currency' => ['required', 'string', 'size:3'],

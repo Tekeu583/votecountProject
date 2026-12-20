@@ -11,6 +11,10 @@ class SubscriptionPlanResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
+            'organization' => $this->whenLoaded('organization', fn () => $this->organization ? [
+                'uuid' => $this->organization->uuid,
+                'name' => $this->organization->name,
+            ] : null),
             'name' => $this->name,
             'slug' => $this->slug,
             'description' => $this->description,

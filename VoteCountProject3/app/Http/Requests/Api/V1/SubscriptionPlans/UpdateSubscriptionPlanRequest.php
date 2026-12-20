@@ -15,7 +15,8 @@ class UpdateSubscriptionPlanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'string', 'max:100', 'unique:subscription_plans,name,' . $this->route('subscription_plan')?->id],
+            'name' => ['sometimes', 'string', 'max:100', 'unique:subscription_plans,name,'.$this->route('subscription_plan')?->id],
+            'organization_uuid' => ['nullable', 'exists:organizations,uuid'],
             'description' => ['nullable', 'string'],
             'price' => ['sometimes', 'numeric', 'min:0'],
             'currency' => ['sometimes', 'string', 'size:3'],
@@ -28,6 +29,7 @@ class UpdateSubscriptionPlanRequest extends FormRequest
             'status' => ['sometimes', 'in:active,inactive'],
         ];
     }
+
     public function messages()
     {
         return [

@@ -4,12 +4,13 @@ import {
   Package, BarChart3,
   Activity, ChevronLeft,
   ChevronRight, Search,
-  RefreshCw,
+  RefreshCw, Settings2,
 } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 
 import PlanModal from './PlanModal';
+import EnterpriseOptionsManager from './EnterpriseOptionsManager';
 import StatCard from '@components/dashboard/StatCard';
 import TextInput from '@components/ui/TextInput';
 import { plansApi, paymentsApi } from '@services/api';
@@ -39,6 +40,7 @@ const PLAN_ICONS = [Package, BarChart3, Activity];
 export default function SubscriptionsPage() {
   const [selected, setSelected] = useState(null);
   const [openPlanModal, setOpenPlanModal] = useState(false);
+  const [openEnterpriseOptions, setOpenEnterpriseOptions] = useState(false);
 
   const [plans, setPlans] = useState([]);
   const [statsData, setStatsData] = useState({ total: 0, active: 0, expired: 0, cancelled: 0, expiring_soon: 0 });
@@ -139,15 +141,21 @@ export default function SubscriptionsPage() {
           Gestion des Abonnements
         </h1>
 
-        <button
-          onClick={() => {
-            setSelected(null)
-            setOpenPlanModal(true)
-          }}
-          className="btn-primary flex items-center justify-center gap-2 w-full lg:w-auto">
-          <Plus size={16} />
-          Nouveau Plan
-        </button>
+        <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+          <button onClick={() => setOpenEnterpriseOptions(true)} className="btn-secondary flex items-center justify-center gap-2 w-full lg:w-auto">
+            <Settings2 size={16} />
+            Options Entreprise
+          </button>
+          <button
+            onClick={() => {
+              setSelected(null)
+              setOpenPlanModal(true)
+            }}
+            className="btn-primary flex items-center justify-center gap-2 w-full lg:w-auto">
+            <Plus size={16} />
+            Nouveau Plan
+          </button>
+        </div>
       </div>
 
       {/* PLANS */}
@@ -173,6 +181,14 @@ export default function SubscriptionsPage() {
                 <div className="flex items-center gap-2 mb-2">
                   <Icon size={18} className="text-primary" />
                   <p className="text-sm text-gray-500">{plan.name}</p>
+                  {plan.organization && (
+                    <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">
+                      {plan.organization.name}
+                    </span>
+                  )}
+                  {!plan.organization && (
+                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">Publique</span>
+                  )}
                   {!plan.is_active && (
                     <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">Inactif</span>
                   )}
@@ -402,6 +418,7 @@ export default function SubscriptionsPage() {
           }}
         />
       )}
+      {openEnterpriseOptions && <EnterpriseOptionsManager onClose={() => setOpenEnterpriseOptions(false)} />}
 
     </div>
   );

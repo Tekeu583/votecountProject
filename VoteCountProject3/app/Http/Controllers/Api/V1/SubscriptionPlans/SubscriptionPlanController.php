@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseApiController;
 use App\Http\Requests\Api\V1\SubscriptionPlans\CreateSubscriptionPlanRequest;
 use App\Http\Requests\Api\V1\SubscriptionPlans\UpdateSubscriptionPlanRequest;
 use App\Http\Resources\Api\V1\SubscriptionPlanResource;
+use App\Models\Organization;
 use App\Models\SubscriptionPlan;
 use App\Services\SubscriptionPlanService;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +27,9 @@ class SubscriptionPlanController extends BaseApiController
      */
     public function index(Request $request): JsonResponse
     {
+        if (! Auth::user()->can('manage subscription plans')) {
+            return $this->forbidden('Vous n\'avez pas les droits pour consulter les plans');
+        }
         $query = SubscriptionPlan::query();
 
         if ($request->has('status')) {
@@ -36,7 +40,7 @@ class SubscriptionPlanController extends BaseApiController
             $query->where('status', 'active');
         }
 
-        $plans = $query->orderBy('price')
+        $plans = $query->with('organization')->orderBy('price')
             ->paginate($request->get('per_page', 15));
 
         return $this->paginated($plans, SubscriptionPlanResource::class);
@@ -47,6 +51,10 @@ class SubscriptionPlanController extends BaseApiController
      */
     public function show(SubscriptionPlan $subscriptionPlan): JsonResponse
     {
+        if (! Auth::user()->can('manage subscription plans')) {
+            return $this->forbidden('Vous n\'avez pas les droits pour consulter les plans');
+        }
+
         return $this->success(new SubscriptionPlanResource($subscriptionPlan));
     }
 
@@ -56,7 +64,7 @@ class SubscriptionPlanController extends BaseApiController
     public function store(CreateSubscriptionPlanRequest $request): JsonResponse
     {
         // Ajouter vérification manuelle si besoin
-        if (!Auth::user()->can('manage subscription plans')) {
+        if (! Auth::user()->can('manage subscription plans')) {
             return $this->forbidden('Vous n\'avez pas les droits pour créer un plan');
         }
         $plan = $this->planService->create($request->validated());
@@ -69,7 +77,7 @@ class SubscriptionPlanController extends BaseApiController
      */
     public function update(UpdateSubscriptionPlanRequest $request, SubscriptionPlan $subscriptionPlan): JsonResponse
     {
-        if (!Auth::user()->can('manage subscription plans')) {
+        if (! Auth::user()->can('manage subscription plans')) {
             return $this->forbidden('Vous n\'avez pas les droits pour modifier un plan');
         }
         $plan = $this->planService->update($subscriptionPlan, $request->validated());
@@ -82,7 +90,7 @@ class SubscriptionPlanController extends BaseApiController
      */
     public function destroy(SubscriptionPlan $subscriptionPlan): JsonResponse
     {
-        if (!Auth::user()->can('manage subscription plans')) {
+        if (! Auth::user()->can('manage subscription plans')) {
             return $this->forbidden('Vous n\'avez pas les droits pour supprimer un plan');
         }
         // Vérifier si des organisations utilisent ce plan
@@ -100,7 +108,7 @@ class SubscriptionPlanController extends BaseApiController
      */
     public function toggleStatus(SubscriptionPlan $subscriptionPlan): JsonResponse
     {
-        if (!Auth::user()->can('manage subscription plans')) {
+        if (! Auth::user()->can('manage subscription plans')) {
             return $this->forbidden('Vous n\'avez pas les droits pour modifier un plan');
         }
         $newStatus = $subscriptionPlan->status === 'active' ? 'inactive' : 'active';
@@ -115,6 +123,24 @@ class SubscriptionPlanController extends BaseApiController
     public function getActivePlans(): JsonResponse
     {
         $plans = SubscriptionPlan::where('status', 'active')
+            ->whereNull('organization_id')
+            ->orderBy('price')
+            ->get();
+
+        return $this->collection($plans, SubscriptionPlanResource::class);
+    }
+
+    public function getAvailablePlansForOrganization(string $organizationUuid): JsonResponse
+    {
+        $organization = Organization::where('uuid', $organizationUuid)->firstOrFail();
+        $user = Auth::user();
+        if (! $user->hasRole('super_admin') && ! $organization->users()->whereKey($user->id)->exists() && $organization->owner_user_id !== $user->id) {
+            return $this->forbidden('Accès non autorisé à cette organisation');
+        }
+
+        $plans = SubscriptionPlan::where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $organization->id))
+            ->with('organization')
             ->orderBy('price')
             ->get();
 

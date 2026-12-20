@@ -8,10 +8,12 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { plansApi, paymentsApi, electionsApi, organizationsApi } from '@services/api';
+import EnterprisePlanConfiguratorModal from './EnterprisePlanConfiguratorModal';
 
 const PLAN_ORDER = ['free', 'basic', 'professional', 'enterprise'];
 
 const planRank = (slug) => {
+    if (slug?.startsWith('enterprise-custom-')) return PLAN_ORDER.length;
     const idx = PLAN_ORDER.indexOf(slug);
     return idx === -1 ? 0 : idx;
 };
@@ -19,6 +21,7 @@ const planRank = (slug) => {
 const PROVIDERS = [
     { id: 'orange_money', label: 'Orange Money', color: 'bg-orange-500' },
     { id: 'mtn_money', label: 'MTN MoMo', color: 'bg-yellow-400' },
+    { id: 'campay', label: 'CamPay', color: 'bg-green-500' },
 ];
 
 const PLAN_ICONS = {
@@ -61,7 +64,7 @@ const formatDate = (iso) =>
 // -- Modal paiement ---------------------------
 
 function PaymentModal({ plan, orgUuid, onClose, onSuccess }) {
-    const [provider, setProvider] = useState('orange_money');
+    const [provider, setProvider] = useState('campay');
     const [phone, setPhone] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -249,19 +252,19 @@ export default function SubscriptionPage() {
     const [loading, setLoading] = useState(true);
     const [selectedPlan, setSelectedPlan] = useState(null);
     const [transactionUuid, setTransactionUuid] = useState(null);
+    const [enterpriseConfigOpen, setEnterpriseConfigOpen] = useState(false);
+    const [enterpriseConfiguration, setEnterpriseConfiguration] = useState(null);
+    const [enterpriseConfigLoading, setEnterpriseConfigLoading] = useState(false);
 
     // -- Chargement ----------------------------------------------─
 
     const loadAll = async () => {
         setLoading(true);
         try {
-            const [plansRes, subRes, orgRes] = await Promise.all([
-                plansApi.getActivePlans(),
+            const [subRes, orgRes] = await Promise.all([
                 paymentsApi.getSubscriptionStatus(),
                 organizationsApi.getMyOrganizations(),
             ]);
-
-            setPlans(plansRes.data?.data ?? plansRes.data ?? []);
 
             const subData = subRes.data?.data ?? subRes.data;
 
@@ -273,8 +276,13 @@ export default function SubscriptionPage() {
             const org = Array.isArray(orgs) ? orgs[0] : orgs;
             setOrganization(org);
 
+            const plansRes = org?.uuid
+                ? await plansApi.getForOrganization(org.uuid)
+                : await plansApi.getActivePlans();
+            setPlans(plansRes.data?.data ?? plansRes.data ?? []);
+
             if (org) {
-                const elRes = await electionsApi.getAll({ organization_id: org.id });
+                const elRes = await electionsApi.getAll({ organization_id: org.uuid });
                 const elections = elRes.data?.data ?? elRes.data ?? [];
 
 
@@ -284,8 +292,8 @@ export default function SubscriptionPage() {
                         : 0
                 );
             }
-        } catch {
-            toast.error('Erreur lors du chargement des données');
+        } catch (error) {
+            toast.error(error.response?.data?.message ?? 'Erreur lors du chargement des données');
         } finally {
             setLoading(false);
         }
@@ -321,6 +329,10 @@ export default function SubscriptionPage() {
         // Plan courant → toujours désactivé
         if (isCurrent) {
             return { disabled: true, label: 'Plan actuel', variant: 'neutral' };
+        }
+
+        if (plan.organization?.uuid === organization?.uuid) {
+            return { disabled: false, label: hasActiveSub ? 'Accepter l’offre' : 'Choisir cette offre', variant: 'upgrade' };
         }
 
         // Pas d'abonnement actif
@@ -360,6 +372,24 @@ export default function SubscriptionPage() {
             }
             return;
         }
+        setSelectedPlan(plan);
+    };
+
+    const openEnterpriseConfigurator = async () => {
+        setEnterpriseConfigLoading(true);
+        try {
+            const response = await plansApi.getEnterpriseConfiguration();
+            setEnterpriseConfiguration(response.data?.data ?? response.data);
+            setEnterpriseConfigOpen(true);
+        } catch (error) {
+            toast.error(error.response?.data?.message ?? 'Impossible de charger le configurateur Entreprise');
+        } finally {
+            setEnterpriseConfigLoading(false);
+        }
+    };
+
+    const handleEnterprisePlanCreated = (plan) => {
+        setEnterpriseConfigOpen(false);
         setSelectedPlan(plan);
     };
 
@@ -555,7 +585,7 @@ export default function SubscriptionPage() {
                                         <HardDrive size={14} className="shrink-0 text-[var(--color-primary)]" />
                                         {plan.max_storage_gb} Go de stockage
                                     </li>
-                                    {Array.isArray(plan.features) && plan.features.slice(0, 2).map((f, i) => (
+                                    {Array.isArray(plan.features) && (plan.slug.startsWith('enterprise-custom-') ? plan.features : plan.features.slice(0, 2)).map((f, i) => (
                                         <li key={i} className="flex items-start gap-2 text-sm text-[var(--color-gray)]">
                                             <CheckCircle size={14} className="shrink-0 text-green-500 mt-0.5" />
                                             {f}
@@ -564,7 +594,16 @@ export default function SubscriptionPage() {
                                 </ul>
 
                                 {/* Bouton */}
-                                {btn.disabled ? (
+                                {plan.slug === 'enterprise' && !plan.organization ? (
+                                    <button
+                                        onClick={openEnterpriseConfigurator}
+                                        disabled={enterpriseConfigLoading || !organization}
+                                        className="w-full btn-primary text-sm py-2.5 flex items-center justify-center gap-2 disabled:opacity-60"
+                                    >
+                                        {enterpriseConfigLoading ? <Loader2 size={15} className="animate-spin" /> : <Building2 size={15} />}
+                                        {organization ? 'Personnaliser ce forfait' : 'Organisation indisponible'}
+                                    </button>
+                                ) : btn.disabled ? (
                                     <button
                                         disabled
                                         className="w-full py-2.5 rounded-[var(--radius-md)] text-sm font-medium bg-gray-100 text-[var(--color-gray)] cursor-not-allowed flex items-center justify-center gap-2"
@@ -601,6 +640,14 @@ export default function SubscriptionPage() {
                     orgUuid={organization?.uuid}
                     onClose={() => setSelectedPlan(null)}
                     onSuccess={handlePaymentInitiated}
+                />
+            )}
+            {enterpriseConfigOpen && enterpriseConfiguration && organization && (
+                <EnterprisePlanConfiguratorModal
+                    organization={organization}
+                    configuration={enterpriseConfiguration}
+                    onClose={() => setEnterpriseConfigOpen(false)}
+                    onPlanCreated={handleEnterprisePlanCreated}
                 />
             )}
             {transactionUuid && (

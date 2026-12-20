@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Organization;
 use App\Models\SubscriptionPlan;
 use Illuminate\Support\Str;
 
@@ -14,11 +15,16 @@ class SubscriptionPlanService
         $counter = 1;
 
         while (SubscriptionPlan::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $counter++;
+            $slug = $originalSlug.'-'.$counter++;
         }
+
+        $organizationId = isset($data['organization_uuid'])
+            ? Organization::where('uuid', $data['organization_uuid'])->value('id')
+            : null;
 
         return SubscriptionPlan::create([
             'uuid' => Str::uuid()->toString(),
+            'organization_id' => $organizationId,
             'name' => $data['name'],
             'slug' => $slug,
             'description' => $data['description'] ?? null,
@@ -36,13 +42,19 @@ class SubscriptionPlanService
 
     public function update(SubscriptionPlan $plan, array $data): SubscriptionPlan
     {
+        if (array_key_exists('organization_uuid', $data)) {
+            $data['organization_id'] = $data['organization_uuid']
+                ? Organization::where('uuid', $data['organization_uuid'])->value('id')
+                : null;
+            unset($data['organization_uuid']);
+        }
         if (isset($data['name']) && $data['name'] !== $plan->name) {
             $slug = Str::slug($data['name']);
             $originalSlug = $slug;
             $counter = 1;
 
             while (SubscriptionPlan::where('slug', $slug)->where('id', '!=', $plan->id)->exists()) {
-                $slug = $originalSlug . '-' . $counter++;
+                $slug = $originalSlug.'-'.$counter++;
             }
 
             $data['slug'] = $slug;

@@ -1,82 +1,43 @@
 import React, { useState, useEffect } from 'react';
 import {
     Check,
-    Star,
     ArrowRight,
-    ArrowLeft,
     Pencil,
     NotebookIcon
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import TextInput from '@components/ui/TextInput';
-import { paymentsApi, plansApi } from '@services/api';
+import { plansApi } from '@services/api';
 
 const TarificationPage = () => {
-    const [selectedPlan, setSelectedPlan] = useState('business');
+    const [selectedPlan, setSelectedPlan] = useState('');
     const navigate = useNavigate();
     const [accepted, setAccepted] = useState(false);
-    const [planDetails, setPlanDetails] = useState(null);
+    const [plans, setPlans] = useState([]);
+    const [loadingPlans, setLoadingPlans] = useState(true);
     const data = JSON.parse(localStorage.getItem("orgData"));
 
     // recuperer les details du plan pour afficher le montant depuis API
     useEffect(() => {
-        plansApi.getAll().then(res => {
-            setPlanDetails(res.data.data);
-        });
+        plansApi.getActivePlans()
+            .then((res) => {
+                const activePlans = res.data?.data ?? [];
+                setPlans(activePlans);
+                setSelectedPlan(activePlans[0]?.uuid ?? '');
+            })
+            .catch(() => toast.error('Impossible de charger les offres disponibles'))
+            .finally(() => setLoadingPlans(false));
     }, []);
 
-    const plans = [
-        {
-            id: 'pro',
-            name: 'Started',
-            price: '25 000',
-            period: 'par élection',
-            badge: 'PONCTUEL',
-            popular: false,
-            features: [
-                'Jusqu’à 500 votants',
-                '1 scrutin unique',
-                'Résultats certifiés PDF',
-                'Support par email'
-            ],
-            buttonVariant: 'secondary'
-        },
-        {
-            id: 'business',
-            name: 'Pro',
-            price: '150 000',
-            period: 'par an',
-            badge: 'ANNUEL',
-            popular: true,
-            features: [
-                'Votants illimités',
-                'Scrutins illimités',
-                'Support prioritaire 24/7',
-                'Exports Excel & Statistiques',
-                'Marquage personnalisé'
-            ],
-            buttonVariant: 'primary'
-        },
-        {
-            id: 'enterprise',
-            name: 'Entreprise',
-            price: '450 000',
-            period: 'par an',
-            badge: 'SUR MESURE',
-            popular: false,
-            features: [
-                'Tout du pack Business',
-                'Accompagnement juridique',
-                'API & Intégrations',
-                'Serveurs dédiés (SaaS/On-Prem)',
-                'SSO & Sécurité avancée'
-            ],
-            buttonVariant: 'secondary'
-        },
-    ];
-    const selectedPlanData = plans.find(p => p.id === selectedPlan);
+    const selectedPlanData = plans.find((plan) => plan.uuid === selectedPlan);
+    const formatPrice = (plan) => Number(plan.price).toLocaleString('fr-FR');
+    const formatLimit = (value) => Number(value) === -1 ? 'Illimité' : Number(value).toLocaleString('fr-FR');
     const handleCheckout = () => {
+        if (!selectedPlan) {
+            toast.error('Veuillez choisir une offre');
+            return;
+        }
+
         if (!accepted) {
             toast.error("Veuillez accepter les conditions");
             return;
@@ -90,13 +51,13 @@ const TarificationPage = () => {
 
         const payload = {
             ...data,
-            plan: selectedPlan,
+            plan_uuid: selectedPlan,
         };
 
         // stockage temporaire (ou API)
         localStorage.setItem("checkoutData", JSON.stringify(payload));
 
-        navigate("/checkout"); // page paiement
+        navigate("/checkout");
     };
     return (
         <div className="min-h-screen bg-[var(--color-background-white)] p-4 pt-18">
@@ -113,43 +74,36 @@ const TarificationPage = () => {
             {/* Pricing Cards */}
             <div className="max-w-8xl mx-auto px-4">
                 <div className=" mx-auto mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                    {loadingPlans && <p className="col-span-full text-center text-gray-500">Chargement des offres…</p>}
+                    {!loadingPlans && plans.length === 0 && <p className="col-span-full text-center text-gray-500">Aucune offre disponible pour le moment.</p>}
                     {plans.map((plan) => (
                         <div
-                            key={plan.id}
-                            className={`relative bg-[var(--color-white)] rounded-3xl p-8 border transition-all mt-9 duration-300 ${plan.popular
-                                ? 'border-[var(--color-primary)] shadow-[var(--shadow-md)] scale-105 z-10'
-                                : 'border-[var(--color-gray-light)]  hover:border-gray-300 '
+                            key={plan.uuid}
+                            className={`relative bg-[var(--color-white)] rounded-3xl p-8 border transition-all mt-9 duration-300 ${selectedPlan === plan.uuid
+                                ? 'border-[var(--color-primary)] shadow-[var(--shadow-md)]'
+                                : 'border-[var(--color-gray-light)] hover:border-gray-300'
                                 }`}
                         >
-                            {plan.popular && (
-                                <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                                    <span className="bg-[var(--color-primary)] text-white text-xs whitespace-nowrap font-semibold px-6 py-1.5 rounded-full flex items-center gap-1">
-                                        <Star className="w-4 h-4" />
-                                        LE PLUS POPULAIRE
-                                    </span>
-                                </div>
-                            )}
-
                             <div className="flex justify-between items-start mb-6">
                                 <div>
-                                    <h3 className="text-2xl font-semibold text-gray-900">Pack {plan.name}</h3>
+                                    <h3 className="text-2xl font-semibold text-gray-900">{plan.name}</h3>
                                     <span className="inline-block px-3 py-1 text-xs font-medium bg-gray-100 text-gray-600 rounded-full mt-2">
-                                        {plan.badge}
+                                        {plan.duration_label ?? `${plan.duration_days} jours`}
                                     </span>
                                 </div>
                             </div>
 
                             <div className="mb-8">
                                 <div className="flex items-baseline">
-                                    <span className="text-5xl font-bold text-gray-900">{plan.price}</span>
-                                    <span className="text-2xl font-semibold text-gray-900 ml-1">FCFA</span>
+                                    <span className="text-5xl font-bold text-gray-900">{formatPrice(plan)}</span>
+                                    <span className="text-2xl font-semibold text-gray-900 ml-1">{plan.currency}</span>
                                 </div>
-                                <p className="text-gray-500 mt-1">{plan.period}</p>
+                                <p className="text-gray-500 mt-1">pour {plan.duration_days} jours</p>
                             </div>
 
                             <ul className="space-y-4 mb-10">
-                                {plan.features.map((feature, index) => (
-                                    <li key={index} className="flex items-start gap-3">
+                                {[plan.description, ...(plan.features ?? []), `${formatLimit(plan.max_elections)} élections`, `${formatLimit(plan.max_votes)} votes`, `${formatLimit(plan.max_candidates)} candidats`, `${formatLimit(plan.max_storage_gb)} Go de stockage`].filter(Boolean).map((feature, featureIndex) => (
+                                    <li key={featureIndex} className="flex items-start gap-3">
                                         <div className="mt-1">
                                             <Check className="w-5 h-5 text-emerald-500" />
                                         </div>
@@ -159,13 +113,10 @@ const TarificationPage = () => {
                             </ul>
 
                             <button
-                                onClick={() => setSelectedPlan(plan.id)}
-                                className={`w-full py-4 rounded-[var(--radius-md)] font-semibold transition-all ${plan.popular
-                                    ? 'btn-primary'
-                                    : 'btn-secondary'
-                                    } ${selectedPlan === plan.id && plan.popular ? 'ring-2 ring-[var(--color-primary)] ring-offset-2' : ''}`}
+                                onClick={() => setSelectedPlan(plan.uuid)}
+                                className={`w-full py-4 rounded-[var(--radius-md)] font-semibold transition-all ${selectedPlan === plan.uuid ? 'btn-primary' : 'btn-secondary'}`}
                             >
-                                choisir ce pack
+                                {selectedPlan === plan.uuid ? 'Offre sélectionnée' : 'Choisir cette offre'}
                             </button>
                         </div>
                     ))}
@@ -201,7 +152,7 @@ const TarificationPage = () => {
                         </div>
                         <div>
                             <p className="uppercase text-xs tracking-widest text-gray-500 mb-1">FORFAIT SÉLECTIONNÉ</p>
-                            <p className="font-semibold text-[var(--color-primary)]">Pack {selectedPlanData?.name} ({selectedPlanData?.price}) FCFA</p>
+                            <p className="font-semibold text-[var(--color-primary)]">{selectedPlanData ? `${selectedPlanData.name} (${formatPrice(selectedPlanData)} ${selectedPlanData.currency})` : 'Aucune offre sélectionnée'}</p>
                         </div>
                     </div>
 
@@ -231,7 +182,7 @@ const TarificationPage = () => {
                         </button>
 
                         <button
-                            disabled={!accepted}
+                            disabled={!accepted || loadingPlans || !selectedPlan}
                             onClick={handleCheckout}
                             className={`flex-1 py-4 rounded-2xl font-semibold transition-all flex items-center justify-center gap-3
                                 ${accepted

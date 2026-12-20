@@ -1,5 +1,10 @@
 <?php
 
+use App\Services\Payment\CamPayProvider;
+use App\Services\Payment\MTNMoneyProvider;
+use App\Services\Payment\OrangeMoneyProvider;
+use App\Services\Payment\StripeProvider;
+
 return [
 
     /*
@@ -26,38 +31,41 @@ return [
     'providers' => [
 
         'orange_money' => [
-            'driver'         => \App\Services\Payment\OrangeMoneyProvider::class,
-            'api_key'        => env('ORANGE_MONEY_API_KEY'),
-            'api_secret'     => env('ORANGE_MONEY_API_SECRET'),
+            'driver' => OrangeMoneyProvider::class,
+            // Orange fournit un Client ID / Client Secret pour OAuth.
+            // Garder les anciens noms en fallback pour les déploiements existants.
+            'api_key' => env('ORANGE_MONEY_CLIENT_ID', env('ORANGE_MONEY_API_KEY')),
+            'api_secret' => env('ORANGE_MONEY_CLIENT_SECRET', env('ORANGE_MONEY_API_SECRET')),
             'webhook_secret' => env('ORANGE_MONEY_WEBHOOK_SECRET'),
-            'environment'    => env('PAYMENT_ENV', 'sandbox'),
-            'enabled'        => env('ORANGE_MONEY_ENABLED', true),
+            'environment' => env('PAYMENT_ENV', 'sandbox'),
+            'enabled' => env('ORANGE_MONEY_ENABLED', true),
         ],
 
         'mtn_money' => [
-            'driver'         => \App\Services\Payment\MTNMoneyProvider::class,
-            'api_key'        => env('MTN_MONEY_API_KEY'),
-            'api_secret'     => env('MTN_MONEY_API_SECRET'),
-            'webhook_secret' => env('MTN_MONEY_WEBHOOK_SECRET'),
-            'environment'    => env('PAYMENT_ENV', 'sandbox'),
-            'enabled'        => env('MTN_MONEY_ENABLED', true),
+            'driver' => MTNMoneyProvider::class,
+            // Les variables documentées pour MTN utilisent le préfixe MTN_MOMO.
+            'api_key' => env('MTN_MOMO_API_KEY', env('MTN_MONEY_API_KEY')),
+            'api_secret' => env('MTN_MOMO_API_SECRET', env('MTN_MONEY_API_SECRET')),
+            'webhook_secret' => env('MTN_MOMO_WEBHOOK_SECRET', env('MTN_MONEY_WEBHOOK_SECRET')),
+            'environment' => env('MTN_MOMO_ENVIRONMENT', env('PAYMENT_ENV', 'sandbox')),
+            'enabled' => env('MTN_MONEY_ENABLED', true),
         ],
 
         'stripe' => [
-            'driver'         => \App\Services\Payment\StripeProvider::class,
-            'api_key'        => env('STRIPE_API_KEY'),
-            'api_secret'     => env('STRIPE_API_SECRET'),
+            'driver' => StripeProvider::class,
+            'api_key' => env('STRIPE_API_KEY'),
+            'api_secret' => env('STRIPE_API_SECRET'),
             'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
-            'environment'    => env('PAYMENT_ENV', 'sandbox'),
-            'enabled'        => env('STRIPE_ENABLED', true),
+            'environment' => env('PAYMENT_ENV', 'sandbox'),
+            'enabled' => env('STRIPE_ENABLED', true),
         ],
         'campay' => [
-            'driver'         => \App\Services\Payment\CamPayProvider::class,
-            'api_key'        => env('CAMPAY_ACCESS_TOKEN'),
-            'api_secret'     => '', // non utilisé par CamPay
+            'driver' => CamPayProvider::class,
+            'api_key' => env('CAMPAY_ACCESS_TOKEN'),
+            'api_secret' => '', // non utilisé par CamPay
             'webhook_secret' => env('CAMPAY_WEBHOOK_SECRET'),
-            'environment'    => env('PAYMENT_ENV', 'sandbox'),
-            'enabled'        => env('CAMPAY_ENABLED', true),
+            'environment' => env('PAYMENT_ENV', 'sandbox'),
+            'enabled' => env('CAMPAY_ENABLED', true),
         ],
 
     ],

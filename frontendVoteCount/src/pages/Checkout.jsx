@@ -17,28 +17,23 @@ export default function Checkout() {
     // ================= DATA =================
     const data = JSON.parse(localStorage.getItem("checkoutData"));
 
-    const [paymentMethod, setPaymentMethod] = useState("MTN");
+    const [paymentMethod, setPaymentMethod] = useState("campay");
     const [phone, setPhone] = useState(data?.phone || "");
     const [loading, setLoading] = useState(false);
-    const [planDetails, setPlanDetails] = useState(null);
+    const [planDetails, setPlanDetails] = useState([]);
 
     // recuperer les details du plan pour afficher le montant depuis API
     useEffect(() => {
         plansApi.getAll().then(res => {
-            setPlanDetails(res.data.data);
+            setPlanDetails(res.data?.data ?? []);
         });
-    }, [data?.plan]);
-
-
-    const plans = {
-        pro: 25000,
-        business: 150000,
-        enterprise: 450000,
-    };
+    }, []);
 
     const amount = useMemo(() => {
-        return plans[data?.plan] || 0;
-    }, [data, plans]);
+        return Number(planDetails.find((plan) => plan.uuid === data?.plan_uuid)?.price ?? 0);
+    }, [data?.plan_uuid, planDetails]);
+
+    const selectedPlan = planDetails.find((plan) => plan.uuid === data?.plan_uuid);
 
     // ================= VALIDATION =================
     const isValidPhone = (num) => {
@@ -56,12 +51,10 @@ export default function Checkout() {
 
         try {
             const payload = {
-                phone,
-                amount,
-                method: paymentMethod,
-                organisation: data?.name,
-                email: data?.email,
-                plan: data?.plan,
+                plan_uuid: data?.plan_uuid,
+                provider: paymentMethod,
+                phone_number: phone,
+                organization_uuid: data?.organization_uuid,
             };
 
 
@@ -123,9 +116,9 @@ export default function Checkout() {
 
                             {/* MTN */}
                             <button
-                                onClick={() => setPaymentMethod("MTN")}
+                                onClick={() => setPaymentMethod("mtn_money")}
                                 className={`p-4 rounded-xl border flex flex-col items-center gap-2
-                                    ${paymentMethod === "MTN"
+                                    ${paymentMethod === "mtn_money"
                                         ? "border-yellow-400 bg-yellow-50"
                                         : "border-gray-200"}
                                 `}
@@ -136,15 +129,28 @@ export default function Checkout() {
 
                             {/* ORANGE */}
                             <button
-                                onClick={() => setPaymentMethod("ORANGE")}
+                                onClick={() => setPaymentMethod("orange_money")}
                                 className={`p-4 rounded-xl border flex flex-col items-center gap-2
-                                    ${paymentMethod === "ORANGE"
+                                    ${paymentMethod === "orange_money"
                                         ? "border-orange-400 bg-orange-50"
                                         : "border-gray-200"}
                                 `}
                             >
                                 <CreditCard />
                                 Orange Money
+                            </button>
+
+                            {/* CamPay */}
+                            <button
+                                onClick={() => setPaymentMethod("campay")}
+                                className={`p-4 rounded-xl border flex flex-col items-center gap-2
+                                    ${paymentMethod === "campay"
+                                        ? "border-green-500 bg-green-50"
+                                        : "border-gray-200"}
+                                `}
+                            >
+                                <Smartphone />
+                                CamPay
                             </button>
                         </div>
 
@@ -201,7 +207,7 @@ export default function Checkout() {
                             <div className="flex justify-between">
                                 <span>Plan</span>
                                 <span className="capitalize">
-                                    {data.plan}
+                                    {selectedPlan?.name ?? 'Offre indisponible'}
                                 </span>
                             </div>
 

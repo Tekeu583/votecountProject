@@ -1,7 +1,7 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { CreditCard, ListOrdered, CalendarDays, X, Plus, Trash } from 'lucide-react';
 import TextInput from '@components/ui/TextInput';
-import {plansApi} from '@services/api';
+import { organizationsApi, plansApi } from '@services/api';
 
 export default function PlanModal({ data, onClose, onSuccess, onError }) {
 
@@ -17,12 +17,20 @@ export default function PlanModal({ data, onClose, onSuccess, onError }) {
         max_storage_gb: data?.max_storage_gb ?? '',
         status: data?.status || 'active',
         features: data?.features?.length ? data.features : [''],
+        organization_uuid: data?.organization?.uuid || '',
     });
+    const [organizations, setOrganizations] = useState([]);
 
     const [loading, setLoading] = useState(false);
 
     // 🔥 anti double submit (ULTRA IMPORTANT)
     const isSubmitting = useRef(false);
+
+    useEffect(() => {
+        organizationsApi.getAll({ per_page: 100 })
+            .then((res) => setOrganizations(res.data?.data ?? []))
+            .catch(() => setOrganizations([]));
+    }, []);
 
     // 🔹 handle change (safe)
     const handleChange = (field, value) => {
@@ -98,6 +106,7 @@ export default function PlanModal({ data, onClose, onSuccess, onError }) {
                 max_storage_gb: Number(form.max_storage_gb),
                 status: form.status,
                 features: form.features.filter((f) => f.trim() !== ''),
+                organization_uuid: form.organization_uuid || null,
             };
 
             if (data) {
@@ -144,6 +153,22 @@ export default function PlanModal({ data, onClose, onSuccess, onError }) {
                         value={form.name}
                         onChange={(e) => handleChange('name', e.target.value)}
                     />
+
+                    <div>
+                        <label htmlFor="plan-organization" className="block text-sm mb-1">Organisation bénéficiaire</label>
+                        <select
+                            id="plan-organization"
+                            value={form.organization_uuid}
+                            onChange={(e) => handleChange('organization_uuid', e.target.value)}
+                            className="input w-full"
+                        >
+                            <option value="">Offre publique (toutes les organisations)</option>
+                            {organizations.map((organization) => (
+                                <option key={organization.uuid} value={organization.uuid}>{organization.name}</option>
+                            ))}
+                        </select>
+                        <p className="text-xs text-gray mt-1">Choisissez une organisation pour réserver cette offre à son contrat négocié.</p>
+                    </div>
 
                     <TextInput
                         placeholder="Description (optionnel)"
