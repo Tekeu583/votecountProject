@@ -18,7 +18,7 @@ class CategoryResource extends JsonResource
             'description' => $this->description,
             'icon' => $this->icon,
             'color' => $this->color,
-            'banner' => $this->banner ? asset('storage/' . $this->banner) : null,
+            'banner' => $this->banner_url,
             'candidates_count' => $this->candidates_count ?? $this->candidates()->count(),
             'election' => $this->whenLoaded('election', fn () => $this->election ? [
                 'uuid' => $this->election->uuid,

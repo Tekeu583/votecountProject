@@ -11,6 +11,28 @@ import { FadeLoader } from 'react-spinners';
 
 const EMPTY_FORM = { name: '', description: '', color: '#3B82F6', banner: null, bannerPreview: null };
 
+function CategoryBannerPreview({ category }) {
+    const [imageFailed, setImageFailed] = useState(false);
+
+    return (
+        <div
+            className="flex h-14 w-24 items-center justify-center overflow-hidden rounded-md"
+            style={{ backgroundColor: category.color || '#3B82F6' }}
+        >
+            {category.banner && !imageFailed ? (
+                <img
+                    src={category.banner}
+                    alt={`Bannière de ${category.name}`}
+                    className="h-full w-full object-cover"
+                    onError={() => setImageFailed(true)}
+                />
+            ) : (
+                <Camera size={18} className="text-white/80" aria-label="Aucune bannière" />
+            )}
+        </div>
+    );
+}
+
 export default function CategoryManager({ electionUuid, onChange }) {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -215,7 +237,7 @@ export default function CategoryManager({ electionUuid, onChange }) {
                                 <tr key={c.uuid} className="hover:bg-background-white">
                                     {editingUuid === c.uuid ? (
                                         <>
-                                            <td className="px-4 py-2" colSpan={2}>
+                                            <td className="px-4 py-2" colSpan={3}>
                                                 <div className="flex flex-col sm:flex-row gap-2">
                                                     <input
                                                         type="text"
@@ -275,6 +297,9 @@ export default function CategoryManager({ electionUuid, onChange }) {
                                                 </div>
                                             </td>
                                             <td className="px-4 py-2">{c.candidates_count ?? 0}</td>
+                                            <td className="px-4 py-2">
+                                                <CategoryBannerPreview category={c} />
+                                            </td>
                                             <td className="px-4 py-2 text-right">
                                                 <div className="flex justify-end gap-3">
                                                     <button type="button" onClick={() => openEdit(c)} className="text-gray-600 hover:text-blue-600" title="Renommer">

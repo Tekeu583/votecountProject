@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\RoleService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -93,5 +94,38 @@ class CandidateCategoryScopingTest extends TestCase
             'full_name' => 'Jean Test',
             'category_id' => $categorie->id,
         ]);
+    }
+
+    public function test_les_pages_publiques_de_categories_retournent_la_banniere_sans_chargement_implicite(): void
+    {
+        $org = Organization::factory()->create();
+        $this->actingOwner($org);
+        $election = Election::factory()->create([
+            'organization_id' => $org->id,
+            'has_categories' => true,
+        ]);
+        Storage::fake('public');
+        $bannerPath = 'categories/banners/category-banner.jpg';
+        Storage::disk('public')->put($bannerPath, 'image-content');
+        $category = Category::create([
+            'uuid' => (string) Str::uuid(),
+            'election_id' => $election->id,
+            'name' => 'Catégorie photo',
+            'slug' => 'categorie-photo',
+            'banner' => $bannerPath,
+            'status' => 'active',
+        ]);
+
+        $listResponse = $this->getJson("/api/v1/elections/{$election->uuid}/with-categories");
+        $listResponse->assertOk();
+        $this->assertSame(Storage::disk('public')->url($bannerPath), $listResponse->json('categories.0.banner'));
+
+        $dashboardResponse = $this->getJson("/api/v1/elections/{$election->uuid}/categories");
+        $dashboardResponse->assertOk();
+        $this->assertSame(Storage::disk('public')->url($bannerPath), $dashboardResponse->json('data.0.banner'));
+
+        $detailsResponse = $this->getJson("/api/v1/elections/{$election->uuid}/categories/{$category->uuid}");
+        $detailsResponse->assertOk();
+        $this->assertSame(Storage::disk('public')->url($bannerPath), $detailsResponse->json('category.banner'));
     }
 }

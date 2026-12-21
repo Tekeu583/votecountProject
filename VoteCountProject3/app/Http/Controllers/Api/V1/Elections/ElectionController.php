@@ -92,6 +92,7 @@ class ElectionController extends BaseApiController
             return $this->notFound('Cette catégorie n’est pas disponible pour cette élection.');
         }
 
+        $election->loadMissing('activeRound');
         $currentRound = $election->activeRound;
         $eligibleIds = $currentRound?->candidates()->wherePivot('status', 'eligible')->pluck('candidates.id')->all();
         $category->load(['candidates' => function ($query) use ($election, $eligibleIds) {
@@ -130,6 +131,7 @@ class ElectionController extends BaseApiController
             return $this->error('Cette élection ne possède pas de catégories.', null, 422);
         }
 
+        $election->loadMissing('activeRound');
         $currentRound = $election->activeRound;
         $eligibleIds = $currentRound?->candidates()->wherePivot('status', 'eligible')->pluck('candidates.id')->all();
         $categories = $election->categories()
