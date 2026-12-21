@@ -2,13 +2,12 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, Users } from 'lucide-react';
-
+import BackendImage from '@components/common/BackendImage';
 // --- Hero d'une catégorie de candidats -----------------
 // Même gabarit visuel que le hero de PortailVote.jsx (image pleine
 // largeur + dégradé + contenu centré), appliqué à une catégorie.
 const ElectionCategoryBanner = ({ election, category, candidatesCount }) => {
     const bannerUrl = category?.banner || election?.banner;
-
     return (
         <div className="relative rounded overflow-hidden shadow-2xl">
             <Link
@@ -17,12 +16,15 @@ const ElectionCategoryBanner = ({ election, category, candidatesCount }) => {
             >
                 <ChevronLeft size={16} /> Retour aux catégories
             </Link>
-            <img
+            <BackendImage
                 src={bannerUrl || 'https://i.pravatar.cc/1200?u=category'}
-                alt={category?.name}
+                alt={category?.name || 'Bannière de catégorie'}
                 className="w-full h-72 object-cover"
+                fallback={
+                    <div className="w-full h-72 bg-gray-800" />
+                }
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-black/20" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/50 to-black/20" />
             <div className="absolute inset-0 flex items-center justify-center px-6">
                 <div className="text-center text-white max-w-3xl">
                     <p className="text-sm uppercase tracking-wide opacity-80">{election?.title}</p>

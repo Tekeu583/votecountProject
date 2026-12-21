@@ -11,6 +11,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Http\UploadedFile;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -127,5 +128,28 @@ class CandidateCategoryScopingTest extends TestCase
         $detailsResponse = $this->getJson("/api/v1/elections/{$election->uuid}/categories/{$category->uuid}");
         $detailsResponse->assertOk();
         $this->assertSame(Storage::disk('public')->url($bannerPath), $detailsResponse->json('category.banner'));
+    }
+
+    public function test_creation_de_categorie_recoit_et_stocke_le_fichier_banner(): void
+    {
+        $org = Organization::factory()->create();
+        $this->actingOwner($org);
+        $election = Election::factory()->create([
+            'organization_id' => $org->id,
+            'has_categories' => true,
+        ]);
+        Storage::fake('public');
+
+        $response = $this->post("/api/v1/elections/{$election->uuid}/create-categories", [
+            'name' => 'Catégorie avec image',
+            'color' => '#654321',
+            'banner' => UploadedFile::fake()->image('categorie.jpg'),
+        ]);
+
+        $response->assertCreated();
+        $category = Category::where('election_id', $election->id)->firstOrFail();
+        $this->assertNotEmpty($category->banner);
+        Storage::disk('public')->assertExists($category->banner);
+        $this->assertSame(Storage::disk('public')->url($category->banner), $response->json('data.banner'));
     }
 }

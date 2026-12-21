@@ -35,7 +35,7 @@ const IrvRoundsDetail = ({ rounds, candidatesById, title }) => {
     const nameOf = (id) => candidatesById[id]?.full_name ?? `#${id}`;
 
     return (
-        <div className="bg-white border border-[var(--color-gray-light)] rounded-[var(--radius-lg)] p-5 mt-6">
+        <div className="bg-white border border-gray-light rounded-[var(--radius-lg)] p-5 mt-6">
             <button
                 onClick={() => setOpen((o) => !o)}
                 className="text-sm font-semibold text-[var(--color-primary)]"
@@ -45,7 +45,7 @@ const IrvRoundsDetail = ({ rounds, candidatesById, title }) => {
             {open && (
                 <div className="mt-4 space-y-4">
                     {rounds.map((round) => (
-                        <div key={round.round} className="text-sm border-t border-[var(--color-gray-light)] pt-3">
+                        <div key={round.round} className="text-sm border-t border-gray-light pt-3">
                             <p className="font-semibold text-gray-800">Tour {round.round}</p>
                             <ul className="mt-1 space-y-0.5 text-gray-600">
                                 {Object.entries(round.counts_by_candidate_uuid ?? round.counts).map(([candidateId, count]) => (
@@ -198,7 +198,7 @@ const ElectionResultats = () => {
         <div className="pt-24 pb-16 px-6 mx-auto">
             <Link
                 to={`/elections/${electionUuid}`}
-                className="inline-flex items-center gap-2 text-[var(--color-dark)] hover:text-blue-600 mb-6"
+                className="inline-flex items-center gap-2 text-dark hover:text-blue-600 mb-6"
             >
                 <ChevronLeft size={16} /> Retour à l'élection
             </Link>
@@ -217,13 +217,13 @@ const ElectionResultats = () => {
             </div>
 
             {!isClosed && election?.vote_type === 'ranked' && (
-                <p className="text-sm text-amber-600 font-medium mb-6 bg-amber-50 border border-amber-200 rounded-[var(--radius-md)] px-4 py-3">
+                <p className="text-sm text-amber-600 font-medium mb-6 bg-amber-50 border border-amber-200 rounded-md px-4 py-3">
                     Classement provisoire — les transferts de voix ne sont calculés qu'à la clôture de l'élection.
                 </p>
             )}
 
             {isClosed && finalNotReady && (
-                <p className="text-sm text-gray-600 mb-6 bg-gray-50 border border-gray-200 rounded-[var(--radius-md)] px-4 py-3">
+                <p className="text-sm text-gray-600 mb-6 bg-gray-50 border border-gray-200 rounded-md px-4 py-3">
                     Les résultats définitifs n'ont pas encore été calculés par l'organisateur.
                 </p>
             )}
@@ -254,7 +254,7 @@ const ElectionResultats = () => {
                             <div key={group.key} className="mb-8">
                                 {group.name && <h2 className="text-xl font-semibold text-gray-900 mb-4">{heading}</h2>}
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                    <div className="bg-white rounded-2xl p-8 shadow-sm border border-[var(--color-gray-light)]">
+                                    <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-light">
                                         <h3 className="font-medium text-gray-700 mb-6">{group.name ? `VOIX — ${group.name.toUpperCase()}` : 'RÉPARTITION DES VOIX'}</h3>
                                         {pieData.length > 0 ? (
                                             <div className="h-80">

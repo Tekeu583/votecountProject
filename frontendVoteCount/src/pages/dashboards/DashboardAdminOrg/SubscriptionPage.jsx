@@ -34,7 +34,7 @@ const PLAN_ICONS = {
 const PLAN_BORDER = {
     free: 'border-gray-200',
     basic: 'border-blue-300',
-    professional: 'border-[var(--color-primary)]',
+    professional: 'border-primary',
     enterprise: 'border-purple-400',
 };
 
@@ -97,14 +97,14 @@ function PaymentModal({ plan, orgUuid, onClose, onSuccess }) {
 
                 <div className="flex items-center justify-between p-6 border-b border-[var(--color-gray-light)]">
                     <div>
-                        <h2 className="text-lg font-semibold text-[var(--color-dark)]">
+                        <h2 className="text-lg font-semibold text-dark">
                             Souscrire — {plan.name}
                         </h2>
-                        <p className="text-sm text-[var(--color-gray)] mt-0.5">
+                        <p className="text-sm text-gray mt-0.5">
                             {formatPrice(plan.price, plan.currency)}
                         </p>
                     </div>
-                    <button onClick={onClose} className="text-[var(--color-gray)] hover:text-[var(--color-dark)]">
+                    <button onClick={onClose} className="text-gray hover:text-dark">
                         <X size={20} />
                     </button>
                 </div>
@@ -112,7 +112,7 @@ function PaymentModal({ plan, orgUuid, onClose, onSuccess }) {
                 <div className="p-6 space-y-6">
                     {/* Provider */}
                     <div>
-                        <p className="text-sm font-medium text-[var(--color-dark)] mb-3">
+                        <p className="text-sm font-medium text-dark mb-3">
                             Méthode de paiement
                         </p>
                         <div className="grid grid-cols-2 gap-3">
@@ -120,9 +120,9 @@ function PaymentModal({ plan, orgUuid, onClose, onSuccess }) {
                                 <button
                                     key={p.id}
                                     onClick={() => setProvider(p.id)}
-                                    className={`flex items-center gap-3 p-4 border-2 rounded-[var(--radius-md)] transition-all text-left
+                                    className={`flex items-center gap-3 p-4 border-2 rounded-md transition-all text-left
                                         ${provider === p.id
-                                            ? 'border-[var(--color-primary)] bg-blue-50'
+                                            ? 'border-primary bg-blue-50'
                                             : 'border-[var(--color-gray-light)] hover:border-gray-300'}`}
                                 >
                                     <span className={`w-3 h-3 rounded-full shrink-0 ${p.color}`} />
@@ -134,12 +134,12 @@ function PaymentModal({ plan, orgUuid, onClose, onSuccess }) {
 
                     {/* Téléphone */}
                     <div>
-                        <label className="block text-sm font-medium text-[var(--color-dark)] mb-2">
+                        <label className="block text-sm font-medium text-dark mb-2">
                             Numéro de téléphone
                         </label>
-                        <div className="flex items-center border border-[var(--color-gray-light)] rounded-[var(--radius-md)] overflow-hidden focus-within:border-[var(--color-primary)]">
+                        <div className="flex items-center border border-[var(--color-gray-light)] rounded-md overflow-hidden focus-within:border-primary">
                             <div className="px-3 py-3 bg-gray-50 border-r border-[var(--color-gray-light)]">
-                                <Phone size={16} className="text-[var(--color-gray)]" />
+                                <Phone size={16} className="text-gray" />
                             </div>
                             <input
                                 type="tel"
@@ -149,24 +149,24 @@ function PaymentModal({ plan, orgUuid, onClose, onSuccess }) {
                                 className="flex-1 px-4 py-3 outline-none text-sm"
                             />
                         </div>
-                        <p className="text-xs text-[var(--color-gray)] mt-1">
+                        <p className="text-xs text-gray mt-1">
                             Vous recevrez une demande de confirmation sur ce numéro.
                         </p>
                     </div>
 
                     {/* Récap */}
-                    <div className="bg-gray-50 rounded-[var(--radius-md)] p-4 space-y-2 text-sm">
+                    <div className="bg-gray-50 rounded-md p-4 space-y-2 text-sm">
                         <div className="flex justify-between">
-                            <span className="text-[var(--color-gray)]">Plan</span>
+                            <span className="text-gray">Plan</span>
                             <span className="font-medium">{plan.name}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-[var(--color-gray)]">Durée</span>
+                            <span className="text-gray">Durée</span>
                             <span className="font-medium">{plan.duration_days} jours</span>
                         </div>
                         <div className="flex justify-between border-t border-[var(--color-gray-light)] pt-2">
                             <span className="font-semibold">Total</span>
-                            <span className="font-bold text-[var(--color-primary)]">
+                            <span className="font-bold text-primary">
                                 {formatPrice(plan.price, plan.currency)}
                             </span>
                         </div>
@@ -217,11 +217,11 @@ function VerifyModal({ transactionUuid, onClose, onSuccess }) {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-[var(--radius-lg)] shadow-xl w-full max-w-sm p-6 text-center space-y-5">
                 <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
-                    <Phone size={28} className="text-[var(--color-primary)]" />
+                    <Phone size={28} className="text-primary" />
                 </div>
                 <div>
                     <h2 className="text-lg font-semibold">Confirmez le paiement</h2>
-                    <p className="text-sm text-[var(--color-gray)] mt-2">
+                    <p className="text-sm text-gray mt-2">
                         Acceptez la demande sur votre téléphone, puis cliquez sur Vérifier.
                     </p>
                 </div>
@@ -399,8 +399,8 @@ export default function SubscriptionPage() {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
                 <div className="text-center space-y-3">
-                    <Loader2 size={36} className="animate-spin text-[var(--color-primary)] mx-auto" />
-                    <p className="text-sm text-[var(--color-gray)]">Chargement des abonnements...</p>
+                    <Loader2 size={36} className="animate-spin text-primary mx-auto" />
+                    <p className="text-sm text-gray">Chargement des abonnements...</p>
                 </div>
             </div>
         );
@@ -411,15 +411,15 @@ export default function SubscriptionPage() {
 
             {/* En-tête */}
             <div>
-                <h1 className="text-2xl font-semibold text-[var(--color-dark)]">Abonnements</h1>
-                <p className="text-[var(--color-gray)] mt-1">
+                <h1 className="text-2xl font-semibold text-dark">Abonnements</h1>
+                <p className="text-gray mt-1">
                     Gérez votre plan et suivez votre consommation.
                 </p>
             </div>
 
             {/* -- Abonnement courant -- */}
-            <div className="bg-white rounded-[var(--radius-md)] shadow-sm p-6">
-                <h2 className="text-base font-semibold text-[var(--color-dark)] mb-5">
+            <div className="bg-white rounded-md shadow-sm p-6">
+                <h2 className="text-base font-semibold text-dark mb-5">
                     Abonnement actuel
                 </h2>
 
@@ -440,7 +440,7 @@ export default function SubscriptionPage() {
                                 <CheckCircle size={12} /> Actif
                             </span>
                             {isFreePlan && (
-                                <span className="text-xs text-[var(--color-gray)] bg-gray-100 px-3 py-1 rounded-full">
+                                <span className="text-xs text-gray bg-gray-100 px-3 py-1 rounded-full">
                                     Passez à un plan supérieur pour débloquer plus d'élections
                                 </span>
                             )}
@@ -448,32 +448,32 @@ export default function SubscriptionPage() {
 
                         {/* Métriques */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div className="bg-gray-50 rounded-[var(--radius-md)] p-4">
-                                <div className="flex items-center gap-2 text-[var(--color-gray)] mb-1">
+                            <div className="bg-gray-50 rounded-md p-4">
+                                <div className="flex items-center gap-2 text-gray mb-1">
                                     <Calendar size={14} />
                                     <span className="text-xs font-medium uppercase tracking-wide">Expiration</span>
                                 </div>
-                                <p className="font-semibold text-[var(--color-dark)]">
+                                <p className="font-semibold text-dark">
                                     {formatDate(currentSub.end_at)}
                                 </p>
-                                <p className={`text-xs mt-1 ${daysRemaining <= 5 ? 'text-red-500' : 'text-[var(--color-gray)]'}`}>
+                                <p className={`text-xs mt-1 ${daysRemaining <= 5 ? 'text-red-500' : 'text-gray'}`}>
                                     {daysRemaining <= 5 && daysRemaining > 0 ? '⚠ ' : ''}
                                     {daysRemaining} jour(s) restant(s)
                                 </p>
                             </div>
 
-                            <div className="bg-gray-50 rounded-[var(--radius-md)] p-4">
-                                <div className="flex items-center gap-2 text-[var(--color-gray)] mb-1">
+                            <div className="bg-gray-50 rounded-md p-4">
+                                <div className="flex items-center gap-2 text-gray mb-1">
                                     <Vote size={14} />
                                     <span className="text-xs font-medium uppercase tracking-wide">Élections</span>
                                 </div>
-                                <p className="font-semibold text-[var(--color-dark)]">
+                                <p className="font-semibold text-dark">
                                     {activeCount} / {formatLimit(maxElections)}
                                 </p>
                                 {maxElections !== -1 && (
                                     <div className="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
                                         <div
-                                            className={`h-full rounded-full transition-all ${activeCount >= maxElections ? 'bg-red-500' : 'bg-[var(--color-primary)]'}`}
+                                            className={`h-full rounded-full transition-all ${activeCount >= maxElections ? 'bg-red-500' : 'bg-primary'}`}
                                             style={{ width: `${Math.min((activeCount / maxElections) * 100, 100)}%` }}
                                         />
                                     </div>
@@ -483,12 +483,12 @@ export default function SubscriptionPage() {
                                 )}
                             </div>
 
-                            <div className="bg-gray-50 rounded-[var(--radius-md)] p-4">
-                                <div className="flex items-center gap-2 text-[var(--color-gray)] mb-1">
+                            <div className="bg-gray-50 rounded-md p-4">
+                                <div className="flex items-center gap-2 text-gray mb-1">
                                     <Users size={14} />
                                     <span className="text-xs font-medium uppercase tracking-wide">Votes max</span>
                                 </div>
-                                <p className="font-semibold text-[var(--color-dark)]">
+                                <p className="font-semibold text-dark">
                                     {formatLimit(currentSub.plan?.max_votes)}
                                 </p>
                             </div>
@@ -496,7 +496,7 @@ export default function SubscriptionPage() {
 
                         {/* Alerte expiration */}
                         {daysRemaining <= 5 && daysRemaining > 0 && (
-                            <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-[var(--radius-md)]">
+                            <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-md">
                                 <AlertCircle size={18} className="text-amber-600 shrink-0 mt-0.5" />
                                 <p className="text-sm text-amber-800">
                                     Votre abonnement expire dans <strong>{daysRemaining} jour(s)</strong>.
@@ -506,7 +506,7 @@ export default function SubscriptionPage() {
                         )}
                     </div>
                 ) : (
-                    <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-[var(--radius-md)]">
+                    <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-md">
                         <AlertCircle size={18} className="text-blue-600 shrink-0 mt-0.5" />
                         <p className="text-sm text-blue-800">
                             Aucun abonnement actif. Choisissez un plan ci-dessous pour commencer.
@@ -517,10 +517,10 @@ export default function SubscriptionPage() {
 
             {/* -- Plans disponibles -- */}
             <div>
-                <h2 className="text-base font-semibold text-[var(--color-dark)] mb-1">
+                <h2 className="text-base font-semibold text-dark mb-1">
                     Plans disponibles
                 </h2>
-                <p className="text-sm text-[var(--color-gray)] mb-6">
+                <p className="text-sm text-gray mb-6">
                     {!hasActiveSub && 'Commencez gratuitement ou choisissez un plan adapté à vos besoins.'}
                     {isFreePlan && 'Vous êtes sur le plan gratuit. Passez à un plan supérieur pour plus d\'élections.'}
                     {hasActiveSub && !isFreePlan && 'Vous pouvez passer à un plan supérieur à tout moment.'}
@@ -537,8 +537,8 @@ export default function SubscriptionPage() {
                             <div
                                 key={plan.uuid}
                                 className={`relative bg-white border-2 ${PLAN_BORDER[plan.slug] ?? 'border-gray-200'}
-                                    rounded-[var(--radius-md)] p-5 flex flex-col gap-4
-                                    ${isCurrent ? 'ring-2 ring-[var(--color-primary)] ring-offset-2' : ''}
+                                    rounded-md p-5 flex flex-col gap-4
+                                    ${isCurrent ? 'ring-2 ring-primary ring-offset-2' : ''}
                                     ${btn.disabled && !isCurrent ? 'opacity-60' : ''}`}
                             >
                                 {/* Badges positionnés */}
@@ -548,7 +548,7 @@ export default function SubscriptionPage() {
                                     </span>
                                 )}
                                 {isPopular && !isCurrent && (
-                                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[var(--color-primary)] text-white text-xs font-semibold px-3 py-0.5 rounded-full whitespace-nowrap">
+                                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-xs font-semibold px-3 py-0.5 rounded-full whitespace-nowrap">
                                         Populaire
                                     </span>
                                 )}
@@ -558,35 +558,35 @@ export default function SubscriptionPage() {
                                     <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full ${PLAN_BADGE[plan.slug] ?? 'bg-gray-100 text-gray-700'}`}>
                                         <Icon size={16} />
                                     </span>
-                                    <span className="font-semibold text-[var(--color-dark)]">{plan.name}</span>
+                                    <span className="font-semibold text-dark">{plan.name}</span>
                                 </div>
 
                                 {/* Prix */}
                                 <div>
-                                    <p className="text-xl font-bold text-[var(--color-dark)]">
+                                    <p className="text-xl font-bold text-dark">
                                         {plan.price === 0 ? 'Gratuit' : `${Number(plan.price).toLocaleString('fr-FR')} XAF`}
                                     </p>
                                     {plan.price > 0 && (
-                                        <p className="text-xs text-[var(--color-gray)]">par mois</p>
+                                        <p className="text-xs text-gray">par mois</p>
                                     )}
                                 </div>
 
                                 {/* Limites */}
                                 <ul className="space-y-2 flex-1">
-                                    <li className="flex items-center gap-2 text-sm text-[var(--color-gray)]">
-                                        <Vote size={14} className="shrink-0 text-[var(--color-primary)]" />
+                                    <li className="flex items-center gap-2 text-sm text-gray">
+                                        <Vote size={14} className="shrink-0 text-primary" />
                                         {formatLimit(plan.max_elections)} élection(s)
                                     </li>
-                                    <li className="flex items-center gap-2 text-sm text-[var(--color-gray)]">
-                                        <Users size={14} className="shrink-0 text-[var(--color-primary)]" />
+                                    <li className="flex items-center gap-2 text-sm text-gray">
+                                        <Users size={14} className="shrink-0 text-primary" />
                                         {formatLimit(plan.max_votes)} votes max
                                     </li>
-                                    <li className="flex items-center gap-2 text-sm text-[var(--color-gray)]">
-                                        <HardDrive size={14} className="shrink-0 text-[var(--color-primary)]" />
+                                    <li className="flex items-center gap-2 text-sm text-gray">
+                                        <HardDrive size={14} className="shrink-0 text-primary" />
                                         {plan.max_storage_gb} Go de stockage
                                     </li>
                                     {Array.isArray(plan.features) && (plan.slug.startsWith('enterprise-custom-') ? plan.features : plan.features.slice(0, 2)).map((f, i) => (
-                                        <li key={i} className="flex items-start gap-2 text-sm text-[var(--color-gray)]">
+                                        <li key={i} className="flex items-start gap-2 text-sm text-gray">
                                             <CheckCircle size={14} className="shrink-0 text-green-500 mt-0.5" />
                                             {f}
                                         </li>
@@ -606,7 +606,7 @@ export default function SubscriptionPage() {
                                 ) : btn.disabled ? (
                                     <button
                                         disabled
-                                        className="w-full py-2.5 rounded-[var(--radius-md)] text-sm font-medium bg-gray-100 text-[var(--color-gray)] cursor-not-allowed flex items-center justify-center gap-2"
+                                        className="w-full py-2.5 rounded-md text-sm font-medium bg-gray-100 text-gray cursor-not-allowed flex items-center justify-center gap-2"
                                     >
                                         {btn.variant === 'neutral' && !isCurrent && <Lock size={14} />}
                                         {btn.label}
@@ -614,7 +614,7 @@ export default function SubscriptionPage() {
                                 ) : btn.variant === 'free' ? (
                                     <button
                                         onClick={() => handlePlanClick(plan)}
-                                        className="w-full py-2.5 rounded-[var(--radius-md)] text-sm font-medium border-2 border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 transition-colors"
+                                        className="w-full py-2.5 rounded-md text-sm font-medium border-2 border-primary text-primary hover:bg-blue-50 transition-colors"
                                     >
                                         {btn.label}
                                     </button>

@@ -4,7 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import { electionsApi } from '@services/api';
 import { FadeLoader } from 'react-spinners';
 import toast from 'react-hot-toast';
-
+import BackendImage from '@components/common/BackendImage';
 export default function ElectionPage() {
     const { electionUuid } = useParams();
     const [loading, setLoading] = useState(true);
@@ -41,14 +41,25 @@ export default function ElectionPage() {
 
     return (
         <div className="pt-24 pb-16">
-            <div
-                className="relative h-64 bg-cover bg-center"
-                style={{ backgroundImage: election?.banner ? `url(${election.banner})` : undefined }}
-            >
+            <div className="relative h-64 overflow-hidden">
+                <BackendImage
+                    src={election?.banner}
+                    alt={election?.title || 'Bannière de l’élection'}
+                    className="absolute inset-0 w-full h-full object-cover"
+                    fallback={
+                        <div className="absolute inset-0 bg-gray-800" />
+                    }
+                />
+
                 <div className="absolute inset-0 bg-black/50" />
+
                 <div className="relative z-10 flex flex-col items-center justify-center h-full text-white px-6 text-center">
-                    <h1 className="text-3xl md:text-4xl font-bold">{election?.title}</h1>
-                    <p className="mt-2 text-lg opacity-90">Choisissez une catégorie pour voter</p>
+                    <h1 className="text-3xl md:text-4xl font-bold">
+                        {election?.title}
+                    </h1>
+                    <p className="mt-2 text-lg opacity-90">
+                        Choisissez une catégorie pour voter
+                    </p>
                 </div>
             </div>
 
@@ -72,7 +83,7 @@ export default function ElectionPage() {
                                     {cat.description && (
                                         <p className="text-sm text-gray-500 mt-1 line-clamp-2">{cat.description}</p>
                                     )}
-                                    <p className="text-sm text-[var(--color-primary)] mt-3 font-medium">
+                                    <p className="text-sm text-primary mt-3 font-medium">
                                         {cat.candidates_count} candidat{cat.candidates_count > 1 ? 's' : ''}
                                     </p>
                                 </div>
@@ -86,22 +97,18 @@ export default function ElectionPage() {
 }
 
 function CategoryImage({ category }) {
-    const [imageFailed, setImageFailed] = useState(false);
-    const showPhoto = Boolean(category.banner) && !imageFailed;
-
     return (
         <div
             className="h-40 overflow-hidden bg-cover bg-center transition-colors"
-            style={{ backgroundColor: showPhoto ? 'transparent' : (category.color || 'var(--color-primary)') }}
+            style={{
+                backgroundColor: category.color || 'var(--color-primary)'
+            }}
         >
-            {showPhoto && (
-                <img
-                    src={category.banner}
-                    alt={`Catégorie ${category.name}`}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    onError={() => setImageFailed(true)}
-                />
-            )}
+            <BackendImage
+                src={category.banner}
+                alt={`Catégorie ${category.name}`}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
         </div>
     );
 }

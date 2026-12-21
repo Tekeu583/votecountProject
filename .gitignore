@@ -61,3 +61,5 @@ scripts/*.json
 guide_utilisation platefome de gestion des elections(Votecount).pdf
 # Configuration locale de l’éditeur
 .vscode/
+AGENTS.md
+boost.json
