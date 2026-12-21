@@ -63,13 +63,7 @@ export default function ElectionPage() {
                                 to={`/elections/${electionUuid}/categories/${cat.uuid}`}
                                 className="group rounded-xl overflow-hidden border border-gray-100 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl bg-white"
                             >
-                                <div
-                                    className="h-32 bg-cover bg-center"
-                                    style={{
-                                        backgroundColor: cat.color || 'var(--color-primary)',
-                                        backgroundImage: cat.banner ? `url(${cat.banner})` : undefined,
-                                    }}
-                                />
+                                <CategoryImage category={cat} />
                                 <div className="p-5">
                                     <h3 className="font-semibold text-lg flex items-center gap-2">
                                         {cat.icon && <img src={cat.icon} alt="" className="w-5 h-5" />}
@@ -87,6 +81,27 @@ export default function ElectionPage() {
                     </div>
                 )}
             </div>
+        </div>
+    );
+}
+
+function CategoryImage({ category }) {
+    const [imageFailed, setImageFailed] = useState(false);
+    const showPhoto = Boolean(category.banner) && !imageFailed;
+
+    return (
+        <div
+            className="h-40 overflow-hidden bg-cover bg-center transition-colors"
+            style={{ backgroundColor: showPhoto ? 'transparent' : (category.color || 'var(--color-primary)') }}
+        >
+            {showPhoto && (
+                <img
+                    src={category.banner}
+                    alt={`Catégorie ${category.name}`}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    onError={() => setImageFailed(true)}
+                />
+            )}
         </div>
     );
 }

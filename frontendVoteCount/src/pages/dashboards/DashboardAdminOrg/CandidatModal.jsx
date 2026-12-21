@@ -1,14 +1,18 @@
 // pages/dashboards/DashboardAdminOrg/CandidatModal.jsx
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import TextInput from '@components/ui/TextInput';
 import { User, Mail, Phone, X, Camera, Loader2 } from 'lucide-react';
-import { candidatesApi } from '@services/api';
+import { candidatesApi, electionsApi } from '@services/api';
 import toast from 'react-hot-toast';
 
 export default function CandidatModal({ data, elections, onClose, onSuccess }) {
 
     const [electionUuid, setElectionUuid] = useState(data?.election?.uuid ?? '');
+    const [categoryUuid, setCategoryUuid] = useState(data?.category?.uuid ?? '');
+    const [categories, setCategories] = useState([]);
+    const [loadingCategories, setLoadingCategories] = useState(false);
+    const selectedElection = elections.find((election) => election.uuid === electionUuid);
 
     const [form, setForm] = useState({
         full_name: data?.full_name ?? '',
@@ -21,6 +25,34 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
     const [photo, setPhoto] = useState(null);
     const [photoPreview, setPhotoPreview] = useState(data?.photo ?? null);
     const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        setCategoryUuid(data?.category?.uuid ?? '');
+        setCategories([]);
+
+        if (!selectedElection?.has_categories) {
+            setLoadingCategories(false);
+            return undefined;
+        }
+
+        let active = true;
+        setLoadingCategories(true);
+        electionsApi.getCategories(electionUuid)
+            .then((response) => {
+                if (active) setCategories(response.data?.data ?? []);
+            })
+            .catch(() => {
+                if (active) {
+                    setCategories([]);
+                    toast.error('Impossible de charger les catégories de cette élection.');
+                }
+            })
+            .finally(() => {
+                if (active) setLoadingCategories(false);
+            });
+
+        return () => { active = false; };
+    }, [data?.category?.uuid, electionUuid, selectedElection?.has_categories]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -48,6 +80,10 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
             toast.error('Le nom complet est requis.');
             return;
         }
+        if (selectedElection?.has_categories && !categoryUuid) {
+            toast.error('Veuillez sélectionner une catégorie pour ce candidat.');
+            return;
+        }
 
         setSubmitting(true);
         try {
@@ -57,6 +93,7 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
             if (form.phone) fd.append('phone', form.phone.trim());
             if (form.bio) fd.append('bio', form.bio.trim());
             if (form.slogan) fd.append('slogan', form.slogan.trim());
+            if (categoryUuid) fd.append('category_id', categoryUuid);
             if (photo) fd.append('photo', photo);
 
             if (data?.uuid) {
@@ -124,6 +161,30 @@ export default function CandidatModal({ data, elections, onClose, onSuccess }) {
                             ))}
                         </select>
                     </div>
+
+                    {selectedElection?.has_categories && (
+                        <div>
+                            <label htmlFor="candidate-category" className="mb-1 block text-sm font-medium text-dark">
+                                Catégorie <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                                id="candidate-category"
+                                value={categoryUuid}
+                                onChange={(event) => setCategoryUuid(event.target.value)}
+                                required
+                                disabled={loadingCategories || categories.length === 0}
+                                className="w-full rounded-md border border-gray-light bg-white px-4 py-3 text-sm focus:border-primary focus:outline-none disabled:bg-gray-50"
+                            >
+                                <option value="">{loadingCategories ? 'Chargement des catégories…' : '— Sélectionnez une catégorie —'}</option>
+                                {categories.map((category) => (
+                                    <option key={category.uuid} value={category.uuid}>{category.name}</option>
+                                ))}
+                            </select>
+                            {!loadingCategories && categories.length === 0 && (
+                                <p className="mt-1 text-xs text-red-600">Aucune catégorie active n’est disponible pour cette élection.</p>
+                            )}
+                        </div>
+                    )}
 
                     {/* Nom complet */}
                     <TextInput
